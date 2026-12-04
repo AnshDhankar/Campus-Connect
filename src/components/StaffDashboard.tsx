@@ -6,14 +6,16 @@ import {
   User, Activity, ArrowRight, ShieldCheck, Download, AlertCircle,
   XCircle, CheckSquare, X, Megaphone, Pin, Archive, EyeOff, Trash2, Plus
 } from 'lucide-react';
-import { Department, HelpComplaintRequest } from '../types';
+import { Department, HelpComplaintRequest, Institution } from '../types';
 import { ImageViewer } from './ImageViewer';
+import InstitutionLogo from './InstitutionLogo';
 import { AnnouncementAttachmentField } from './AnnouncementAttachmentField';
 import { PendingAnnouncementFile, downloadAnnouncementAttachment } from '../utils/announcementAttachment';
 import { apiFetch, parseJsonSafe } from '../utils/csrf';
 
 interface StaffDashboardProps {
   user: any;
+  institution?: Institution | null;
   departments: Department[];
   token: string;
   isDarkMode: boolean;
@@ -24,6 +26,7 @@ interface StaffDashboardProps {
 
 export default function StaffDashboard({ 
   user, 
+  institution,
   departments, 
   token, 
   isDarkMode,
@@ -469,22 +472,32 @@ export default function StaffDashboard({
       {/* Official Header bar */}
       <div className={`border-b py-6 px-4 sm:px-6 lg:px-8 transition-colors ${isDarkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-white/95 border-slate-200 shadow-xs backdrop-blur-xs'}`}>
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-          <div className="flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] uppercase font-bold text-blue-600 dark:text-blue-400 tracking-wider">Official Coordinator Desk</span>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-semibold py-0.5 px-2 rounded-md uppercase font-mono border border-blue-200 dark:border-blue-900">
-                {deptKey.toUpperCase()} DESK
-              </span>
+          <div className="flex-1 flex items-start sm:items-center gap-4 min-w-0">
+            <InstitutionLogo
+              logo={institution?.logo || user?.institutionLogo}
+              name={institution?.name || user?.institutionName}
+              size="lg"
+              isDarkMode={isDarkMode}
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] uppercase font-bold text-blue-600 dark:text-blue-400 tracking-wider truncate">
+                  {institution?.name || user?.institutionName || 'CampusConnect University'}
+                </span>
+                <span className="text-slate-300 dark:text-slate-700">•</span>
+                <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-semibold py-0.5 px-2 rounded-md uppercase font-mono border border-blue-200 dark:border-blue-900">
+                  {deptKey.toUpperCase()} DESK
+                </span>
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">
+                {deptProfile?.name || `${deptKey.toUpperCase()} Department`} Portal
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap">
+                <span>Active Coordinator: <strong className="text-slate-800 dark:text-slate-200 font-semibold">{user?.name}</strong></span>
+                <span>•</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Department Verified</span>
+              </p>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">
-              {deptProfile?.name || `${deptKey.toUpperCase()} Department`} Portal
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap">
-              <span>Active Coordinator: <strong className="text-slate-800 dark:text-slate-200 font-semibold">{user?.name}</strong></span>
-              <span>•</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">Department Verified</span>
-            </p>
           </div>
 
           {/* Department Information Card */}

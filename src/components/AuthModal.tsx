@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mail, Hash, User, Phone, Lock, Eye, EyeOff, LayoutPanelLeft, ShieldAlert, GraduationCap, Landmark, Users, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Mail, Hash, Lock, Eye, EyeOff, ShieldAlert, GraduationCap, Landmark, Users, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { apiFetch } from '../utils/csrf';
+import InstitutionLogo from './InstitutionLogo';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -14,7 +15,6 @@ interface AuthModalProps {
 export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, initialRole = 'student' }: AuthModalProps) {
   const navigate = useNavigate();
   const [selectedRoleTab, setSelectedRoleTab] = useState<'student' | 'department' | 'admin'>('student');
-  const [isRegister, setIsRegister] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -24,21 +24,16 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
     id: string;
     name: string;
     type: string;
+    logo?: string;
   }
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [selectedInstId, setSelectedInstId] = useState('default');
+  const selectedInst = institutions.find(i => i.id === selectedInstId) || institutions[0] || null;
 
   // Sign In inputs
   const [loginUsername, setLoginUsername] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
-
-  // Sign Up inputs
-  const [signupName, setSignupName] = useState('');
-  const [signupEnrollment, setSignupEnrollment] = useState('');
-  const [signupEmail, setSignupEmail] = useState('');
-  const [signupContact, setSignupContact] = useState('');
-  const [signupPassword, setSignupPassword] = useState('');
 
   // Inline Forgot Password state
   const [isForgotMode, setIsForgotMode] = useState(false);
@@ -104,7 +99,6 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
     if (isOpen && initialRole) {
       const activeRole = initialRole === 'admin' ? 'admin' : initialRole === 'department' ? 'department' : 'student';
       setSelectedRoleTab(activeRole);
-      setIsRegister(false);
       setError('');
       resetForgotStates();
     }
@@ -113,7 +107,6 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
   // Handle manual role changing in modal
   const handleRoleTabChange = (role: 'student' | 'department' | 'admin') => {
     setSelectedRoleTab(role);
-    setIsRegister(false);
     setError('');
     resetForgotStates();
   };
@@ -162,54 +155,6 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
       onClose();
     } catch (err: any) {
       console.error('[CLIENT AUTH LOGIN ERROR] Complete server error details:', err);
-      setError(err.message || 'Connecting failure to university server.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!signupName || !signupEnrollment || !signupEmail || !signupContact || !signupPassword) {
-      setError('Complete all registration inputs.');
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setError('');
-      const response = await apiFetch('/api/auth/register', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: signupName,
-          enrollmentNumber: signupEnrollment,
-          email: signupEmail,
-          contactNumber: signupContact,
-          password: signupPassword,
-          institutionId: selectedInstId,
-        }),
-      });
-
-      const contentType = response.headers.get('content-type') || '';
-      let resData: any = null;
-      if (contentType.includes('application/json')) {
-        resData = await response.json();
-      } else {
-        const text = await response.text();
-        console.warn('[CLIENT AUTH REGISTER] Unexpected non-JSON response:', text.slice(0, 300));
-        throw new Error(text || `Registration service returned HTTP ${response.status}. Please refresh and retry.`);
-      }
-
-      if (!response.ok) {
-        throw new Error(resData.error || 'Invalid credentials format or registered credentials.');
-      }
-
-      onSuccess(resData.user, resData.token);
-      onClose();
-    } catch (err: any) {
-      console.error('[CLIENT AUTH REGISTER ERROR] Complete server error details:', err);
       setError(err.message || 'Connecting failure to university server.');
     } finally {
       setLoading(false);
@@ -374,7 +319,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
         }`}
       >
         {/* Modal Header */}
-        <div className={`p-4 border-b flex justify-between items-center ${isDarkMode ? 'border-slate-800 bg-slate-950/40' : 'border-slate-100 bg-slate-50'}`}>
+        <div className={`p-4 border-b flex justify-between items-center gap-3 ${isDarkMode ? 'border-slate-800 bg-slate-950/40' : 'border-slate-100 bg-slate-50'}`}>
           <button 
             type="button"
             onClick={() => {
@@ -385,19 +330,27 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                 navigate('/');
               }
             }} 
-            className="flex items-center gap-1.5 py-1.5 px-3 border border-slate-300 bg-white hover:bg-slate-100 hover:text-blue-900 transition-colors text-xs font-bold uppercase tracking-wider text-slate-700 cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 py-1.5 px-3 border border-slate-300 bg-white hover:bg-slate-100 hover:text-blue-900 transition-colors text-xs font-bold uppercase tracking-wider text-slate-700 cursor-pointer shadow-xs shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{isForgotMode ? 'Back to Sign In' : 'Back to Home'}</span>
           </button>
           
-          <div className="text-right">
-            <h3 className="font-extrabold text-sm uppercase tracking-tight text-slate-800 leading-none">
-              {isForgotMode ? 'Recover Password' : 'CampusConnect'}
-            </h3>
-            <p className="text-[10px] text-slate-500 mt-0.5 font-semibold">
-              {isForgotMode ? `${selectedRoleTab.toUpperCase()} ACCOUNT` : 'University Grievance Portal'}
-            </p>
+          <div className="flex items-center gap-2.5 min-w-0 justify-end">
+            <div className="text-right min-w-0">
+              <h3 className={`font-extrabold text-sm uppercase tracking-tight leading-none truncate max-w-[170px] ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
+                {isForgotMode ? 'Recover Password' : (selectedInst?.name || 'CampusConnect')}
+              </h3>
+              <p className={`text-[10px] mt-0.5 font-semibold truncate ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                {isForgotMode ? `${selectedRoleTab.toUpperCase()} ACCOUNT` : (selectedInst ? `${selectedInst.type} Portal` : 'University Grievance Portal')}
+              </p>
+            </div>
+            <InstitutionLogo
+              logo={selectedInst?.logo}
+              name={selectedInst?.name || 'CampusConnect'}
+              size="sm"
+              isDarkMode={isDarkMode}
+            />
           </div>
         </div>
 
@@ -458,14 +411,19 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                         <label className={`block text-[10px] font-extrabold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                           Selected Educational Institution
                         </label>
-                        <div className={`p-3 rounded-lg border text-xs flex items-center gap-2 ${
+                        <div className={`p-2.5 rounded-lg border text-xs flex items-center gap-2.5 ${
                           isDarkMode 
                             ? 'border-slate-800 bg-slate-950/40 text-slate-200' 
                             : 'border-slate-200 bg-slate-50 text-slate-800'
                         }`}>
-                          <Landmark className="w-4 h-4 text-indigo-500 shrink-0" />
-                          <span className="truncate">
-                            {institutions.find(i => i.id === selectedInstId)?.name || 'Central Directory (General)'}
+                          <InstitutionLogo
+                            logo={selectedInst?.logo}
+                            name={selectedInst?.name}
+                            size="xs"
+                            isDarkMode={isDarkMode}
+                          />
+                          <span className="truncate font-semibold">
+                            {selectedInst?.name || 'Central Directory (General)'}
                           </span>
                         </div>
                       </div>
@@ -693,40 +651,23 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                 </div>
               </div>
 
-              {/* If Student is selected, we can allow Sign In or Student Register tabs */}
-              {selectedRoleTab === 'student' ? (
-                <div className="flex rounded-lg p-1.5 mb-6 bg-slate-100">
-                  <button
-                    id="login-tab-btn"
-                    type="button"
-                    onClick={() => { setIsRegister(false); setError(''); }}
-                    className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
-                      !isRegister
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-500 hover:text-slate-700'
-                    }`}
-                  >
-                    Sign In
-                  </button>
-                  <button
-                    id="signup-tab-btn"
-                    type="button"
-                    onClick={() => { setIsRegister(true); setError(''); }}
-                    className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
-                      isRegister
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-500 hover:text-slate-700'
-                    }`}
-                  >
-                    Student Register
-                  </button>
-                </div>
-              ) : (
-                <div className="mb-6 p-2.5 bg-sky-50 border border-sky-100 rounded text-[11px] text-sky-900 flex items-center gap-2 leading-snug">
-                  <span className="font-bold uppercase tracking-wider text-[8px] bg-sky-200 text-sky-850 px-1 py-0.5 rounded flex-shrink-0">Access Mode</span>
-                  <span>Secure credential validation. Accounts for officers/administrators are pre-configured.</span>
-                </div>
-              )}
+              {/* Institutional Access Notice */}
+              <div className={`mb-6 p-2.5 rounded text-[11px] flex items-center gap-2 leading-snug border ${
+                isDarkMode
+                  ? 'bg-slate-950/60 border-slate-800 text-slate-300'
+                  : 'bg-sky-50 border-sky-100 text-sky-900'
+              }`}>
+                <span className={`font-bold uppercase tracking-wider text-[8px] px-1.5 py-0.5 rounded flex-shrink-0 ${
+                  isDarkMode ? 'bg-indigo-950 text-indigo-300' : 'bg-sky-200 text-sky-900'
+                }`}>
+                  Verified Access
+                </span>
+                <span>
+                  {selectedRoleTab === 'student'
+                    ? 'Student credentials are issued exclusively by your Institution Administrator.'
+                    : 'Secure credential validation. Accounts for officers and administrators are pre-configured.'}
+                </span>
+              </div>
 
               {error && (
                 <div className={`p-3 rounded-lg mb-4 flex items-start gap-2.5 text-xs ${
@@ -737,34 +678,41 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                 </div>
               )}
 
-              {/* Core Fields Form */}
-              {!isRegister ? (
-                <form onSubmit={handleLogin} className="space-y-4">
+              {/* Sign In Form */}
+              <form onSubmit={handleLogin} className="space-y-4">
                   <div>
                     <label className={`block text-xs font-semibold mb-1.5 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
                       Select Educational Institution
                     </label>
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
-                        <Landmark className="w-4.5 h-4.5" />
-                      </span>
-                      <select
-                        value={selectedInstId}
-                        onChange={(e) => setSelectedInstId(e.target.value)}
-                        className={`w-full py-2.5 pl-10 pr-4 text-sm rounded-lg border outline-none transition-all appearance-none cursor-pointer ${
-                          isDarkMode 
-                            ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' 
-                            : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-600 bg-white'
-                        }`}
-                      >
-                        {institutions.length === 0 ? (
-                          <option value="default">State University</option>
-                        ) : (
-                          institutions.map(inst => (
-                            <option key={inst.id} value={inst.id}>{inst.name} ({inst.type})</option>
-                          ))
-                        )}
-                      </select>
+                    <div className="flex items-center gap-2.5">
+                      <InstitutionLogo
+                        logo={selectedInst?.logo}
+                        name={selectedInst?.name}
+                        size="md"
+                        isDarkMode={isDarkMode}
+                      />
+                      <div className="relative flex-1 min-w-0">
+                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
+                          <Landmark className="w-4.5 h-4.5" />
+                        </span>
+                        <select
+                          value={selectedInstId}
+                          onChange={(e) => setSelectedInstId(e.target.value)}
+                          className={`w-full py-2.5 pl-10 pr-4 text-sm rounded-lg border outline-none transition-all appearance-none cursor-pointer truncate ${
+                            isDarkMode 
+                              ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' 
+                              : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-600 bg-white'
+                          }`}
+                        >
+                          {institutions.length === 0 ? (
+                            <option value="default">State University</option>
+                          ) : (
+                            institutions.map(inst => (
+                              <option key={inst.id} value={inst.id}>{inst.name} ({inst.type})</option>
+                            ))
+                          )}
+                        </select>
+                      </div>
                     </div>
                   </div>
 
@@ -866,176 +814,14 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
 
                   <div className="text-center pt-2 text-xs text-slate-500 leading-normal">
                     {selectedRoleTab === 'student' ? (
-                      <span>Student credentials auto-filled. (IDs range: <strong>STU1001 - STU1005</strong>)</span>
+                      <span>Sign in with the Enrollment ID or email assigned by your Institution Admin.</span>
                     ) : selectedRoleTab === 'department' ? (
-                      <span>Officer credentials auto-filled. Change email input to switch departments (e.g. <strong>itsupport@campusconnect.edu</strong>).</span>
+                      <span>Sign in with your assigned department email or officer username.</span>
                     ) : (
-                      <span>Super Admin credentials auto-filled. Access all tickets and system metrics.</span>
+                      <span>Sign in with your Institution Administrator credentials.</span>
                     )}
                   </div>
                 </form>
-              ) : (
-                <form onSubmit={handleRegister} className="space-y-3.5 max-h-[420px] overflow-y-auto pr-1">
-                  <div>
-                    <label className={`block text-xs font-semibold mb-1 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                      Educational Institution
-                    </label>
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
-                        <Landmark className="w-4.5 h-4.5" />
-                      </span>
-                      <select
-                        value={selectedInstId}
-                        onChange={(e) => setSelectedInstId(e.target.value)}
-                        className={`w-full py-2 pl-10 pr-4 text-sm rounded-lg border outline-none transition-all appearance-none cursor-pointer ${
-                          isDarkMode 
-                            ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' 
-                            : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-600 bg-white'
-                        }`}
-                      >
-                        {institutions.length === 0 ? (
-                          <option value="default">State University</option>
-                        ) : (
-                          institutions.map(inst => (
-                            <option key={inst.id} value={inst.id}>{inst.name} ({inst.type})</option>
-                          ))
-                        )}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className={`block text-xs font-semibold mb-1 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                      Full Name
-                    </label>
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
-                        <User className="w-4 h-4" />
-                      </span>
-                      <input
-                        id="signup-name-input"
-                        type="text"
-                        required
-                        placeholder="e.g. Alex Rivera"
-                        value={signupName}
-                        onChange={(e) => setSignupName(e.target.value)}
-                        className={`w-full py-2 pl-10 pr-4 text-sm rounded-lg border outline-none transition-all ${
-                          isDarkMode 
-                            ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' 
-                            : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-600'
-                        }`}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className={`block text-xs font-semibold mb-1 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                      Enrollment Number
-                    </label>
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
-                        <Hash className="w-4 h-4" />
-                      </span>
-                      <input
-                        id="signup-enrollment-input"
-                        type="text"
-                        required
-                        placeholder="e.g. STU1001"
-                        value={signupEnrollment}
-                        onChange={(e) => setSignupEnrollment(e.target.value)}
-                        className={`w-full py-2 pl-10 pr-4 text-sm rounded-lg border outline-none transition-all ${
-                          isDarkMode 
-                            ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' 
-                            : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-600'
-                        }`}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className={`block text-xs font-semibold mb-1 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                      College Email
-                    </label>
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
-                        <Mail className="w-4 h-4" />
-                      </span>
-                      <input
-                        id="signup-email-input"
-                        type="email"
-                        required
-                        placeholder="e.g. alex.rivera@campusconnect.edu"
-                        value={signupEmail}
-                        onChange={(e) => setSignupEmail(e.target.value)}
-                        className={`w-full py-2 pl-10 pr-4 text-sm rounded-lg border outline-none transition-all ${
-                          isDarkMode 
-                            ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' 
-                            : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-600'
-                        }`}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className={`block text-xs font-semibold mb-1 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                      Contact Phone Number
-                    </label>
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
-                        <Phone className="w-4 h-4" />
-                      </span>
-                      <input
-                        id="signup-contact-input"
-                        type="tel"
-                        required
-                        placeholder="e.g. +1 (555) 9988"
-                        value={signupContact}
-                        onChange={(e) => setSignupContact(e.target.value)}
-                        className={`w-full py-2 pl-10 pr-4 text-sm rounded-lg border outline-none transition-all ${
-                          isDarkMode 
-                            ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' 
-                            : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-600'
-                        }`}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className={`block text-xs font-semibold mb-1 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                      Access Password
-                    </label>
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
-                        <Lock className="w-4.5 h-4.5" />
-                      </span>
-                      <input
-                        id="signup-password-input"
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        placeholder="Minimum 6 characters"
-                        value={signupPassword}
-                        onChange={(e) => setSignupPassword(e.target.value)}
-                        className={`w-full py-2 pl-10 pr-10 text-sm rounded-lg border outline-none transition-all ${
-                          isDarkMode 
-                            ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' 
-                            : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-600'
-                        }`}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="pt-2">
-                    <button
-                      id="signup-submit-btn"
-                      type="submit"
-                      disabled={loading}
-                      className="w-full py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg cursor-pointer transition-colors shadow-md shadow-indigo-600/10 disabled:opacity-50"
-                    >
-                      {loading ? 'Creating Student Credentials...' : 'Submit Register'}
-                    </button>
-                  </div>
-                </form>
-              )}
             </>
           )}
         </div>

@@ -100,8 +100,10 @@ const StudentSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   contactNumber: { type: String, required: true },
   password: { type: String, required: true },
+  disabled: { type: Boolean, default: false },
   institutionId: { type: String, default: 'default' },
   createdAt: { type: String, required: true },
+  updatedAt: { type: String },
   resetPasswordToken: { type: String },
   resetPasswordExpires: { type: String },
 });
@@ -790,7 +792,7 @@ async function seedDatabase() {
 // Unified Database Repository Export
 export const db = {
   students: {
-    findMany: async (filter?: { institutionId?: string }): Promise<(Omit<Student, 'createdAt'> & { totalRequestsCount?: number, institutionId?: string })[]> => {
+    findMany: async (filter?: { institutionId?: string }): Promise<(Student & { totalRequestsCount?: number; institutionId?: string })[]> => {
       if (getStorageMode() === 'atlas') {
         const query: any = {};
         if (filter?.institutionId) {
@@ -800,13 +802,16 @@ export const db = {
             query.institutionId = filter.institutionId;
           }
         }
-        const list = await StudentModel.find(query).lean();
+        const list = await StudentModel.find(query).sort({ createdAt: -1 }).lean();
         return list.map(item => ({
           id: item.id,
           name: item.name,
           enrollmentNumber: item.enrollmentNumber,
           email: item.email,
           contactNumber: item.contactNumber,
+          disabled: Boolean(item.disabled),
+          createdAt: item.createdAt || '',
+          updatedAt: item.updatedAt || undefined,
           institutionId: item.institutionId || 'default',
         }));
       } else {
@@ -814,21 +819,33 @@ export const db = {
         if (filter?.institutionId) {
           list = list.filter(item => (item.institutionId || 'default') === filter.institutionId);
         }
-        return list.map(item => ({
-          id: item.id,
-          name: item.name,
-          enrollmentNumber: item.enrollmentNumber,
-          email: item.email,
-          contactNumber: item.contactNumber,
-          institutionId: item.institutionId || 'default',
-        }));
+        return list
+          .slice()
+          .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+          .map(item => ({
+            id: item.id,
+            name: item.name,
+            enrollmentNumber: item.enrollmentNumber,
+            email: item.email,
+            contactNumber: item.contactNumber,
+            disabled: Boolean(item.disabled),
+            createdAt: item.createdAt || '',
+            updatedAt: item.updatedAt || undefined,
+            institutionId: item.institutionId || 'default',
+          }));
       }
     },
     findByEnrollment: async (enrollmentNumber: string, institutionId?: string) => {
       const cleanEnroll = enrollmentNumber.trim().toUpperCase();
 
-      if (institutionId && institutionId !== 'default') {
+      if (institutionId) {
         if (getStorageMode() === 'atlas') {
+          if (institutionId === 'default') {
+            return await StudentModel.findOne({
+              enrollmentNumber: cleanEnroll,
+              $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }]
+            }).lean();
+          }
           return await StudentModel.findOne({ enrollmentNumber: cleanEnroll, institutionId }).lean();
         } else {
           const list = localDb.read<any>('students');
@@ -845,8 +862,14 @@ export const db = {
     },
     findByEmail: async (email: string, institutionId?: string) => {
       const cleanEmail = email.toLowerCase().trim();
-      if (institutionId && institutionId !== 'default') {
+      if (institutionId) {
         if (getStorageMode() === 'atlas') {
+          if (institutionId === 'default') {
+            return await StudentModel.findOne({
+              email: cleanEmail,
+              $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }]
+            }).lean();
+          }
           return await StudentModel.findOne({ email: cleanEmail, institutionId }).lean();
         } else {
           const list = localDb.read<any>('students');
@@ -869,9 +892,30 @@ export const db = {
         return list.find(s => s.id === id) || null;
       }
     },
+    findByIdScoped: async (id: string, institutionId: string) => {
+      if (!id || !institutionId) return null;
+      if (getStorageMode() === 'atlas') {
+        const query: any = { id };
+        if (institutionId === 'default') {
+          query.$or = [
+            { institutionId: 'default' },
+            { institutionId: { $exists: false } },
+            { institutionId: null },
+            { institutionId: '' }
+          ];
+        } else {
+          query.institutionId = institutionId;
+        }
+        return await StudentModel.findOne(query).lean();
+      } else {
+        const list = localDb.read<any>('students');
+        return list.find(item => item.id === id && (item.institutionId || 'default') === institutionId) || null;
+      }
+    },
     create: async (studentData: any) => {
-      const id = 'student-' + Date.now();
-      const completeData = { ...studentData, id, createdAt: new Date().toISOString() };
+      const id = 'student-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
+      const now = new Date().toISOString();
+      const completeData = { ...studentData, disabled: Boolean(studentData.disabled), id, createdAt: now, updatedAt: now };
       if (getStorageMode() === 'atlas') {
         const doc = new StudentModel(completeData);
         await doc.save();
@@ -924,13 +968,49 @@ export const db = {
       }
     },
     update: async (id: string, updates: any) => {
+      const setPayload = { ...updates, updatedAt: new Date().toISOString() };
       if (getStorageMode() === 'atlas') {
-        return await StudentModel.findOneAndUpdate({ id }, { $set: updates }, { new: true }).lean();
+        return await StudentModel.findOneAndUpdate({ id }, { $set: setPayload }, { new: true }).lean();
       } else {
         const list = localDb.read<any>('students');
         const idx = list.findIndex(item => item.id === id);
         if (idx !== -1) {
-          list[idx] = { ...list[idx], ...updates };
+          list[idx] = { ...list[idx], ...setPayload };
+          localDb.write('students', list);
+          return list[idx];
+        }
+        return null;
+      }
+    },
+    updateScoped: async (id: string, institutionId: string, updates: any, unsetFields: string[] = []) => {
+      if (!id || !institutionId) return null;
+      const setPayload = { ...updates, updatedAt: new Date().toISOString() };
+      if (getStorageMode('write') === 'atlas') {
+        const query: any = { id };
+        if (institutionId === 'default') {
+          query.$or = [
+            { institutionId: 'default' },
+            { institutionId: { $exists: false } },
+            { institutionId: null },
+            { institutionId: '' }
+          ];
+        } else {
+          query.institutionId = institutionId;
+        }
+        const updateDoc: any = { $set: setPayload };
+        if (unsetFields.length > 0) {
+          updateDoc.$unset = unsetFields.reduce((acc, field) => ({ ...acc, [field]: 1 }), {});
+        }
+        return await StudentModel.findOneAndUpdate(query, updateDoc, { new: true }).lean();
+      } else {
+        const list = localDb.read<any>('students');
+        const idx = list.findIndex(item => item.id === id && (item.institutionId || 'default') === institutionId);
+        if (idx !== -1) {
+          const updatedItem = { ...list[idx], ...setPayload };
+          unsetFields.forEach(field => {
+            delete updatedItem[field];
+          });
+          list[idx] = updatedItem;
           localDb.write('students', list);
           return list[idx];
         }

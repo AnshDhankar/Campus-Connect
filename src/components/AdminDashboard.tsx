@@ -5,10 +5,11 @@ import {
   AlertTriangle, HelpCircle, ArrowUpRight, Check, Eye,
   RefreshCw, Landmark, Activity, Clock, ShieldCheck, Tag, Settings,
   Upload, X, Globe, ExternalLink, Megaphone, Pin, Archive, EyeOff, Bell,
-  History, Paperclip
+  History, Paperclip, Key, Search, Edit3, Ban, Sparkles, Copy
 } from 'lucide-react';
-import { Department, HelpComplaintRequest, Staff } from '../types';
+import { Department, HelpComplaintRequest, Institution, Staff, Student } from '../types';
 import { ImageViewer } from './ImageViewer';
+import InstitutionLogo from './InstitutionLogo';
 import { readAndOptimizeFileAsDataUrl } from '../utils/imageCompression';
 import { AnnouncementAttachmentField } from './AnnouncementAttachmentField';
 import { PendingAnnouncementFile, downloadAnnouncementAttachment } from '../utils/announcementAttachment';
@@ -16,10 +17,12 @@ import { apiFetch, parseJsonSafe } from '../utils/csrf';
 
 interface AdminDashboardProps {
   user: any;
+  institution?: Institution | null;
   departments: Department[];
   token: string;
   isDarkMode: boolean;
   onRefreshDepartments?: () => void;
+  onInstitutionUpdated?: (institution: Institution) => void;
   onUpdateUser?: (updatedUser: any, updatedToken?: string) => void;
   onLogout?: () => void;
   externalActiveTab?: string;
@@ -29,10 +32,12 @@ interface AdminDashboardProps {
 
 export default function AdminDashboard({ 
   user, 
+  institution,
   departments, 
   token, 
   isDarkMode, 
   onRefreshDepartments,
+  onInstitutionUpdated,
   onUpdateUser,
   onLogout,
   externalActiveTab,
@@ -57,7 +62,7 @@ export default function AdminDashboard({
     }
   }, [externalActiveTab, onOpenProfileModal]);
   
-  // Database States
+  // Operational States
   const [analytics, setAnalytics] = useState<any>(null);
   const [staffList, setStaffList] = useState<any[]>([]);
   const [studentList, setStudentList] = useState<any[]>([]);
@@ -200,6 +205,9 @@ export default function AdminDashboard({
 
       setSuccess('Institution profile updated successfully!');
       setInstProfile(data.institution);
+      if (onInstitutionUpdated && data.institution) {
+        onInstitutionUpdated(data.institution);
+      }
       
       if (onUpdateUser && data.user) {
         onUpdateUser(data.user, data.token || undefined);
@@ -269,6 +277,26 @@ export default function AdminDashboard({
   const [editingStaffId, setEditingStaffId] = useState<string | null>(null);
   const [isStaffSubmitting, setIsStaffSubmitting] = useState(false);
   const [staffSearchQuery, setStaffSearchQuery] = useState('');
+
+  // Form Fields: Student Management (Admin-Controlled Enrollment)
+  const [studentSearchQuery, setStudentSearchQuery] = useState('');
+  const [studentStatusFilter, setStudentStatusFilter] = useState<'all' | 'active' | 'disabled'>('all');
+  const [editingStudentId, setEditingStudentId] = useState<string | null>(null);
+  const [studName, setStudName] = useState('');
+  const [studEnrollment, setStudEnrollment] = useState('');
+  const [studEmail, setStudEmail] = useState('');
+  const [studContact, setStudContact] = useState('');
+  const [studPassword, setStudPassword] = useState('');
+  const [studShowPassword, setStudShowPassword] = useState(false);
+  const [studStatus, setStudStatus] = useState<'active' | 'disabled'>('active');
+  const [studSendEmail, setStudSendEmail] = useState(false);
+  const [isStudentSubmitting, setIsStudentSubmitting] = useState(false);
+  const [resettingStudent, setResettingStudent] = useState<Student | null>(null);
+  const [studentResetPassword, setStudentResetPassword] = useState('');
+  const [studentResetShowPassword, setStudentResetShowPassword] = useState(false);
+  const [studentResetSendEmail, setStudentResetSendEmail] = useState(false);
+  const [isResettingStudentPassword, setIsResettingStudentPassword] = useState(false);
+  const [copiedStudentPass, setCopiedStudentPass] = useState<string | null>(null);
 
   // Form Fields: Department Creation
   const [newDeptKey, setNewDeptKey] = useState('');
@@ -533,7 +561,7 @@ export default function AdminDashboard({
     localStorage.setItem('sys_semester', sysSemester);
     localStorage.setItem('sys_reg_allowed', sysRegAllowed);
     localStorage.setItem('sys_maintenance_mode', sysMaintenanceMode);
-    setSuccess('System settings successfully saved in database registry context.');
+    setSuccess('System settings updated successfully.');
   };
 
   const handleReassign = async (ticketId: string) => {
@@ -1395,12 +1423,203 @@ export default function AdminDashboard({
         setError('Failed to drop staff access.');
       }
     } catch {
-      setError('Database connectivity lost.');
+      setError('Service connectivity interrupted. Please retry.');
+    }
+  };
+
+  const generateSecureStudentPassword = () => {
+    const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const lower = 'abcdefghijkmnpqrstuvwxyz';
+    const digits = '23456789';
+    const symbols = '@#$!';
+    const all = upper + lower + digits + symbols;
+    const randomValues = new Uint32Array(10);
+    window.crypto.getRandomValues(randomValues);
+    const chars = [
+      upper[randomValues[0] % upper.length],
+      lower[randomValues[1] % lower.length],
+      digits[randomValues[2] % digits.length],
+      symbols[randomValues[3] % symbols.length],
+    ];
+    for (let i = 4; i < 10; i++) {
+      chars.push(all[randomValues[i] % all.length]);
+    }
+    // Fisher-Yates shuffle with remaining entropy
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = randomValues[i] % (i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    return chars.join('');
+  };
+
+  const handleCopyPassword = async (value: string, tag: string) => {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedStudentPass(tag);
+      setTimeout(() => setCopiedStudentPass(null), 1800);
+    } catch {
+      // Clipboard blocked
+    }
+  };
+
+  const resetStudentForm = () => {
+    setEditingStudentId(null);
+    setStudName('');
+    setStudEnrollment('');
+    setStudEmail('');
+    setStudContact('');
+    setStudPassword('');
+    setStudShowPassword(false);
+    setStudStatus('active');
+    setStudSendEmail(false);
+  };
+
+  const startEditStudent = (student: Student) => {
+    setEditingStudentId(student.id);
+    setStudName(student.name || '');
+    setStudEnrollment(student.enrollmentNumber || '');
+    setStudEmail(student.email || '');
+    setStudContact(student.contactNumber || '');
+    setStudPassword('');
+    setStudShowPassword(false);
+    setStudStatus(student.disabled ? 'disabled' : 'active');
+    setError('');
+    setSuccess('');
+  };
+
+  const handleSaveStudent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    if (!studName.trim() || !studEnrollment.trim() || !studEmail.trim() || !studContact.trim()) {
+      setError('Please complete all required student fields (Full Name, Enrollment Number, Email, Contact Number).');
+      return;
+    }
+
+    if (!editingStudentId && (!studPassword || studPassword.length < 6)) {
+      setError('Please provide an initial access password of at least 6 characters.');
+      return;
+    }
+
+    try {
+      setIsStudentSubmitting(true);
+      const isEditing = Boolean(editingStudentId);
+      const url = isEditing ? `/api/admin/students/${editingStudentId}` : '/api/admin/students';
+      const method = isEditing ? 'PATCH' : 'POST';
+
+      const payload: Record<string, any> = {
+        name: studName.trim(),
+        enrollmentNumber: studEnrollment.trim().toUpperCase(),
+        email: studEmail.trim().toLowerCase(),
+        contactNumber: studContact.trim(),
+        disabled: studStatus === 'disabled',
+        status: studStatus,
+      };
+      if (!isEditing) {
+        payload.password = studPassword;
+        payload.sendCredentialsEmail = studSendEmail;
+      }
+
+      const res = await apiFetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const resData = await parseJsonSafe(res, `Failed to ${isEditing ? 'update' : 'register'} student`);
+      if (!res.ok) {
+        throw new Error(resData.error || `Failed to ${isEditing ? 'update' : 'register'} student.`);
+      }
+
+      setSuccess(
+        isEditing
+          ? `Student record "${resData.name}" (${resData.enrollmentNumber}) updated successfully.`
+          : `Student "${resData.name}" (${resData.enrollmentNumber}) registered under your institution.`
+      );
+      resetStudentForm();
+      fetchStudents();
+      fetchAuditLogs();
+      fetchAnalytics();
+    } catch (err: any) {
+      setError(err.message || 'Error processing student record.');
+    } finally {
+      setIsStudentSubmitting(false);
+    }
+  };
+
+  const handleResetStudentPasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resettingStudent) return;
+    setError('');
+    setSuccess('');
+
+    if (!studentResetPassword || studentResetPassword.length < 6) {
+      setError('New student password must be at least 6 characters long.');
+      return;
+    }
+
+    try {
+      setIsResettingStudentPassword(true);
+      const res = await apiFetch(`/api/admin/students/${resettingStudent.id}/reset-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          password: studentResetPassword,
+          sendCredentialsEmail: studentResetSendEmail,
+        })
+      });
+      const resData = await parseJsonSafe(res, 'Failed to reset student password');
+      if (!res.ok) {
+        throw new Error(resData.error || 'Failed to reset student password.');
+      }
+
+      setSuccess(`Password reset for student "${resettingStudent.name}" (${resettingStudent.enrollmentNumber}).`);
+      setResettingStudent(null);
+      setStudentResetPassword('');
+      setStudentResetShowPassword(false);
+      setStudentResetSendEmail(false);
+      fetchAuditLogs();
+    } catch (err: any) {
+      setError(err.message || 'Failed to reset student password.');
+    } finally {
+      setIsResettingStudentPassword(false);
+    }
+  };
+
+  const handleToggleDisableStudent = async (student: Student) => {
+    try {
+      setError('');
+      setSuccess('');
+      const res = await apiFetch(`/api/admin/students/${student.id}/toggle-disable`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const resData = await parseJsonSafe(res, 'Failed to update student status');
+      if (!res.ok) {
+        throw new Error(resData.error || 'Failed to update student status.');
+      }
+
+      setSuccess(`Student "${student.name}" (${student.enrollmentNumber}) is now ${resData.disabled ? 'DISABLED' : 'ACTIVE'}.`);
+      fetchStudents();
+      fetchAuditLogs();
+    } catch (err: any) {
+      setError(err.message || 'Error updating student access status.');
     }
   };
 
   const handleDeleteStudent = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to remove the registration account for student "${name}"?`)) return;
+    if (!confirm(`Are you sure you want to permanently revoke and delete the account for student "${name}"?`)) return;
     try {
       setError('');
       setSuccess('');
@@ -1408,15 +1627,20 @@ export default function AdminDashboard({
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      const resData = await parseJsonSafe(res, 'Failed to retract student account');
       if (res.ok) {
+        if (editingStudentId === id) {
+          resetStudentForm();
+        }
         setSuccess(`De-registered student "${name}".`);
         fetchStudents();
+        fetchAuditLogs();
         fetchAnalytics();
       } else {
-        setError('Failed to retract student account.');
+        setError(resData.error || 'Failed to retract student account.');
       }
     } catch {
-      setError('Database connectivity failure.');
+      setError('Service connectivity failure. Please retry.');
     }
   };
 
@@ -1438,7 +1662,7 @@ export default function AdminDashboard({
         setError('Failed to drop department record.');
       }
     } catch {
-      setError('Database connection error.');
+      setError('Service connection error. Please retry.');
     }
   };
 
@@ -1476,36 +1700,45 @@ export default function AdminDashboard({
       {/* Secondary Administration Header */}
       <div className={`border-b py-6 px-4 sm:px-6 lg:px-8 transition-colors ${isDarkMode ? 'bg-slate-900/90 border-slate-800' : 'bg-white/95 border-slate-200 shadow-xs backdrop-blur-xs'}`}>
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] uppercase font-bold text-blue-600 dark:text-blue-400 tracking-wider">Administration Operations</span>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-semibold py-0.5 px-2 rounded-md uppercase font-mono border border-blue-200 dark:border-blue-900">
-                MASTER PRIVILEGES
-              </span>
+          <div className="flex items-start sm:items-center gap-4 min-w-0">
+            <InstitutionLogo
+              logo={instProfile?.logo || institution?.logo || user?.institutionLogo}
+              name={instProfile?.name || institution?.name || user?.institutionName}
+              size="lg"
+              isDarkMode={isDarkMode}
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] uppercase font-bold text-blue-600 dark:text-blue-400 tracking-wider">Administration Operations Center</span>
+                <span className="text-slate-300 dark:text-slate-700">•</span>
+                <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-semibold py-0.5 px-2 rounded-md uppercase font-mono border border-blue-200 dark:border-blue-900">
+                  MASTER PRIVILEGES
+                </span>
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1 truncate">
+                {instProfile?.name || institution?.name || user?.institutionName || 'University Operations Center'}
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-1 flex items-center gap-1.5 flex-wrap">
+                <span>Authority ID: <strong className="text-slate-800 dark:text-slate-200 font-semibold">{user?.email}</strong></span>
+                <span>•</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Session Verified</span>
+              </p>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">
-              University Operations Center
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-1 flex items-center gap-1.5 flex-wrap">
-              <span>Authority ID: <strong className="text-slate-800 dark:text-slate-200 font-semibold">{user?.email}</strong></span>
-              <span>•</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">Session Verified</span>
-            </p>
           </div>
 
-          <div className="flex gap-2.5">
+          <div className="flex gap-2.5 shrink-0">
             <button
               onClick={() => {
                 fetchAnalytics();
                 fetchStaff();
                 fetchStudents();
                 fetchAllTickets();
+                fetchInstitutionProfile();
               }}
               className="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 flex items-center gap-2 cursor-pointer transition-colors shadow-xs"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              Sync Base
+              Refresh Data
             </button>
           </div>
         </div>
@@ -3203,7 +3436,16 @@ export default function AdminDashboard({
                     className="text-[11px] py-1 px-2 border border-slate-200 bg-white shadow-xs rounded-none outline-none cursor-pointer text-slate-750"
                   >
                     <option value="">All Security Events</option>
+                    <option value="CREATE_STUDENT">CREATE_STUDENT</option>
+                    <option value="UPDATE_STUDENT">UPDATE_STUDENT</option>
+                    <option value="RESET_STUDENT_PASSWORD">RESET_STUDENT_PASSWORD</option>
+                    <option value="DISABLE_STUDENT">DISABLE_STUDENT</option>
+                    <option value="ENABLE_STUDENT">ENABLE_STUDENT</option>
+                    <option value="DELETE_STUDENT">DELETE_STUDENT</option>
                     <option value="CREATE_OFFICER">CREATE_OFFICER</option>
+                    <option value="CREATE_STAFF">CREATE_STAFF</option>
+                    <option value="UPDATE_STAFF">UPDATE_STAFF</option>
+                    <option value="DELETE_STAFF">DELETE_STAFF</option>
                     <option value="RESET_PASSWORD">RESET_PASSWORD</option>
                     <option value="DISABLE_OFFICER">DISABLE_OFFICER</option>
                     <option value="ENABLE_OFFICER">ENABLE_OFFICER</option>
@@ -3231,9 +3473,9 @@ export default function AdminDashboard({
                       .filter(log => !auditFilterAction || log.actionType === auditFilterAction)
                       .map((log) => {
                         let actionBadgeColor = 'bg-slate-100 text-slate-800 border-slate-200';
-                        if (log.actionType === 'CREATE_OFFICER') actionBadgeColor = 'bg-green-100 text-green-800 border-green-200';
-                        else if (log.actionType === 'RESET_PASSWORD') actionBadgeColor = 'bg-blue-100 text-blue-800 border-blue-200';
-                        else if (log.actionType === 'DISABLE_OFFICER') actionBadgeColor = 'bg-red-100 text-red-800 border-red-200';
+                        if (log.actionType === 'CREATE_OFFICER' || log.actionType === 'CREATE_STUDENT' || log.actionType === 'CREATE_STAFF' || log.actionType === 'ENABLE_STUDENT' || log.actionType === 'ENABLE_OFFICER') actionBadgeColor = 'bg-green-100 text-green-800 border-green-200';
+                        else if (log.actionType === 'RESET_PASSWORD' || log.actionType === 'RESET_STUDENT_PASSWORD' || log.actionType === 'UPDATE_STUDENT' || log.actionType === 'UPDATE_STAFF') actionBadgeColor = 'bg-blue-100 text-blue-800 border-blue-200';
+                        else if (log.actionType === 'DISABLE_OFFICER' || log.actionType === 'DISABLE_STUDENT' || log.actionType === 'DELETE_STUDENT' || log.actionType === 'DELETE_STAFF') actionBadgeColor = 'bg-red-100 text-red-800 border-red-200';
                         else if (log.actionType === 'UNLOCK_OFFICER') actionBadgeColor = 'bg-amber-100 text-amber-800 border-amber-200';
                         else if (log.actionType === 'FORCE_CHANGE_PASSWORD') actionBadgeColor = 'bg-purple-100 text-purple-800 border-purple-200';
 
@@ -3271,46 +3513,446 @@ export default function AdminDashboard({
 
         {/* ----------------- TAB: ENROLLED STUDENTS ----------------- */}
         {activeTab === 'students' && (
-          <div className="bg-white border border-slate-200 p-6 space-y-4 animate-fade-in text-xs">
-            <h3 className="font-extrabold text-sm uppercase text-slate-900 border-b pb-2">Verified Enrolled Directory</h3>
+          <div className="space-y-8 animate-fade-in text-xs text-slate-800">
             
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-slate-705">
-                <thead>
-                  <tr className="border-b border-slate-200 uppercase tracking-wider font-extrabold text-[10px] text-slate-455">
-                    <th className="py-2.5">Student Enrollment ID</th>
-                    <th className="py-2.5">Student Full Name</th>
-                    <th className="py-2.5">Primary College Email</th>
-                    <th className="py-2.5">Mobile Contact Phone</th>
-                    <th className="py-2.5 text-right">Account Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-150">
-                  {studentList.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-10 text-center text-slate-400">No students registered. Use guest page to register dummy student accounts.</td>
-                    </tr>
-                  ) : (
-                    studentList.map((stud) => (
-                      <tr key={stud.id} className="hover:bg-slate-50 font-sans">
-                        <td className="py-3 font-mono font-black text-blue-900 uppercase">{stud.enrollmentNumber}</td>
-                        <td className="py-3 font-bold text-slate-800">{stud.name}</td>
-                        <td className="py-3 font-mono text-slate-500">{stud.email}</td>
-                        <td className="py-3 font-mono text-slate-550">{stud.contactNumber || 'N/A'}</td>
-                        <td className="py-3 text-right">
-                          <button
-                            onClick={() => handleDeleteStudent(stud.id, stud.name)}
-                            className="text-rose-600 hover:text-rose-800 font-bold hover:underline"
-                          >
-                            Revoke Student
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+            {/* Summary Metrics & Filter Toolbar */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 bg-slate-50 border border-slate-200 p-4">
+              <div className="md:col-span-2 bg-white p-3 border border-slate-200 shadow-xs">
+                <span className="block text-[9px] uppercase font-black text-slate-400">Total Enrolled</span>
+                <span className="text-xl font-extrabold text-slate-900 tabular-nums">{studentList.length}</span>
+              </div>
+              <div className="md:col-span-2 bg-white p-3 border border-slate-200 shadow-xs">
+                <span className="block text-[9px] uppercase font-black text-slate-400">Active Access</span>
+                <span className="text-xl font-extrabold text-emerald-700 tabular-nums">{studentList.filter(s => !s.disabled).length}</span>
+              </div>
+              <div className="md:col-span-2 bg-white p-3 border border-slate-200 shadow-xs">
+                <span className="block text-[9px] uppercase font-black text-slate-400">Disabled</span>
+                <span className="text-xl font-extrabold text-rose-700 tabular-nums">{studentList.filter(s => Boolean(s.disabled)).length}</span>
+              </div>
+
+              <div className="md:col-span-4 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
+                <label className="text-[9px] uppercase font-black text-slate-400 mb-1 flex items-center gap-1">
+                  <Search className="w-3 h-3" /> Search Student Directory
+                </label>
+                <input
+                  type="text"
+                  placeholder="Search by name, enrollment ID, email or phone..."
+                  value={studentSearchQuery}
+                  onChange={(e) => setStudentSearchQuery(e.target.value)}
+                  className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none text-slate-900 font-mono"
+                />
+              </div>
+
+              <div className="md:col-span-2 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
+                <label className="text-[9px] uppercase font-black text-slate-400 mb-1">Account Status</label>
+                <select
+                  value={studentStatusFilter}
+                  onChange={(e) => setStudentStatusFilter(e.target.value as 'all' | 'active' | 'disabled')}
+                  className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none cursor-pointer text-slate-850 font-mono"
+                >
+                  <option value="all">All Students</option>
+                  <option value="active">Active Only</option>
+                  <option value="disabled">Disabled Only</option>
+                </select>
+              </div>
             </div>
+
+            <div className="grid lg:grid-cols-12 gap-8 items-start">
+
+              {/* Left Side: Verified Enrolled Student Directory */}
+              <div className="lg:col-span-8 bg-white border border-slate-200 p-6 space-y-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b pb-3">
+                  <div>
+                    <h3 className="font-extrabold text-sm uppercase text-slate-900 tracking-tight flex items-center gap-2">
+                      <UserCheck className="w-5 h-5 text-blue-900" />
+                      Verified Institutional Student Directory
+                    </h3>
+                    <p className="text-[10px] text-slate-500 mt-0.5">
+                      Public self-registration is disabled. Only verified institutional student accounts enrolled by an administrator can sign in.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={fetchStudents}
+                    className="py-1.5 px-3 bg-slate-100 hover:bg-slate-200 border border-slate-250 text-[10px] font-bold uppercase text-slate-700 flex items-center gap-1.5 cursor-pointer shrink-0"
+                  >
+                    <RefreshCw className="w-3 h-3" /> Refresh
+                  </button>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 uppercase tracking-wider font-extrabold text-[10px] text-slate-455">
+                        <th className="py-2.5 pr-2">Enrollment ID</th>
+                        <th className="py-2.5 pr-2">Student Name</th>
+                        <th className="py-2.5 pr-2">Contact Details</th>
+                        <th className="py-2.5 pr-2">Status</th>
+                        <th className="py-2.5 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-150">
+                      {(() => {
+                        const q = studentSearchQuery.toLowerCase().trim();
+                        const filteredStudents = studentList.filter(stud => {
+                          const matchesStatus =
+                            studentStatusFilter === 'all' ||
+                            (studentStatusFilter === 'active' && !stud.disabled) ||
+                            (studentStatusFilter === 'disabled' && Boolean(stud.disabled));
+                          const matchesQuery =
+                            !q ||
+                            stud.name?.toLowerCase().includes(q) ||
+                            stud.enrollmentNumber?.toLowerCase().includes(q) ||
+                            stud.email?.toLowerCase().includes(q) ||
+                            stud.contactNumber?.toLowerCase().includes(q);
+                          return matchesStatus && matchesQuery;
+                        });
+
+                        if (filteredStudents.length === 0) {
+                          return (
+                            <tr>
+                              <td colSpan={5} className="py-10 text-center text-slate-400 font-medium">
+                                {studentList.length === 0
+                                  ? 'No students enrolled yet. Register verified students using the form on the right.'
+                                  : 'No students match your current search or status filter.'}
+                              </td>
+                            </tr>
+                          );
+                        }
+
+                        return filteredStudents.map((stud) => (
+                          <tr key={stud.id} className={`hover:bg-slate-50 transition-colors ${editingStudentId === stud.id ? 'bg-blue-50/40' : ''}`}>
+                            <td className="py-3 pr-2 align-top">
+                              <span className="bg-blue-50 text-blue-900 border border-blue-200 font-mono font-black px-2 py-0.5 text-[11px] uppercase inline-block">
+                                {stud.enrollmentNumber}
+                              </span>
+                            </td>
+                            <td className="py-3 pr-2 align-top">
+                              <div className="font-bold text-slate-900">{stud.name}</div>
+                              {stud.createdAt && (
+                                <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                                  Enrolled {new Date(stud.createdAt).toLocaleDateString()}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3 pr-2 align-top space-y-0.5">
+                              <div className="font-mono text-slate-700">{stud.email}</div>
+                              <div className="font-mono text-[10px] text-slate-500">{stud.contactNumber || 'N/A'}</div>
+                            </td>
+                            <td className="py-3 pr-2 align-top">
+                              <span className={`px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase border rounded-xs inline-block ${
+                                stud.disabled
+                                  ? 'bg-rose-100 text-rose-800 border-rose-200'
+                                  : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                              }`}>
+                                {stud.disabled ? 'Disabled' : 'Active'}
+                              </span>
+                            </td>
+                            <td className="py-3 text-right align-top">
+                              <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                                <button
+                                  type="button"
+                                  onClick={() => startEditStudent(stud)}
+                                  className="py-1 px-2 text-blue-850 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
+                                  title="Edit student details"
+                                >
+                                  <Edit3 className="w-3 h-3" /> Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setResettingStudent(stud);
+                                    setStudentResetPassword('');
+                                    setStudentResetShowPassword(false);
+                                    setStudentResetSendEmail(false);
+                                  }}
+                                  className="py-1 px-2 text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
+                                  title="Reset student password"
+                                >
+                                  <Key className="w-3 h-3" /> Reset Key
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleDisableStudent(stud)}
+                                  className={`py-1 px-2 border text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1 ${
+                                    stud.disabled
+                                      ? 'text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'
+                                      : 'text-slate-700 bg-slate-100 hover:bg-slate-200 border-slate-300'
+                                  }`}
+                                  title={stud.disabled ? 'Re-enable student login' : 'Temporarily disable student login'}
+                                >
+                                  <Ban className="w-3 h-3" /> {stud.disabled ? 'Enable' : 'Disable'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteStudent(stud.id, stud.name)}
+                                  className="py-1 px-2 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
+                                  title="Delete student record permanently"
+                                >
+                                  <Trash2 className="w-3 h-3" /> Revoke
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ));
+                      })()}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Right Side: Register or Edit Student Form */}
+              <div className="lg:col-span-4 bg-white border border-slate-200 p-6 space-y-4 shadow-sm">
+                <div className="flex justify-between items-center border-b pb-2">
+                  <h3 className="font-extrabold text-sm uppercase text-blue-900">
+                    {editingStudentId ? 'Edit Student Profile' : 'Register New Student'}
+                  </h3>
+                  {editingStudentId && (
+                    <button
+                      type="button"
+                      onClick={resetStudentForm}
+                      className="text-[10px] uppercase font-bold text-slate-500 hover:text-slate-900 hover:underline cursor-pointer"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+
+                <form onSubmit={handleSaveStudent} className="space-y-4">
+                  <div>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Full Name</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="E.g. Priya Sharma"
+                      value={studName}
+                      onChange={(e) => setStudName(e.target.value)}
+                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none text-slate-900"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Enrollment Number (Unique)</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="E.g. STU2026-001"
+                      value={studEnrollment}
+                      onChange={(e) => setStudEnrollment(e.target.value)}
+                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono uppercase text-slate-900"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Official College Email</label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="E.g. priya.sharma@institution.edu"
+                      value={studEmail}
+                      onChange={(e) => setStudEmail(e.target.value)}
+                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Contact Phone Number</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="E.g. +91 9876543210"
+                      value={studContact}
+                      onChange={(e) => setStudContact(e.target.value)}
+                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                    />
+                  </div>
+
+                  {!editingStudentId && (
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-455 tracking-wider">Initial Access Password</label>
+                        <div className="flex items-center gap-2">
+                          {studPassword && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopyPassword(studPassword, 'create')}
+                              className="text-[10px] font-bold text-slate-600 hover:text-blue-900 uppercase inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Copy className="w-3 h-3" /> {copiedStudentPass === 'create' ? 'Copied' : 'Copy'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStudPassword(generateSecureStudentPassword());
+                              setStudShowPassword(true);
+                            }}
+                            className="text-[10px] font-bold text-blue-800 hover:text-blue-950 uppercase inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Sparkles className="w-3 h-3" /> Generate
+                          </button>
+                        </div>
+                      </div>
+                      <div className="relative">
+                        <input
+                          type={studShowPassword ? 'text' : 'password'}
+                          required
+                          minLength={6}
+                          placeholder="Minimum 6 characters"
+                          value={studPassword}
+                          onChange={(e) => setStudPassword(e.target.value)}
+                          className="w-full text-xs py-2 pl-3 pr-9 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setStudShowPassword(prev => !prev)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                          title={studShowPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {studShowPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Portal Account Status</label>
+                    <select
+                      value={studStatus}
+                      onChange={(e) => setStudStatus(e.target.value as 'active' | 'disabled')}
+                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none cursor-pointer text-slate-900"
+                    >
+                      <option value="active">Active (Login Permitted)</option>
+                      <option value="disabled">Disabled (Access Suspended)</option>
+                    </select>
+                  </div>
+
+                  {!editingStudentId && (
+                    <label className="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer select-none pt-1">
+                      <input
+                        type="checkbox"
+                        checked={studSendEmail}
+                        onChange={(e) => setStudSendEmail(e.target.checked)}
+                        className="mt-0.5 rounded border-slate-300 text-blue-900 cursor-pointer"
+                      />
+                      <span>Send account enrollment notification email (if SMTP/email is configured)</span>
+                    </label>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={isStudentSubmitting}
+                    className="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-xs uppercase tracking-wider rounded-none shadow-md disabled:opacity-50 cursor-pointer"
+                  >
+                    {isStudentSubmitting
+                      ? 'Saving Student...'
+                      : (editingStudentId ? 'Save Student Changes' : 'Register Student Account')}
+                  </button>
+                </form>
+              </div>
+
+            </div>
+
+            {/* Reset Student Password Modal */}
+            {resettingStudent && (
+              <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+                <div className="bg-white border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-2xl">
+                  <div className="flex items-start justify-between border-b pb-3">
+                    <div>
+                      <h4 className="font-extrabold text-sm uppercase text-slate-900 flex items-center gap-2">
+                        <Key className="w-4 h-4 text-amber-600" />
+                        Reset Student Access Password
+                      </h4>
+                      <p className="text-[11px] text-slate-500 mt-1">
+                        Student: <strong className="text-slate-800">{resettingStudent.name}</strong> ({resettingStudent.enrollmentNumber})
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setResettingStudent(null)}
+                      className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleResetStudentPasswordSubmit} className="space-y-4">
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-455 tracking-wider">New Student Password</label>
+                        <div className="flex items-center gap-2">
+                          {studentResetPassword && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopyPassword(studentResetPassword, 'reset')}
+                              className="text-[10px] font-bold text-slate-600 hover:text-blue-900 uppercase inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Copy className="w-3 h-3" /> {copiedStudentPass === 'reset' ? 'Copied' : 'Copy'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStudentResetPassword(generateSecureStudentPassword());
+                              setStudentResetShowPassword(true);
+                            }}
+                            className="text-[10px] font-bold text-blue-800 hover:text-blue-950 uppercase inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Sparkles className="w-3 h-3" /> Generate
+                          </button>
+                        </div>
+                      </div>
+                      <div className="relative">
+                        <input
+                          type={studentResetShowPassword ? 'text' : 'password'}
+                          required
+                          minLength={6}
+                          placeholder="Minimum 6 characters"
+                          value={studentResetPassword}
+                          onChange={(e) => setStudentResetPassword(e.target.value)}
+                          className="w-full text-xs py-2 pl-3 pr-9 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setStudentResetShowPassword(prev => !prev)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                        >
+                          {studentResetShowPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <label className="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={studentResetSendEmail}
+                        onChange={(e) => setStudentResetSendEmail(e.target.checked)}
+                        className="mt-0.5 rounded border-slate-300 text-blue-900 cursor-pointer"
+                      />
+                      <span>Notify student at {resettingStudent.email} that their password was updated</span>
+                    </label>
+
+                    <div className="flex justify-end gap-2 pt-2 border-t">
+                      <button
+                        type="button"
+                        onClick={() => setResettingStudent(null)}
+                        className="py-2 px-4 border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold uppercase cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={isResettingStudentPassword}
+                        className="py-2 px-4 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
+                      >
+                        {isResettingStudentPassword ? 'Updating...' : 'Apply Password Reset'}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
           </div>
         )}
 
@@ -3557,14 +4199,14 @@ export default function AdminDashboard({
                 </div>
                 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Enable Student Registration</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Student Enrollment Policy</label>
                   <select
-                    value={sysRegAllowed}
-                    onChange={(e) => setSysRegAllowed(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none cursor-pointer"
+                    value="no"
+                    disabled
+                    aria-readonly="true"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-100 text-slate-600 outline-none cursor-not-allowed"
                   >
-                    <option value="yes">Enabled (Public Student Register)</option>
-                    <option value="no">Disabled (Restricted Mode)</option>
+                    <option value="no">Admin-Only Provisioning (Public Signup Disabled)</option>
                   </select>
                 </div>
 
@@ -3584,7 +4226,7 @@ export default function AdminDashboard({
               <div className="bg-slate-50 p-4 border border-slate-200 text-xs">
                 <span className="font-bold text-[10px] text-blue-900 uppercase block tracking-wider mb-1">Administrative Access Guidelines</span>
                 <p className="text-[11px] text-slate-600 leading-relaxed font-sans">
-                  Changing institutional parameters modifies headers, student enrollment registration gateways, and background audit parameters. Please store database modifications prior to semester transitions.
+                  Changing institutional parameters modifies headers, student enrollment gateways, and background audit settings. Please save your configuration changes prior to semester transitions.
                 </p>
               </div>
 

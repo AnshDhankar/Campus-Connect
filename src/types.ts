@@ -5,6 +5,8 @@ export interface Student {
   email: string;
   contactNumber: string;
   createdAt: string;
+  updatedAt?: string;
+  disabled?: boolean;
   institutionId?: string;
   resetPasswordToken?: string;
   resetPasswordExpires?: string;

@@ -54,7 +54,18 @@ export interface TransactionalEmailResult {
   provider: 'smtp' | 'resend' | 'none';
   deliveredTo?: string;
   isTestingMode?: boolean;
+  skippedSandbox?: boolean;
   error?: string;
+}
+
+let detectedResendSandboxOwner: string | null = null;
+let hasLoggedSandboxNotice = false;
+
+function isResendSandboxRestriction(errObj: any, errMsg: string): boolean {
+  return (
+    errMsg.includes('only send testing emails to your own email address') ||
+    errObj?.statusCode === 403
+  );
 }
 
 export async function sendTransactionalEmail(options: TransactionalEmailOptions): Promise<TransactionalEmailResult> {
@@ -119,7 +130,24 @@ export async function sendTransactionalEmail(options: TransactionalEmailOptions)
     };
   }
 
-  const fromHeader = (process.env.RESEND_FROM_EMAIL || '').trim() || `"${cleanFromName}" <onboarding@resend.dev>`;
+  const customFromEmail = (process.env.RESEND_FROM_EMAIL || '').trim();
+  const fromHeader = customFromEmail || `"${cleanFromName}" <onboarding@resend.dev>`;
+
+  // If we already detected Resend testing-mode restriction for onboarding@resend.dev and this is a general
+  // non-OTP notification for an external recipient, skip hitting Resend with a known 403 error.
+  if (
+    !customFromEmail &&
+    detectedResendSandboxOwner &&
+    !options.allowTestingModeFallback &&
+    recipient.toLowerCase() !== detectedResendSandboxOwner.toLowerCase()
+  ) {
+    return {
+      success: false,
+      provider: 'resend',
+      skippedSandbox: true,
+      error: `Resend sandbox sender only delivers to ${detectedResendSandboxOwner}.`,
+    };
+  }
 
   try {
     const sendResult = await resend.emails.send({
@@ -143,42 +171,63 @@ export async function sendTransactionalEmail(options: TransactionalEmailOptions)
     const errObj = sendResult.error as any;
     const errMsg = errObj.message || JSON.stringify(sendResult.error);
 
-    if (
-      options.allowTestingModeFallback &&
-      (errMsg.includes('only send testing emails to your own email address') || errObj.statusCode === 403)
-    ) {
+    if (isResendSandboxRestriction(errObj, errMsg)) {
       const ownerMatch = errMsg.match(/\(([^@\s]+@[^@\s]+\.[^)\s]+)\)/);
-      const fallbackRecipient = (process.env.RESEND_TEST_EMAIL || ownerMatch?.[1] || '2007anshdhankar@gmail.com').trim();
-      console.log(`[Resend Testing Mode] Recipient '${recipient}' is restricted. Rerouting to verified owner (${fallbackRecipient})...`);
+      if (ownerMatch?.[1]) {
+        detectedResendSandboxOwner = ownerMatch[1].trim();
+      }
+      const fallbackRecipient = (
+        process.env.RESEND_TEST_EMAIL ||
+        detectedResendSandboxOwner ||
+        '2007anshdhankar@gmail.com'
+      ).trim();
 
-      const fallbackHtml = options.testingModeHtmlPrefix
-        ? options.html.replace(/(<div class="content">)/i, `$1${options.testingModeHtmlPrefix}`)
-        : options.html;
+      if (options.allowTestingModeFallback) {
+        console.log(`[Resend Testing Mode] Recipient '${recipient}' is restricted. Rerouting to verified owner (${fallbackRecipient})...`);
 
-      const fallbackSend = await resend.emails.send({
-        from: fromHeader,
-        to: fallbackRecipient,
-        subject: options.testingModeSubject || options.subject,
-        text: options.testingModeText || options.text,
-        html: fallbackHtml,
-      });
+        const fallbackHtml = options.testingModeHtmlPrefix
+          ? options.html.replace(/(<div class="content">)/i, `$1${options.testingModeHtmlPrefix}`)
+          : options.html;
 
-      if (!fallbackSend.error) {
-        console.log(`[Resend Testing Mode] Successfully dispatched email to verified owner: ${fallbackRecipient}`);
+        const fallbackSend = await resend.emails.send({
+          from: fromHeader,
+          to: fallbackRecipient,
+          subject: options.testingModeSubject || options.subject,
+          text: options.testingModeText || options.text,
+          html: fallbackHtml,
+        });
+
+        if (!fallbackSend.error) {
+          console.log(`[Resend Testing Mode] Successfully dispatched email to verified owner: ${fallbackRecipient}`);
+          return {
+            success: true,
+            provider: 'resend',
+            deliveredTo: fallbackRecipient,
+            isTestingMode: true,
+          };
+        }
+
+        const fbErr = (fallbackSend.error as any)?.message || JSON.stringify(fallbackSend.error);
+        console.warn(`[Resend Testing Mode] Fallback send error:`, fbErr);
         return {
-          success: true,
+          success: false,
           provider: 'resend',
-          deliveredTo: fallbackRecipient,
-          isTestingMode: true,
+          error: fbErr,
         };
       }
 
-      const fbErr = (fallbackSend.error as any)?.message || JSON.stringify(fallbackSend.error);
-      console.warn(`[Resend Testing Mode] Fallback send error:`, fbErr);
+      if (!hasLoggedSandboxNotice) {
+        hasLoggedSandboxNotice = true;
+        console.info(
+          `[Email Sandbox Notice] External email delivery to "${recipient}" skipped because Resend is using the unverified "onboarding@resend.dev" sender (restricted to ${fallbackRecipient}). Configure SMTP_USER/SMTP_PASS or verify a Resend domain + RESEND_FROM_EMAIL to deliver to external student/staff addresses.`
+        );
+      }
+
       return {
         success: false,
         provider: 'resend',
-        error: fbErr,
+        skippedSandbox: true,
+        error: errMsg,
       };
     }
 
@@ -401,8 +450,8 @@ async function sendEmail(options: {
         html: options.html,
         fromName: sanitizedFromName,
       });
-      if (!result.success) {
-        console.error(`[Email Service Error] Failed to deliver email to ${email}:`, result.error);
+      if (!result.success && !result.skippedSandbox) {
+        console.warn(`[Email Service Warning] Could not deliver email to ${email}:`, result.error);
       }
     }
   } else {

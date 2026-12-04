@@ -3,13 +3,15 @@ import {
   User, ShieldCheck, Mail, Phone, Building2, Key, LogOut, 
   X, Check, AlertCircle, Calendar, Hash, Shield, BadgeAlert
 } from 'lucide-react';
-import { Department } from '../types';
+import { Department, Institution } from '../types';
+import InstitutionLogo from './InstitutionLogo';
 import { apiFetch, parseJsonSafe } from '../utils/csrf';
 
 interface UserProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: any;
+  institution?: Institution | null;
   departments: Department[];
   isDarkMode: boolean;
   onLogout: () => void;
@@ -21,6 +23,7 @@ export default function UserProfileModal({
   isOpen,
   onClose,
   user,
+  institution,
   departments,
   isDarkMode,
   onLogout,
@@ -309,13 +312,23 @@ export default function UserProfileModal({
                   </>
                 )}
 
-                {user.institutionId && (
-                  <div className="py-2 flex items-center justify-between">
-                    <span className="text-slate-400 flex items-center gap-1.5">
+                {(institution || user.institutionId) && (
+                  <div className="py-2.5 flex items-center justify-between gap-3">
+                    <span className="text-slate-400 flex items-center gap-1.5 shrink-0">
                       <Building2 className="w-3.5 h-3.5" />
-                      Institution Reference
+                      Institution
                     </span>
-                    <span className="font-mono text-[11px] text-slate-400">{user.institutionId}</span>
+                    <div className="flex items-center gap-2 min-w-0 justify-end">
+                      <InstitutionLogo
+                        logo={institution?.logo || user?.institutionLogo}
+                        name={institution?.name || user?.institutionName}
+                        size="xs"
+                        isDarkMode={isDarkMode}
+                      />
+                      <strong className="font-semibold text-right truncate max-w-[200px]">
+                        {institution?.name || user?.institutionName || user.institutionId}
+                      </strong>
+                    </div>
                   </div>
                 )}
               </div>

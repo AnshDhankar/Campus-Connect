@@ -5,8 +5,9 @@ import {
   Bell, Check, Upload, ArrowRight, ShieldCheck, RefreshCw, Paperclip,
   ChevronDown, ChevronUp, MapPin
 } from 'lucide-react';
-import { Department, HelpComplaintRequest, Notification } from '../types';
+import { Department, HelpComplaintRequest, Institution, Notification } from '../types';
 import { ImageViewer } from './ImageViewer';
+import InstitutionLogo from './InstitutionLogo';
 import { readAndOptimizeFileAsDataUrl } from '../utils/imageCompression';
 import {
   downloadAnnouncementAttachment,
@@ -17,6 +18,7 @@ import { apiFetch, parseJsonSafe } from '../utils/csrf';
 
 interface StudentDashboardProps {
   user: any;
+  institution?: Institution | null;
   departments: Department[];
   token: string;
   isDarkMode: boolean;
@@ -29,6 +31,7 @@ interface StudentDashboardProps {
 
 export default function StudentDashboard({ 
   user, 
+  institution,
   departments, 
   token, 
   isDarkMode,
@@ -511,26 +514,34 @@ export default function StudentDashboard({
         <div className={`flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b transition-colors ${
           isDarkMode ? 'border-charcoal-800' : 'border-paper-300'
         }`}>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className={`text-[11px] uppercase font-bold tracking-wider font-mono ${
-                isDarkMode ? 'text-gold-400' : 'text-navy-700'
+          <div className="flex items-start sm:items-center gap-4 min-w-0">
+            <InstitutionLogo
+              logo={institution?.logo || user?.institutionLogo}
+              name={institution?.name || user?.institutionName}
+              size="lg"
+              isDarkMode={isDarkMode}
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`text-[11px] uppercase font-bold tracking-wider font-mono ${
+                  isDarkMode ? 'text-gold-400' : 'text-navy-700'
+                }`}>
+                  {institution?.name || user?.institutionName || 'CampusConnect University'}
+                </span>
+                <span className="text-slate-400" aria-hidden="true">·</span>
+                <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+                  Student Services · Ref {user?.enrollmentNumber || 'STU'}
+                </span>
+              </div>
+              <h1 className={`text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 ${
+                isDarkMode ? 'text-white' : 'text-navy-950'
               }`}>
-                Student Services Portal
-              </span>
-              <span className="text-slate-400" aria-hidden="true">·</span>
-              <span className="text-[11px] font-mono text-slate-400 tabular-nums">
-                Ref {user?.enrollmentNumber || 'STU'}
-              </span>
+                Welcome back, {user?.name || 'Student'}
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                File academic or administrative grievances, route requests to college desks, and track incident progress in real time.
+              </p>
             </div>
-            <h1 className={`text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 ${
-              isDarkMode ? 'text-white' : 'text-navy-950'
-            }`}>
-              Welcome back, {user?.name || 'Student'}
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              File academic or administrative grievances, route requests to college desks, and track incident progress in real time.
-            </p>
           </div>
 
           <div className="flex items-center gap-3 shrink-0 self-stretch sm:self-auto justify-end">

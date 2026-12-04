@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  LayoutDashboard, FileText, Send, ClipboardList, Building2, Megaphone, 
+  LayoutDashboard, Send, ClipboardList, Building2, Megaphone, 
   User, UserCheck, Users, BarChart4, Landmark, FileSearch, Settings, 
-  LogOut, Key, ChevronLeft, ChevronRight, X, Shield, ShieldCheck, 
-  HelpCircle, ClipboardCheck, Download, ChevronDown, ChevronUp, Database,
-  Sun, Moon, ExternalLink, Bell, AlertTriangle
+  LogOut, Key, ChevronLeft, ChevronRight, X, 
+  HelpCircle, ClipboardCheck, Download, ChevronDown
 } from 'lucide-react';
-import { Department } from '../types';
+import { Department, Institution } from '../types';
+import InstitutionLogo from './InstitutionLogo';
 
 export interface NavItemConfig {
   id: string;
@@ -18,6 +18,7 @@ export interface NavItemConfig {
 
 interface AppSidebarProps {
   user: any;
+  institution?: Institution | null;
   departments: Department[];
   isDarkMode: boolean;
   isCollapsed: boolean;
@@ -29,14 +30,13 @@ interface AppSidebarProps {
   onOpenProfileModal: () => void;
   onNavigateChangePassword: () => void;
   onLogout: () => void;
-  dbStatus?: any;
-  onOpenDbStatus?: () => void;
   studentTicketCount?: number;
   unreadNotifsCount?: number;
 }
 
 export default function AppSidebar({
   user,
+  institution,
   departments,
   isDarkMode,
   isCollapsed,
@@ -48,8 +48,6 @@ export default function AppSidebar({
   onOpenProfileModal,
   onNavigateChangePassword,
   onLogout,
-  dbStatus,
-  onOpenDbStatus,
   studentTicketCount,
   unreadNotifsCount
 }: AppSidebarProps) {
@@ -254,24 +252,26 @@ export default function AppSidebar({
           : 'bg-white border-paper-300 text-navy-950'
       }`}>
         
-        {/* Top Branding & Workspace Zone */}
-        <div className={`h-16 px-4 flex items-center justify-between border-b shrink-0 ${
+        {/* Top Branding & Institute Identity Zone */}
+        <div className={`h-16 px-3.5 flex items-center justify-between gap-2 border-b shrink-0 ${
           isDarkMode ? 'border-charcoal-800 bg-charcoal-950/40' : 'border-paper-200 bg-paper-50/60'
         }`}>
-          <div className="flex items-center gap-3 min-w-0">
-            {/* CampusConnect Crest Icon */}
-            <div className="w-9 h-9 rounded-xl bg-gold-500 text-navy-950 font-black text-sm flex items-center justify-center shadow-xs shrink-0 font-mono tracking-tight">
-              CC
-            </div>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <InstitutionLogo
+              logo={institution?.logo || user?.institutionLogo}
+              name={institution?.name || user?.institutionName || 'CampusConnect'}
+              size="sm"
+              isDarkMode={isDarkMode}
+            />
 
             {(!collapsed || isDrawer) && (
               <div className="min-w-0">
-                <span className={`font-bold text-sm tracking-tight block truncate ${
+                <span className={`font-bold text-xs sm:text-sm tracking-tight block truncate ${
                   isDarkMode ? 'text-white' : 'text-navy-950'
-                }`}>
-                  CampusConnect
+                }`} title={institution?.name || user?.institutionName || 'CampusConnect'}>
+                  {institution?.name || user?.institutionName || 'CampusConnect'}
                 </span>
-                <span className={`text-[10px] font-mono uppercase tracking-wider block font-semibold ${
+                <span className={`text-[10px] font-mono uppercase tracking-wider block font-semibold truncate ${
                   isAdmin 
                     ? 'text-rose-500' 
                     : isStaff 
@@ -512,36 +512,6 @@ export default function AppSidebar({
         <div className={`p-3 border-t shrink-0 space-y-2 ${
           isDarkMode ? 'border-charcoal-800 bg-charcoal-950/40' : 'border-paper-200 bg-paper-50/70'
         }`}>
-          {/* Database Connectivity Status Indicator */}
-          {dbStatus && (
-            <div 
-              onClick={isAdmin && onOpenDbStatus ? onOpenDbStatus : undefined}
-              className={`p-2 rounded-lg border text-[11px] flex items-center justify-between gap-2 transition-colors ${
-                isAdmin && onOpenDbStatus ? 'cursor-pointer hover:border-gold-500/50' : ''
-              } ${
-                isDarkMode ? 'bg-charcoal-950/60 border-charcoal-800' : 'bg-white border-paper-200'
-              }`}
-              title={`Database Status: ${dbStatus.mode || 'Active'} (${dbStatus.isMongoConnected ? 'Connected' : 'Offline / Reconnecting'})`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <Database className={`w-3.5 h-3.5 shrink-0 ${
-                  dbStatus.isMongoConnected ? 'text-emerald-500' : 'text-amber-500 animate-pulse'
-                }`} />
-                {(!collapsed || isDrawer) && (
-                  <span className="font-mono text-[10px] truncate text-slate-400">
-                    {dbStatus.isMongoConnected ? 'Atlas DB Active' : 'DB Reconnecting'}
-                  </span>
-                )}
-              </div>
-
-              {(!collapsed || isDrawer) && (
-                <span className={`w-2 h-2 rounded-full shrink-0 ${
-                  dbStatus.isMongoConnected ? 'bg-emerald-500' : 'bg-amber-500'
-                }`} />
-              )}
-            </div>
-          )}
-
           {/* Quick Sign Out Action */}
           <button
             type="button"

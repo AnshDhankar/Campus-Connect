@@ -1,15 +1,14 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { 
-  Sun, Moon, LogOut, User, LayoutPanelLeft, ShieldAlert,
-  HelpCircle, Building2, BellRing, Settings, RefreshCw, Database, 
-  ShieldCheck, AlertTriangle, Menu, PanelLeftClose, PanelLeftOpen
+  Sun, Moon, User, ShieldAlert,
+  ShieldCheck, Menu, PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import LandingPage from './components/LandingPage';
-import DatabaseStatus from './components/DatabaseStatus';
 import AuthModal from './components/AuthModal';
 import AppSidebar from './components/AppSidebar';
-import { Department } from './types';
+import InstitutionLogo from './components/InstitutionLogo';
+import { Department, Institution } from './types';
 import { apiFetch } from './utils/csrf';
 
 // Lazy-loaded code-split dashboard modules for initial bundle optimization
@@ -41,8 +40,7 @@ export default function App() {
   const [token, setToken] = useState<string>(localStorage.getItem('token') || sessionStorage.getItem('token') || '');
   const [user, setUser] = useState<any>(JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || 'null'));
   const [departments, setDepartments] = useState<Department[]>([]);
-  const [viewingDbStatus, setViewingDbStatus] = useState<boolean>(false);
-  const [dbStatus, setDbStatus] = useState<{ isMongoConnected: boolean; isReconnecting: boolean; status: string; mode: string } | null>(null);
+  const [activeInstitution, setActiveInstitution] = useState<Institution | null>(null);
   
   // Pending auth state for "Keep me signed in" popup
   const [pendingAuth, setPendingAuth] = useState<{ user: any, token: string } | null>(null);
@@ -100,46 +98,31 @@ export default function App() {
     const path = location.pathname;
     if (token) {
       setIsAuthOpen(false);
-      if (path === '/student-login' || path === '/department-login' || path === '/admin-login') {
+      if (path === '/student-login' || path === '/department-login' || path === '/admin-login' || path === '/database-status') {
         navigate('/');
-      }
-      if (path === '/database-status') {
-        if (!user || user.role !== 'superadmin') {
-          setViewingDbStatus(false);
-          navigate('/');
-        } else {
-          setViewingDbStatus(true);
-        }
       }
       return;
     }
     if (path === '/student-login') {
       setSelectedRole('student');
       setIsAuthOpen(true);
-      setViewingDbStatus(false);
     } else if (path === '/department-login') {
       setSelectedRole('department');
       setIsAuthOpen(true);
-      setViewingDbStatus(false);
     } else if (path === '/admin-login') {
       setSelectedRole('admin');
       setIsAuthOpen(true);
-      setViewingDbStatus(false);
     } else if (path === '/database-status') {
-      setViewingDbStatus(false);
       navigate('/');
     } else if (path === '/reset-password') {
       setIsAuthOpen(false);
-      setViewingDbStatus(false);
     } else if (path === '/change-password') {
       setIsAuthOpen(false);
-      setViewingDbStatus(false);
       if (!token) {
         navigate('/');
       }
     } else if (path === '/') {
       setIsAuthOpen(false);
-      setViewingDbStatus(false);
     }
   }, [location.pathname, token, user, navigate]);
 
@@ -188,24 +171,50 @@ export default function App() {
     }
   };
 
-  // Periodic check of database connection status
-  useEffect(() => {
-    const checkDbHealth = async () => {
-      try {
-        const res = await fetch('/api/system/database-status');
-        const contentType = res.headers.get('content-type');
-        if (res.ok && contentType && contentType.includes('application/json')) {
-          const data = await res.json();
-          setDbStatus(data);
-        }
-      } catch {
-        // network error, ignore
+  // Fetch active institution profile for authenticated workspace branding
+  const fetchActiveInstitution = async () => {
+    if (!token || !user) {
+      setActiveInstitution(null);
+      return;
+    }
+    if (user.institutionName || user.institutionLogo) {
+      setActiveInstitution((prev) => prev || {
+        id: user.institutionId || 'default',
+        name: user.institutionName || 'CampusConnect University',
+        type: 'University',
+        logo: user.institutionLogo || '/uploads/default-institution.svg',
+        createdAt: new Date().toISOString(),
+      });
+    }
+    try {
+      const targetInstId = user.institutionId || 'default';
+      const res = await fetch(`/api/institutions/${encodeURIComponent(targetInstId)}`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const contentType = res.headers.get('content-type');
+      if (res.ok && contentType && contentType.includes('application/json')) {
+        const data = await res.json();
+        setActiveInstitution(data);
+        return;
       }
-    };
-    checkDbHealth();
-    const timer = setInterval(checkDbHealth, 15000);
-    return () => clearInterval(timer);
-  }, []);
+      // Fallback to public institutions directory if needed
+      const pubRes = await fetch('/api/institutions');
+      const pubType = pubRes.headers.get('content-type');
+      if (pubRes.ok && pubType && pubType.includes('application/json')) {
+        const list = await pubRes.json();
+        const match = Array.isArray(list)
+          ? (list.find((inst: Institution) => inst.id === targetInstId) || list[0])
+          : null;
+        if (match) setActiveInstitution(match);
+      }
+    } catch {
+      // Retain cached/fallback institution metadata
+    }
+  };
+
+  useEffect(() => {
+    fetchActiveInstitution();
+  }, [token, user?.institutionId]);
 
   const handleAuthSuccess = (userData: any, userToken: string) => {
     // Show "Keep me signed in" prompt upon successful authentication
@@ -216,6 +225,7 @@ export default function App() {
     apiFetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
     setUser(null);
     setToken('');
+    setActiveInstitution(null);
     localStorage.removeItem('user');
     localStorage.removeItem('token');
     sessionStorage.removeItem('user');
@@ -263,18 +273,11 @@ export default function App() {
         : 'bg-paper-100 text-navy-950'
     }`}>
       
-      {/* Database Connection Recovery Banner */}
-      {dbStatus && dbStatus.mode?.includes('MongoDB Atlas') && (!dbStatus.isMongoConnected || dbStatus.isReconnecting) && (
-        <div className="bg-amber-500 text-slate-950 px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 border-b border-amber-600 shadow-xs z-50 sticky top-0">
-          <AlertTriangle className="w-4 h-4 shrink-0 text-slate-950 animate-bounce" />
-          <span>Database connection recovering: CampusConnect is reconnecting to MongoDB Atlas. Live database operations will resume automatically once connected.</span>
-        </div>
-      )}
-
       {/* Universal Collapsible Left Sidebar (rendered when user is logged in) */}
       {token && user && (
         <AppSidebar
           user={user}
+          institution={activeInstitution}
           departments={departments}
           isDarkMode={isDarkMode}
           isCollapsed={isSidebarCollapsed}
@@ -286,11 +289,6 @@ export default function App() {
           onOpenProfileModal={() => setIsProfileModalOpen(true)}
           onNavigateChangePassword={() => navigate('/change-password')}
           onLogout={handleLogout}
-          dbStatus={dbStatus}
-          onOpenDbStatus={() => {
-            setViewingDbStatus(true);
-            navigate('/database-status');
-          }}
           studentTicketCount={studentTicketsCount}
           unreadNotifsCount={unreadNotifsCount}
         />
@@ -303,6 +301,7 @@ export default function App() {
             isOpen={isProfileModalOpen}
             onClose={() => setIsProfileModalOpen(false)}
             user={user}
+            institution={activeInstitution}
             departments={departments}
             isDarkMode={isDarkMode}
             onLogout={handleLogout}
@@ -369,49 +368,35 @@ export default function App() {
 
                 {/* Logo & Context zone */}
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-gold-500 text-navy-950 font-bold text-sm flex items-center justify-center shadow-xs shrink-0 font-mono">
-                    CC
+                  <InstitutionLogo
+                    logo={activeInstitution?.logo || user?.institutionLogo}
+                    name={activeInstitution?.name || user?.institutionName || 'CampusConnect'}
+                    size="sm"
+                    isDarkMode={isDarkMode}
+                  />
+                  <div className="min-w-0 flex items-center gap-2.5">
+                    <span className={`font-bold text-sm sm:text-base tracking-tight truncate max-w-[160px] sm:max-w-[260px] md:max-w-xs ${
+                      isDarkMode ? 'text-white' : 'text-gold-100'
+                    }`}>
+                      {activeInstitution?.name || user?.institutionName || 'CampusConnect'}
+                    </span>
+                    
+                    {/* Context Tag indicator */}
+                    <span className={`hidden sm:inline-flex py-0.5 px-2 font-mono text-[10px] font-semibold uppercase tracking-wider rounded-md border shrink-0 ${
+                      user.role === 'superadmin' 
+                        ? 'bg-rose-950/40 text-rose-300 border-rose-850'
+                        : user.role === 'staff' 
+                          ? 'bg-sky-950/40 text-sky-300 border-sky-850' 
+                          : 'bg-gold-950/40 text-gold-300 border-gold-850'
+                    }`}>
+                      {user.role === 'superadmin' ? 'Admin' : user.role === 'staff' ? 'Department' : 'Student'} Portal
+                    </span>
                   </div>
-                  <span className={`font-bold text-base tracking-tight shrink-0 hidden sm:inline ${
-                    isDarkMode ? 'text-white' : 'text-gold-100'
-                  }`}>
-                    CampusConnect
-                  </span>
-                  
-                  {/* Context Tag indicator */}
-                  <span className={`py-0.5 px-2 font-mono text-[10px] font-semibold uppercase tracking-wider rounded-md border truncate ${
-                    user.role === 'superadmin' 
-                      ? 'bg-rose-950/40 text-rose-300 border-rose-850'
-                      : user.role === 'staff' 
-                        ? 'bg-sky-950/40 text-sky-300 border-sky-850' 
-                        : 'bg-gold-950/40 text-gold-300 border-gold-850'
-                  }`}>
-                    {user.role} workspace
-                  </span>
                 </div>
               </div>
 
               {/* Controls panel */}
               <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-
-                {/* Database Status Link */}
-                {user.role === 'superadmin' && (
-                  <button
-                    onClick={() => {
-                      setViewingDbStatus(true);
-                      navigate('/database-status');
-                    }}
-                    className={`py-1.5 px-2.5 sm:px-3 rounded-lg border text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-gold-400 ${
-                      isDarkMode 
-                        ? 'border-charcoal-700 text-slate-200 hover:bg-charcoal-800 bg-charcoal-950/40' 
-                        : 'border-navy-800 text-slate-200 hover:bg-navy-900 bg-navy-900/40'
-                    }`}
-                    title="Verify Database Connectivity"
-                  >
-                    <Database className="w-3.5 h-3.5 text-gold-400" />
-                    <span className="hidden md:inline">Database Status</span>
-                  </button>
-                )}
                 
                 {/* Theme toggle switch */}
                 <button
@@ -497,15 +482,6 @@ export default function App() {
             ) : (
               <ResetPassword isDarkMode={isDarkMode} />
             )
-          ) : viewingDbStatus ? (
-            <DatabaseStatus 
-              onBack={() => {
-                setViewingDbStatus(false);
-                navigate('/');
-              }}
-              isDarkMode={isDarkMode}
-              token={token}
-            />
           ) : !token ? (
             // Public facing portal
             <LandingPage 
@@ -516,7 +492,6 @@ export default function App() {
                 else if (role === 'admin') navigate('/admin-login');
                 else navigate('/');
               }} 
-              onOpenDbStatus={undefined}
               departments={departments}
               isDarkMode={isDarkMode}
               onSuccess={handleAuthSuccess}
@@ -525,6 +500,7 @@ export default function App() {
             // Student operational view
             <StudentDashboard 
               user={user} 
+              institution={activeInstitution}
               departments={departments} 
               token={token}
               isDarkMode={isDarkMode}
@@ -538,6 +514,7 @@ export default function App() {
             // Officer query resolver
             <StaffDashboard 
               user={user} 
+              institution={activeInstitution}
               departments={departments} 
               token={token}
               isDarkMode={isDarkMode}
@@ -549,10 +526,12 @@ export default function App() {
             // Principal ledger analytics manager
             <AdminDashboard 
               user={user} 
+              institution={activeInstitution}
               departments={departments} 
               token={token}
               isDarkMode={isDarkMode}
               onRefreshDepartments={fetchDepartments}
+              onInstitutionUpdated={(updatedInst) => setActiveInstitution(updatedInst)}
               onUpdateUser={handleUpdateUser}
               onLogout={handleLogout}
               externalActiveTab={activeNav}

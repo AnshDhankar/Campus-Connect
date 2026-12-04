@@ -325,7 +325,20 @@ export async function createApp(): Promise<express.Express> {
   // Fetch details for a specific institution (any authenticated user can view)
   app.get('/api/institutions/:id', authenticateToken, async (req, res) => {
     try {
-      const inst = await db.institutions.findById(req.params.id);
+      const targetId = req.params.id;
+      let inst = await db.institutions.findById(targetId);
+      if (!inst && targetId === 'default') {
+        const list = await db.institutions.findMany();
+        const primary = list.find((item: any) => !item.isTest && item.status !== 'test') || list[0];
+        inst = primary || {
+          id: 'default',
+          name: 'CampusConnect University',
+          type: 'University',
+          logo: '/uploads/default-institution.svg',
+          status: 'active',
+          createdAt: new Date().toISOString(),
+        };
+      }
       if (!inst) {
         return res.status(404).json({ error: 'Institution not found.' });
       }
@@ -577,6 +590,8 @@ export async function createApp(): Promise<express.Express> {
           role: 'superadmin',
           departmentKey: 'administration',
           institutionId: inst.id,
+          institutionName: inst.name,
+          institutionLogo: inst.logo || '/uploads/default-institution.svg',
         }
       });
     } catch (error) {
@@ -585,84 +600,12 @@ export async function createApp(): Promise<express.Express> {
     }
   });
 
-  // Student registration
-  app.post('/api/auth/register', authLimiter, async (req, res) => {
-    try {
-      const { name, enrollmentNumber, email, contactNumber, password, institutionId } = req.body;
-
-      if (!name || !enrollmentNumber || !email || !contactNumber || !password || !institutionId) {
-        return res.status(400).json({ error: 'Please submit all required registration fields.' });
-      }
-
-      // Check institution validity and resolve target institution
-      let targetInstitutionId = institutionId;
-      if (!targetInstitutionId || targetInstitutionId === 'default') {
-        const allInstitutions = await db.institutions.findMany();
-        if (allInstitutions.length > 0) {
-          targetInstitutionId = allInstitutions[0].id;
-        } else {
-          targetInstitutionId = 'default';
-        }
-      } else {
-        const instExists = await db.institutions.findById(targetInstitutionId);
-        if (!instExists) {
-          return res.status(400).json({ error: 'The selected institution is invalid.' });
-        }
-      }
-
-      const normalizedEnrollment = enrollmentNumber.trim().toUpperCase();
-      const normalizedEmail = email.trim().toLowerCase();
-
-      // Check existing enrollment
-      const existingEnrollment = await db.students.findByEnrollment(normalizedEnrollment, targetInstitutionId);
-      if (existingEnrollment) {
-        return res.status(400).json({ error: 'Enrollment Number already in use.' });
-      }
-
-      // Check existing email
-      const existingEmail = await db.students.findByEmail(normalizedEmail, targetInstitutionId);
-      if (existingEmail) {
-        return res.status(400).json({ error: 'Email Address already registered.' });
-      }
-
-      const hashedPassword = await bcrypt.hash(password, 10);
-      const student = await db.students.create({
-        name: name.trim(),
-        enrollmentNumber: normalizedEnrollment,
-        email: normalizedEmail,
-        contactNumber: contactNumber.trim(),
-        password: hashedPassword,
-        institutionId: targetInstitutionId,
-      });
-
-      // Issue JWT
-      const token = generateToken({
-        id: student.id,
-        role: 'student',
-        name: student.name,
-        email: student.email,
-        enrollmentNumber: student.enrollmentNumber,
-        institutionId: student.institutionId || 'default',
-      });
-
-      res.cookie('token', token, getAuthCookieOptions());
-
-      res.status(201).json({
-        token,
-        user: {
-          id: student.id,
-          name: student.name,
-          email: student.email,
-          enrollmentNumber: student.enrollmentNumber,
-          contactNumber: student.contactNumber,
-          role: 'student',
-          institutionId: student.institutionId || 'default',
-        }
-      });
-    } catch (error: any) {
-      console.error('Registration processing error:', error);
-      sendDbAwareError(res, error, 'Failed to process student registration.');
-    }
+  // Public student self-registration is strictly disabled; only Institution Admins can enroll students.
+  app.post('/api/auth/register', authLimiter, (_req, res) => {
+    return res.status(403).json({
+      error: 'Public student self-registration is disabled. Please contact your Institution Administrator to issue your student credentials.',
+      code: 'SELF_REGISTRATION_DISABLED',
+    });
   });
 
   // Demo credentials endpoint - strictly disabled in production (HTTP 404).
@@ -882,6 +825,16 @@ export async function createApp(): Promise<express.Express> {
 
       res.cookie('token', token, getAuthCookieOptions());
 
+      const resolvedInstitutionId = matchedUser.institutionId || targetInstitutionId;
+      let resolvedInstitution: any = null;
+      try {
+        if (resolvedInstitutionId && resolvedInstitutionId !== 'default') {
+          resolvedInstitution = await db.institutions.findById(resolvedInstitutionId);
+        }
+      } catch {
+        // Non-blocking institution lookup
+      }
+
       return res.json({
         token,
         mustChangePassword: !!(userRole !== 'student' && matchedUser.forcePasswordChange),
@@ -894,7 +847,9 @@ export async function createApp(): Promise<express.Express> {
           enrollmentNumber: matchedUser.enrollmentNumber || null,
           contactNumber: matchedUser.contactNumber || null,
           departmentKey: matchedUser.departmentKey || null,
-          institutionId: matchedUser.institutionId || targetInstitutionId,
+          institutionId: resolvedInstitutionId,
+          institutionName: resolvedInstitution?.name || '',
+          institutionLogo: resolvedInstitution?.logo || '',
         }
       });
     } catch (error: any) {
@@ -2235,23 +2190,52 @@ export async function createApp(): Promise<express.Express> {
    * ==========================================
    */
 
-  // Fetch all students lists with pagination & search
+  const sanitizeStudentRecord = (student: any) => {
+    if (!student) return null;
+    const { password, resetPasswordToken, resetPasswordExpires, _id, __v, ...safe } = student;
+    return {
+      ...safe,
+      disabled: Boolean(safe.disabled),
+    };
+  };
+
+  const escapeEmailHtml = (value: string) =>
+    String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  // Fetch all students lists with pagination, search & status filtering
   app.get('/api/admin/students', authenticateToken, requireRole(['superadmin']), async (req, res) => {
     try {
-      const instId = (req as any).user.institutionId || 'default';
+      const instId = (req as any).user?.institutionId;
+      if (!instId || typeof instId !== 'string' || !instId.trim()) {
+        return res.status(403).json({ error: 'Administrative institution context missing or invalid.' });
+      }
+      const normalizedInstId = instId.trim();
       const page = Math.max(1, parseInt(req.query.page as string || '1', 10));
       const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string || '50', 10)));
       const search = typeof req.query.search === 'string' ? req.query.search.trim().toLowerCase() : '';
+      const statusFilter = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : '';
 
-      const students = await db.students.findMany({ institutionId: instId });
-      let filtered = students.filter(s => (s as any).institutionId === instId || (!s.institutionId && instId === 'default'));
+      const students = await db.students.findMany({ institutionId: normalizedInstId });
+      let filtered = students.filter(s => (s as any).institutionId === normalizedInstId || (!s.institutionId && normalizedInstId === 'default'));
 
       if (search) {
         filtered = filtered.filter(s =>
           s.name?.toLowerCase().includes(search) ||
           s.enrollmentNumber?.toLowerCase().includes(search) ||
-          s.email?.toLowerCase().includes(search)
+          s.email?.toLowerCase().includes(search) ||
+          s.contactNumber?.toLowerCase().includes(search)
         );
+      }
+
+      if (statusFilter === 'active') {
+        filtered = filtered.filter(s => !s.disabled);
+      } else if (statusFilter === 'disabled' || statusFilter === 'inactive') {
+        filtered = filtered.filter(s => Boolean(s.disabled));
       }
 
       const total = filtered.length;
@@ -2274,11 +2258,338 @@ export async function createApp(): Promise<express.Express> {
 
       res.json(paginated);
     } catch (error) {
-      res.status(500).json({ error: 'Failed to download student directory.' });
+      sendDbAwareError(res, error, 'Failed to download student directory.');
     }
   });
 
-  // Recind student account entry with strict multi-tenant authorization
+  // Register a new verified student under the Admin's institution
+  app.post('/api/admin/students', authenticateToken, requireRole(['superadmin']), async (req, res) => {
+    try {
+      const adminInstId = (req as any).user?.institutionId;
+      if (!adminInstId || typeof adminInstId !== 'string' || !adminInstId.trim()) {
+        return res.status(403).json({ error: 'Administrative institution context missing or invalid.' });
+      }
+      const normalizedInstId = adminInstId.trim();
+
+      const { name, enrollmentNumber, email, contactNumber, password, status, disabled, sendCredentialsEmail } = req.body || {};
+
+      if (
+        typeof name !== 'string' || !name.trim() ||
+        typeof enrollmentNumber !== 'string' || !enrollmentNumber.trim() ||
+        typeof email !== 'string' || !email.trim() ||
+        typeof contactNumber !== 'string' || !contactNumber.trim() ||
+        typeof password !== 'string' || !password
+      ) {
+        return res.status(400).json({ error: 'All student fields (Full Name, Enrollment Number, Email, Contact Number, and Password) are required.' });
+      }
+
+      const cleanName = name.trim();
+      const normalizedEnrollment = enrollmentNumber.trim().toUpperCase();
+      const normalizedEmail = email.trim().toLowerCase();
+      const cleanContact = contactNumber.trim();
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        return res.status(400).json({ error: 'Please provide a valid email address.' });
+      }
+
+      if (!/^[0-9+\-\s()]{7,20}$/.test(cleanContact)) {
+        return res.status(400).json({ error: 'Please provide a valid contact phone number (7–20 characters).' });
+      }
+
+      if (password.length < 6) {
+        return res.status(400).json({ error: 'Student access password must be at least 6 characters long.' });
+      }
+
+      const existingEnrollment = await db.students.findByEnrollment(normalizedEnrollment, normalizedInstId);
+      if (existingEnrollment) {
+        return res.status(409).json({ error: `Enrollment Number "${normalizedEnrollment}" is already registered in this institution.` });
+      }
+
+      const existingEmailScoped = await db.students.findByEmail(normalizedEmail, normalizedInstId);
+      if (existingEmailScoped) {
+        return res.status(409).json({ error: `Email "${normalizedEmail}" is already registered in this institution.` });
+      }
+
+      const existingEmailGlobal = await db.students.findByEmail(normalizedEmail);
+      if (existingEmailGlobal) {
+        return res.status(409).json({ error: 'This email address is already registered with another CampusConnect student account.' });
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const isDisabled = disabled === true || status === 'disabled' || status === 'inactive';
+
+      const createdStudent = await db.students.create({
+        name: cleanName,
+        enrollmentNumber: normalizedEnrollment,
+        email: normalizedEmail,
+        contactNumber: cleanContact,
+        password: hashedPassword,
+        disabled: isDisabled,
+        institutionId: normalizedInstId,
+      });
+
+      try {
+        await db.auditLogs.create({
+          adminId: (req as any).user.id,
+          adminName: (req as any).user.name,
+          actionType: 'CREATE_STUDENT',
+          details: `Registered student ${cleanName} (${normalizedEnrollment}) [${normalizedEmail}]`,
+          ipAddress: (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1',
+          institutionId: normalizedInstId,
+        });
+      } catch (auditErr) {
+        console.warn('[AUDIT LOG WARNING] Failed to record CREATE_STUDENT audit log:', auditErr);
+      }
+
+      if (sendCredentialsEmail && isEmailDeliveryConfigured()) {
+        try {
+          const inst = await db.institutions.findById(normalizedInstId);
+          const instName = escapeEmailHtml(inst?.name || 'Your Institution');
+          await sendTransactionalEmail({
+            to: normalizedEmail,
+            subject: `CampusConnect - Your Student Account for ${inst?.name || 'Campus Portal'}`,
+            fromName: 'CampusConnect Enrollment',
+            html: `<div style="font-family: sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
+              <h2 style="color: #1e3a8a;">Student Account Provisioned</h2>
+              <p>Hello <strong>${escapeEmailHtml(cleanName)}</strong>,</p>
+              <p>Your student account has been created by the <strong>${instName}</strong> Administrator.</p>
+              <p>Enrollment ID: <code style="background: #f1f5f9; padding: 3px 6px; border-radius: 4px;">${escapeEmailHtml(normalizedEnrollment)}</code></p>
+              <p>Registered Email: <code style="background: #f1f5f9; padding: 3px 6px; border-radius: 4px;">${escapeEmailHtml(normalizedEmail)}</code></p>
+              <p style="font-size: 12px; color: #475569; margin-top: 16px;">Please obtain your initial password securely from your administrator or use Forgot Password if needed.</p>
+            </div>`
+          });
+        } catch (emailErr) {
+          console.warn('[CREATE STUDENT EMAIL WARNING] Failed sending welcome notification:', emailErr);
+        }
+      }
+
+      return res.status(201).json(sanitizeStudentRecord(createdStudent));
+    } catch (error: any) {
+      console.error('[CREATE STUDENT] Error:', error);
+      sendDbAwareError(res, error, 'Failed to register student account.');
+    }
+  });
+
+  // Update a student's details (tenant-scoped)
+  app.patch('/api/admin/students/:id', authenticateToken, requireRole(['superadmin']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const adminInstId = (req as any).user?.institutionId;
+      if (!adminInstId || typeof adminInstId !== 'string' || !adminInstId.trim()) {
+        return res.status(403).json({ error: 'Administrative institution context missing or invalid.' });
+      }
+      const normalizedInstId = adminInstId.trim();
+
+      const existing = await db.students.findByIdScoped(id, normalizedInstId);
+      if (!existing) {
+        return res.status(404).json({ error: 'Target student record not found.' });
+      }
+
+      const { name, enrollmentNumber, email, contactNumber, disabled, status } = req.body || {};
+      const updates: any = {};
+
+      if (name !== undefined) {
+        if (typeof name !== 'string' || !name.trim()) {
+          return res.status(400).json({ error: 'Student name cannot be empty.' });
+        }
+        updates.name = name.trim();
+      }
+
+      if (enrollmentNumber !== undefined) {
+        if (typeof enrollmentNumber !== 'string' || !enrollmentNumber.trim()) {
+          return res.status(400).json({ error: 'Enrollment Number cannot be empty.' });
+        }
+        const normalizedEnrollment = enrollmentNumber.trim().toUpperCase();
+        if (normalizedEnrollment !== existing.enrollmentNumber) {
+          const dupEnroll = await db.students.findByEnrollment(normalizedEnrollment, normalizedInstId);
+          if (dupEnroll && dupEnroll.id !== id) {
+            return res.status(409).json({ error: `Enrollment Number "${normalizedEnrollment}" is already in use in this institution.` });
+          }
+          updates.enrollmentNumber = normalizedEnrollment;
+        }
+      }
+
+      if (email !== undefined) {
+        if (typeof email !== 'string' || !email.trim()) {
+          return res.status(400).json({ error: 'Email Address cannot be empty.' });
+        }
+        const normalizedEmail = email.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+          return res.status(400).json({ error: 'Please provide a valid email address.' });
+        }
+        if (normalizedEmail !== existing.email?.toLowerCase()) {
+          const dupScoped = await db.students.findByEmail(normalizedEmail, normalizedInstId);
+          if (dupScoped && dupScoped.id !== id) {
+            return res.status(409).json({ error: `Email "${normalizedEmail}" is already registered in this institution.` });
+          }
+          const dupGlobal = await db.students.findByEmail(normalizedEmail);
+          if (dupGlobal && dupGlobal.id !== id) {
+            return res.status(409).json({ error: 'This email address is already registered with another CampusConnect student account.' });
+          }
+          updates.email = normalizedEmail;
+        }
+      }
+
+      if (contactNumber !== undefined) {
+        if (typeof contactNumber !== 'string' || !contactNumber.trim()) {
+          return res.status(400).json({ error: 'Contact Number cannot be empty.' });
+        }
+        const cleanContact = contactNumber.trim();
+        if (!/^[0-9+\-\s()]{7,20}$/.test(cleanContact)) {
+          return res.status(400).json({ error: 'Please provide a valid contact phone number (7–20 characters).' });
+        }
+        updates.contactNumber = cleanContact;
+      }
+
+      if (disabled !== undefined) {
+        updates.disabled = Boolean(disabled);
+      } else if (status !== undefined) {
+        updates.disabled = status === 'disabled' || status === 'inactive';
+      }
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ error: 'No valid student fields provided for update.' });
+      }
+
+      const updatedStudent = await db.students.updateScoped(id, normalizedInstId, updates);
+      if (!updatedStudent) {
+        return res.status(404).json({ error: 'Target student record not found.' });
+      }
+
+      try {
+        await db.auditLogs.create({
+          adminId: (req as any).user.id,
+          adminName: (req as any).user.name,
+          actionType: 'UPDATE_STUDENT',
+          details: `Updated student ${updatedStudent.name} (${updatedStudent.enrollmentNumber}) fields: ${Object.keys(updates).join(', ')}`,
+          ipAddress: (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1',
+          institutionId: normalizedInstId,
+        });
+      } catch (auditErr) {
+        console.warn('[AUDIT LOG WARNING] Failed to record UPDATE_STUDENT audit log:', auditErr);
+      }
+
+      return res.json(sanitizeStudentRecord(updatedStudent));
+    } catch (error) {
+      sendDbAwareError(res, error, 'Failed to update student record.');
+    }
+  });
+
+  // Admin reset of a student's password (tenant-scoped)
+  app.post('/api/admin/students/:id/reset-password', authenticateToken, requireRole(['superadmin']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const adminInstId = (req as any).user?.institutionId;
+      if (!adminInstId || typeof adminInstId !== 'string' || !adminInstId.trim()) {
+        return res.status(403).json({ error: 'Administrative institution context missing or invalid.' });
+      }
+      const normalizedInstId = adminInstId.trim();
+
+      const { password, sendCredentialsEmail } = req.body || {};
+      if (typeof password !== 'string' || password.length < 6) {
+        return res.status(400).json({ error: 'New student password must be at least 6 characters long.' });
+      }
+
+      const existing = await db.students.findByIdScoped(id, normalizedInstId);
+      if (!existing) {
+        return res.status(404).json({ error: 'Target student record not found.' });
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const updated = await db.students.updateScoped(
+        id,
+        normalizedInstId,
+        { password: hashedPassword },
+        ['resetPasswordToken', 'resetPasswordExpires']
+      );
+
+      if (!updated) {
+        return res.status(404).json({ error: 'Target student record not found.' });
+      }
+
+      try {
+        await db.auditLogs.create({
+          adminId: (req as any).user.id,
+          adminName: (req as any).user.name,
+          actionType: 'RESET_STUDENT_PASSWORD',
+          details: `Reset access password for student ${existing.name} (${existing.enrollmentNumber})`,
+          ipAddress: (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1',
+          institutionId: normalizedInstId,
+        });
+      } catch (auditErr) {
+        console.warn('[AUDIT LOG WARNING] Failed to record RESET_STUDENT_PASSWORD audit log:', auditErr);
+      }
+
+      if (sendCredentialsEmail && isEmailDeliveryConfigured() && existing.email) {
+        try {
+          await sendTransactionalEmail({
+            to: existing.email,
+            subject: 'CampusConnect - Your Student Password Has Been Reset',
+            fromName: 'CampusConnect Security',
+            html: `<div style="font-family: sans-serif; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
+              <h2 style="color: #1e3a8a;">Student Password Updated</h2>
+              <p>Hello <strong>${escapeEmailHtml(existing.name)}</strong>,</p>
+              <p>Your institution administrator has reset the password for your CampusConnect student account (${escapeEmailHtml(existing.enrollmentNumber)}).</p>
+              <p style="font-size: 12px; color: #475569; margin-top: 16px;">Please contact your Institution Administrator if you have not received your updated password.</p>
+            </div>`
+          });
+        } catch (emailErr) {
+          console.warn('[RESET STUDENT PASSWORD EMAIL WARNING] Failed sending notification:', emailErr);
+        }
+      }
+
+      return res.json({ success: true, message: 'Student password reset successfully.' });
+    } catch (error) {
+      sendDbAwareError(res, error, 'Failed to reset student password.');
+    }
+  });
+
+  // Toggle student account active/disabled state (tenant-scoped)
+  app.post('/api/admin/students/:id/toggle-disable', authenticateToken, requireRole(['superadmin']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const adminInstId = (req as any).user?.institutionId;
+      if (!adminInstId || typeof adminInstId !== 'string' || !adminInstId.trim()) {
+        return res.status(403).json({ error: 'Administrative institution context missing or invalid.' });
+      }
+      const normalizedInstId = adminInstId.trim();
+
+      const existing = await db.students.findByIdScoped(id, normalizedInstId);
+      if (!existing) {
+        return res.status(404).json({ error: 'Target student record not found.' });
+      }
+
+      const nextDisabled = !(existing.disabled === true);
+      const updated = await db.students.updateScoped(id, normalizedInstId, { disabled: nextDisabled });
+      if (!updated) {
+        return res.status(404).json({ error: 'Target student record not found.' });
+      }
+
+      try {
+        await db.auditLogs.create({
+          adminId: (req as any).user.id,
+          adminName: (req as any).user.name,
+          actionType: nextDisabled ? 'DISABLE_STUDENT' : 'ENABLE_STUDENT',
+          details: `${nextDisabled ? 'Disabled' : 'Enabled'} student account: ${existing.name} (${existing.enrollmentNumber})`,
+          ipAddress: (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1',
+          institutionId: normalizedInstId,
+        });
+      } catch (auditErr) {
+        console.warn('[AUDIT LOG WARNING] Failed to record student toggle audit log:', auditErr);
+      }
+
+      return res.json({
+        success: true,
+        disabled: nextDisabled,
+        student: sanitizeStudentRecord(updated),
+        message: `Student account ${nextDisabled ? 'disabled' : 'enabled'} successfully.`,
+      });
+    } catch (error) {
+      sendDbAwareError(res, error, 'Failed to update student account status.');
+    }
+  });
+
+  // Rescind student account entry with strict multi-tenant authorization
   app.delete('/api/admin/students/:id', authenticateToken, requireRole(['superadmin']), async (req, res) => {
     try {
       const { id } = req.params;
@@ -3227,7 +3538,7 @@ export async function createApp(): Promise<express.Express> {
     }
   });
 
-  // Health Check & Database Telemetry API (does not expose credentials)
+  // Health Check & Infrastructure Readiness API (does not expose credentials)
   app.get('/api/system/database-status', async (req, res) => {
     try {
       const diag = getDatabaseDiagnostics();
@@ -3236,63 +3547,8 @@ export async function createApp(): Promise<express.Express> {
         lastChecked: diag.lastConnectionTime || new Date().toISOString()
       });
     } catch (error) {
-      console.error('Error checking system database health:', error);
-      res.status(500).json({ error: 'Failed to retrieve secure database status.' });
-    }
-  });
-
-  // Database Connection and Status Telemetry API endpoint
-  app.get('/api/database-status', authenticateToken, requireRole(['superadmin']), async (req, res) => {
-    try {
-      const diag = getDatabaseDiagnostics();
-      let totalStudents = 0;
-      let totalDepartments = 0;
-      let totalComplaints = 0;
-      let totalHelpRequests = 0;
-      let totalStaff = 0;
-      let totalRecords = 0;
-
-      if (diag.isMongoConnected || diag.storageMode === 'local') {
-        try {
-          const students = await db.students.findMany();
-          const departments = await db.departments.findMany();
-          const requests = await db.requests.findMany();
-          const staffList = await db.staff.findMany();
-
-          totalStudents = students.length;
-          totalDepartments = departments.length;
-          totalComplaints = requests.filter(t => t.requestType === 'complaint').length;
-          totalHelpRequests = requests.filter(t => t.requestType === 'help').length;
-          totalStaff = staffList.length;
-          totalRecords = totalStudents + totalDepartments + requests.length + totalStaff;
-        } catch (fetchErr) {
-          console.warn('[DB Status] Could not retrieve collection counts during recovery:', fetchErr);
-        }
-      }
-
-      res.json({
-        mongodbUriConfigured: !!process.env.MONGODB_URI,
-        isMongoConnected: diag.isMongoConnected,
-        status: diag.status,
-        mode: diag.mode,
-        storageMode: diag.storageMode,
-        effectiveDatabaseName: diag.effectiveDatabaseName,
-        readyState: diag.readyState,
-        isReconnecting: diag.isReconnecting,
-        retryAttempts: diag.retryAttempts,
-        lastConnectionTime: diag.lastConnectionTime,
-        totalRecords,
-        counts: {
-          students: totalStudents,
-          departments: totalDepartments,
-          complaints: totalComplaints,
-          helpRequests: totalHelpRequests,
-          staff: totalStaff
-        }
-      });
-    } catch (error: any) {
-      console.error('Error in /api/database-status:', error);
-      res.status(500).json({ error: 'Failed to calculate active database diagnostics.' });
+      console.error('Error checking system readiness:', error);
+      res.status(500).json({ error: 'Failed to retrieve system readiness status.' });
     }
   });
 

@@ -8,10 +8,10 @@ import {
 import { Department } from '../types';
 import { apiFetch } from '../utils/csrf';
 import { readAndOptimizeFileAsDataUrl } from '../utils/imageCompression';
+import InstitutionLogo from './InstitutionLogo';
 
 interface LandingPageProps {
   onOpenAuth: (role?: 'student' | 'department' | 'admin') => void;
-  onOpenDbStatus?: () => void;
   departments: Department[];
   isDarkMode: boolean;
   onSuccess?: (userData: any, token: string) => void;
@@ -25,9 +25,10 @@ interface Institution {
   city: string;
   country: string;
   website: string;
+  logo?: string;
 }
 
-export default function LandingPage({ onOpenDbStatus, onSuccess, departments, isDarkMode, onOpenAuth, initialTab = 'login' }: LandingPageProps) {
+export default function LandingPage({ onSuccess, departments, isDarkMode, onOpenAuth, initialTab = 'login' }: LandingPageProps) {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'login' | 'register' | 'forgot'>(initialTab);
   const [deleteSuccessMsg, setDeleteSuccessMsg] = useState('');
@@ -113,17 +114,6 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
   const [regError, setRegError] = useState('');
   const [regLoading, setRegLoading] = useState(false);
 
-  // Student Sign Up State
-  const [isStudentSignUp, setIsStudentSignUp] = useState(false);
-  const [studentName, setStudentName] = useState('');
-  const [studentEnrollment, setStudentEnrollment] = useState('');
-  const [studentEmail, setStudentEmail] = useState('');
-  const [studentContact, setStudentContact] = useState('');
-  const [studentPassword, setStudentPassword] = useState('');
-  const [studentInstId, setStudentInstId] = useState('');
-  const [studentError, setStudentError] = useState('');
-  const [studentLoading, setStudentLoading] = useState(false);
-  
   // Forgot Password state
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
@@ -166,7 +156,6 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
         const data = await res.json();
         setInstitutions(data);
         if (data.length > 0) {
-          setStudentInstId(data[0].id);
           // Do not pre-select selectedInstId so the autocomplete select starts empty and the button is disabled initially
           setSelectedInstId('');
         }
@@ -382,54 +371,6 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
     }
   };
 
-  const handleStudentRegisterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!studentName || !studentEnrollment || !studentEmail || !studentContact || !studentPassword || !studentInstId) {
-      setStudentError('Please complete all registration inputs.');
-      return;
-    }
-
-    setStudentLoading(true);
-    setStudentError('');
-
-    try {
-      const res = await apiFetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: studentName,
-          enrollmentNumber: studentEnrollment,
-          email: studentEmail,
-          contactNumber: studentContact,
-          password: studentPassword,
-          institutionId: studentInstId
-        })
-      });
-
-      const contentType = res.headers.get('content-type') || '';
-      let data: any = null;
-      if (contentType.includes('application/json')) {
-        data = await res.json();
-      } else {
-        const text = await res.text();
-        console.warn('[CLIENT STUDENT REGISTER] Unexpected non-JSON response:', text.slice(0, 300));
-        throw new Error(text || `Registration service returned HTTP ${res.status}. Please retry.`);
-      }
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Registration failed.');
-      }
-
-      if (onSuccess) {
-        onSuccess(data.user, data.token);
-      }
-    } catch (err: any) {
-      setStudentError(err.message || 'Registration failure.');
-    } finally {
-      setStudentLoading(false);
-    }
-  };
-
   const handleInstitutionRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!instName || !instType || !adminName || !adminEmail || !adminPassword) {
@@ -503,22 +444,7 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            {onOpenDbStatus && (
-              <button
-                type="button"
-                onClick={onOpenDbStatus}
-                className={`text-xs font-bold transition-colors uppercase tracking-wider flex items-center gap-1.5 px-3 py-1.5 border cursor-pointer rounded-md ${
-                  isDarkMode 
-                    ? 'text-slate-400 hover:text-white border-charcoal-800 bg-charcoal-900 hover:border-charcoal-700' 
-                    : 'text-navy-700 hover:text-navy-950 border-paper-300 bg-white hover:border-navy-450'
-                }`}
-              >
-                <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                System Status
-              </button>
-            )}
-          </div>
+          <div className="flex items-center gap-4" />
         </div>
       </header>
 
@@ -576,7 +502,7 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
                 isDarkMode ? 'border-charcoal-800 bg-charcoal-950/60' : 'border-paper-300 bg-paper-100/60'
               }`}>
                 <button
-                  onClick={() => { setActiveTab('login'); setIsStudentSignUp(false); }}
+                  onClick={() => { setActiveTab('login'); }}
                   className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     activeTab === 'login'
                       ? (isDarkMode ? 'bg-charcoal-800 text-white border border-charcoal-700 shadow-sm' : 'bg-navy-950 text-white shadow-sm')
@@ -700,13 +626,12 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
                                       }`}
                                     >
                                       <div className="flex items-center gap-3 min-w-0">
-                                        <div className={`w-7.5 h-7.5 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
-                                          isSelected 
-                                            ? (isDarkMode ? 'bg-gold-500 text-charcoal-950 shadow-sm' : 'bg-navy-950 text-white shadow-sm') 
-                                            : (isDarkMode ? 'bg-charcoal-900 border border-charcoal-800 text-slate-400' : 'bg-paper-100 border border-paper-200 text-navy-600')
-                                        }`}>
-                                          <Landmark className="w-3.5 h-3.5" />
-                                        </div>
+                                        <InstitutionLogo
+                                          logo={inst.logo}
+                                          name={inst.name}
+                                          size="sm"
+                                          isDarkMode={isDarkMode}
+                                        />
                                         <div className="min-w-0">
                                           <h4 className={`text-xs font-bold leading-tight truncate ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>{inst.name}</h4>
                                           <p className={`text-[10px] font-medium mt-0.5 truncate uppercase tracking-wider ${isDarkMode ? 'text-slate-500' : 'text-navy-700/60'}`}>
@@ -742,7 +667,6 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
                         const found = institutions.find(i => i.id === selectedInstId);
                         if (found) {
                           setSelectedInst(found);
-                          setStudentInstId(found.id);
                           setLoginError('');
                           setLoginRole('student');
                         }
@@ -761,18 +685,25 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
                   <>
                     {/* Selected Institution Banner */}
                     {(activeTab === 'login' || activeTab === 'forgot') && selectedInst && (
-                      <div className={`mb-4 p-3 border rounded-xl flex items-center justify-between animate-fade-in ${
+                      <div className={`mb-4 p-3 border rounded-xl flex items-center justify-between gap-3 animate-fade-in ${
                         isDarkMode
                           ? 'bg-charcoal-950/80 border-charcoal-850'
                           : 'bg-navy-50/70 border border-navy-100'
                       }`}>
-                        <div className="flex items-center gap-2.5">
-                          <div className={`p-1.5 rounded-md ${isDarkMode ? 'bg-gold-500 text-charcoal-950' : 'bg-navy-950 text-white'}`}>
-                            <Landmark className="w-4.5 h-4.5" />
-                          </div>
-                          <div>
-                            <p className={`text-[9px] font-extrabold uppercase tracking-wider ${isDarkMode ? 'text-gold-400' : 'text-navy-700'}`}>Secure Workspace</p>
-                            <h3 className={`text-xs font-bold leading-tight mt-0.5 ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>{selectedInst.name}</h3>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <InstitutionLogo
+                            logo={selectedInst.logo}
+                            name={selectedInst.name}
+                            size="md"
+                            isDarkMode={isDarkMode}
+                          />
+                          <div className="min-w-0">
+                            <p className={`text-[9px] font-extrabold uppercase tracking-wider ${isDarkMode ? 'text-gold-400' : 'text-navy-700'}`}>
+                              {selectedInst.type || 'Institution'} Portal
+                            </p>
+                            <h3 className={`text-xs sm:text-sm font-bold leading-tight mt-0.5 truncate ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>
+                              {selectedInst.name}
+                            </h3>
                           </div>
                         </div>
                         <button
@@ -781,7 +712,7 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
                             setSelectedInstId('');
                             setSearchQuery('');
                           }}
-                          className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md border transition-colors cursor-pointer ${
+                          className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md border transition-colors cursor-pointer shrink-0 ${
                             isDarkMode
                               ? 'text-slate-400 hover:text-white hover:bg-charcoal-900 border-charcoal-800'
                               : 'text-navy-600 hover:text-navy-950 hover:bg-paper-100 border-paper-200'
@@ -793,7 +724,7 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
                     )}
 
                     {/* 1. LOGIN TAB */}
-                    {activeTab === 'login' && !isStudentSignUp && (
+                    {activeTab === 'login' && (
                   <div className="space-y-6">
                     <div className="space-y-1">
                       <h3 className={`text-base font-bold uppercase tracking-tight ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>Access Secure Gateway</h3>
@@ -927,167 +858,14 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
                       </button>
                     </form>
 
-                    {/* Student self registration trigger */}
+                    {/* Institutional enrollment notice for students */}
                     {loginRole === 'student' && (
                       <div className={`pt-4 border-t text-center ${isDarkMode ? 'border-charcoal-850' : 'border-paper-200'}`}>
-                        <button
-                          onClick={() => { setIsStudentSignUp(true); setStudentError(''); }}
-                          className={`text-xs font-bold hover:underline cursor-pointer ${
-                            isDarkMode ? 'text-gold-450 hover:text-gold-305' : 'text-navy-800 hover:text-navy-950'
-                          }`}
-                        >
-                          New student? Register under your institution →
-                        </button>
+                        <p className={`text-[11px] leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-navy-700/75'}`}>
+                          Student accounts are provisioned exclusively by your Institution Administrator. Contact your campus admin for login credentials.
+                        </p>
                       </div>
                     )}
-                  </div>
-                )}
-
-                {/* STUDENT SIGN UP SUBVIEW */}
-                {activeTab === 'login' && isStudentSignUp && (
-                  <div className="space-y-6 animate-fade-in">
-                    <div className={`flex items-center gap-2 pb-3 border-b ${isDarkMode ? 'border-charcoal-850' : 'border-paper-200'}`}>
-                      <button
-                        onClick={() => setIsStudentSignUp(false)}
-                        className={`p-1.5 rounded transition-colors cursor-pointer ${
-                          isDarkMode ? 'hover:bg-charcoal-800 text-slate-400 hover:text-white' : 'hover:bg-paper-100 text-navy-700 hover:text-navy-950'
-                        }`}
-                      >
-                        <ArrowLeft className="w-4 h-4" />
-                      </button>
-                      <div>
-                        <h3 className={`text-sm font-bold uppercase tracking-tight ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>Student Self Enrollment</h3>
-                        <p className={`text-[10px] ${isDarkMode ? 'text-slate-500' : 'text-navy-700/60'}`}>Submit your local credentials to establish your student dashboard.</p>
-                      </div>
-                    </div>
-
-                    <form onSubmit={handleStudentRegisterSubmit} className="space-y-4">
-                      {studentError && (
-                        <div className={`p-3 border text-xs font-semibold rounded-lg ${
-                          isDarkMode 
-                            ? 'bg-rose-500/10 border-rose-500/20 text-rose-450' 
-                            : 'bg-rose-50 border-rose-200 text-rose-800 shadow-sm'
-                        }`}>
-                          {studentError}
-                        </div>
-                      )}
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
-                          <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>Full Name</label>
-                          <input
-                            type="text"
-                            value={studentName}
-                            onChange={(e) => setStudentName(e.target.value)}
-                            placeholder="John Doe"
-                            className={`w-full px-3 py-2 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                              isDarkMode
-                                ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                            }`}
-                            required
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>Enrollment Number</label>
-                          <input
-                            type="text"
-                            value={studentEnrollment}
-                            onChange={(e) => setStudentEnrollment(e.target.value)}
-                            placeholder="e.g. STU1005"
-                            className={`w-full px-3 py-2 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                              isDarkMode
-                                ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                            }`}
-                            required
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>Select Educational Institution</label>
-                        <select
-                          value={studentInstId}
-                          onChange={(e) => setStudentInstId(e.target.value)}
-                          className={`w-full px-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                            isDarkMode
-                              ? 'bg-charcoal-950 border-charcoal-850 text-white focus:border-gold-500 focus:ring-gold-500'
-                              : 'bg-paper-50 border-paper-300 text-navy-950 focus:border-navy-900 focus:ring-navy-900 shadow-sm shadow-inner'
-                          }`}
-                          required
-                        >
-                          {institutions.length === 0 ? (
-                            <option value="default">State University</option>
-                          ) : (
-                            institutions.map(inst => (
-                              <option key={inst.id} value={inst.id}>{inst.name} ({inst.type})</option>
-                            ))
-                          )}
-                        </select>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-1.5">
-                          <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>Official Email</label>
-                          <input
-                            type="email"
-                            value={studentEmail}
-                            onChange={(e) => setStudentEmail(e.target.value)}
-                            placeholder="student@campus.edu"
-                            className={`w-full px-3 py-2 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                              isDarkMode
-                                ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                            }`}
-                            required
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>Contact Number</label>
-                          <input
-                            type="text"
-                            value={studentContact}
-                            onChange={(e) => setStudentContact(e.target.value)}
-                            placeholder="+1 (555) 0123"
-                            className={`w-full px-3 py-2 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                              isDarkMode
-                                ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                            }`}
-                            required
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>Access Password</label>
-                        <input
-                          type="password"
-                          value={studentPassword}
-                          onChange={(e) => setStudentPassword(e.target.value)}
-                          placeholder="••••••••"
-                          className={`w-full px-3 py-2 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                            isDarkMode
-                              ? 'bg-charcoal-950 border-charcoal-850 text-white focus:border-gold-500 focus:ring-gold-500'
-                              : 'bg-paper-50 border-paper-300 text-navy-950 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                          }`}
-                          required
-                        />
-                      </div>
-
-                      <button
-                        type="submit"
-                        disabled={studentLoading}
-                        className={`w-full py-2.5 font-bold text-xs uppercase tracking-wider rounded-lg shadow-md cursor-pointer transition-all flex items-center justify-center gap-2 mt-2 disabled:opacity-50 ${
-                          isDarkMode
-                            ? 'bg-gold-500 hover:bg-gold-600 text-charcoal-950'
-                            : 'bg-navy-950 hover:bg-navy-900 text-white'
-                        }`}
-                      >
-                        {studentLoading ? 'Enrolling...' : 'Submit Student Registration'}
-                      </button>
-                    </form>
                   </div>
                 )}
 
@@ -1161,13 +939,18 @@ export default function LandingPage({ onOpenDbStatus, onSuccess, departments, is
                               <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>
                                 Selected Educational Institution
                               </label>
-                              <div className={`p-3 rounded-lg border text-xs flex items-center gap-2 ${
+                              <div className={`p-2.5 rounded-lg border text-xs flex items-center gap-2.5 ${
                                 isDarkMode 
                                   ? 'border-charcoal-850 bg-charcoal-950/40 text-white' 
                                   : 'border-paper-300 bg-paper-100/50 text-navy-950 shadow-inner'
                               }`}>
-                                <Landmark className={`w-4 h-4 shrink-0 ${isDarkMode ? 'text-gold-450' : 'text-navy-700'}`} />
-                                <span className="truncate">{selectedInst ? selectedInst.name : 'Central Directory (General)'}</span>
+                                <InstitutionLogo
+                                  logo={selectedInst?.logo}
+                                  name={selectedInst?.name}
+                                  size="xs"
+                                  isDarkMode={isDarkMode}
+                                />
+                                <span className="truncate font-semibold">{selectedInst ? selectedInst.name : 'Central Directory (General)'}</span>
                               </div>
                             </div>
 
