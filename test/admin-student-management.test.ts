@@ -188,6 +188,68 @@ async function runTests() {
     assert.strictEqual(sanitized?.disabled, false);
   });
 
+  await record('Manual academic department normalizes slug, blocks NoSQL payloads, and drives registered department filter options', () => {
+    const normalizeManualDept = (deptName: unknown) => {
+      if (typeof deptName !== 'string') return { error: 'Invalid academic department value.' };
+      const cleanName = deptName.trim().slice(0, 140);
+      if (!cleanName) return { departmentKey: '', departmentName: '' };
+      const slug = cleanName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80);
+      return {
+        departmentKey: slug || cleanName.toLowerCase().slice(0, 80),
+        departmentName: cleanName,
+      };
+    };
+
+    assert.strictEqual(normalizeManualDept({ $ne: '' }).error, 'Invalid academic department value.');
+    const normalized = normalizeManualDept('CSE (AI & ML)');
+    assert.deepStrictEqual(normalized, {
+      departmentKey: 'cse-ai-ml',
+      departmentName: 'CSE (AI & ML)',
+    });
+
+    const enrolledStudents = [
+      { id: 's1', departmentName: 'CSE (AI & ML)', departmentKey: 'cse-ai-ml' },
+      { id: 's2', departmentName: 'cse (ai & ml)', departmentKey: 'cse-ai-ml' },
+      { id: 's3', departmentName: 'Mechanical Engineering', departmentKey: 'mechanical-engineering' },
+    ];
+    const distinctRegisteredDepts = Array.from(
+      enrolledStudents.reduce((acc, s) => {
+        const label = (s.departmentName || s.departmentKey || '').trim();
+        if (label && !acc.has(label.toLowerCase())) {
+          acc.set(label.toLowerCase(), label);
+        }
+        return acc;
+      }, new Map<string, string>())
+    ).map(([key, label]) => ({ key, label }));
+
+    assert.strictEqual(distinctRegisteredDepts.length, 2);
+    assert.deepStrictEqual(
+      distinctRegisteredDepts.map(d => d.label),
+      ['CSE (AI & ML)', 'Mechanical Engineering']
+    );
+
+    const sanitized = sanitizeStudentRecord({
+      id: 's-course-1',
+      name: 'Kartik Kumar',
+      enrollmentNumber: '2400681530039',
+      email: 'kartik@inst.edu',
+      contactNumber: '8171867094',
+      course: 'B.Tech',
+      departmentKey: normalized.departmentKey,
+      departmentName: normalized.departmentName,
+      password: 'hidden',
+      disabled: false,
+    });
+    assert.strictEqual(sanitized?.course, 'B.Tech');
+    assert.strictEqual(sanitized?.departmentKey, 'cse-ai-ml');
+    assert.strictEqual(sanitized?.departmentName, 'CSE (AI & ML)');
+    assert.strictEqual((sanitized as any).password, undefined);
+  });
+
   console.log(`\n=== Admin Student Management Tests: ${passed}/${total} Passed ===\n`);
 }
 

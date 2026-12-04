@@ -846,7 +846,9 @@ export async function createApp(): Promise<express.Express> {
           role: userRole,
           enrollmentNumber: matchedUser.enrollmentNumber || null,
           contactNumber: matchedUser.contactNumber || null,
+          course: matchedUser.course || '',
           departmentKey: matchedUser.departmentKey || null,
+          departmentName: matchedUser.departmentName || '',
           institutionId: resolvedInstitutionId,
           institutionName: resolvedInstitution?.name || '',
           institutionLogo: resolvedInstitution?.logo || '',
@@ -2219,6 +2221,8 @@ export async function createApp(): Promise<express.Express> {
       const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string || '50', 10)));
       const search = typeof req.query.search === 'string' ? req.query.search.trim().toLowerCase() : '';
       const statusFilter = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : '';
+      const departmentFilter = typeof req.query.departmentKey === 'string' ? req.query.departmentKey.trim().toLowerCase() : '';
+      const courseFilter = typeof req.query.course === 'string' ? req.query.course.trim().toLowerCase() : '';
 
       const students = await db.students.findMany({ institutionId: normalizedInstId });
       let filtered = students.filter(s => (s as any).institutionId === normalizedInstId || (!s.institutionId && normalizedInstId === 'default'));
@@ -2228,8 +2232,22 @@ export async function createApp(): Promise<express.Express> {
           s.name?.toLowerCase().includes(search) ||
           s.enrollmentNumber?.toLowerCase().includes(search) ||
           s.email?.toLowerCase().includes(search) ||
-          s.contactNumber?.toLowerCase().includes(search)
+          s.contactNumber?.toLowerCase().includes(search) ||
+          s.course?.toLowerCase().includes(search) ||
+          s.departmentKey?.toLowerCase().includes(search) ||
+          s.departmentName?.toLowerCase().includes(search)
         );
+      }
+
+      if (departmentFilter && departmentFilter !== 'all') {
+        filtered = filtered.filter(s =>
+          (s.departmentKey || '').toLowerCase() === departmentFilter ||
+          (s.departmentName || '').trim().toLowerCase() === departmentFilter
+        );
+      }
+
+      if (courseFilter && courseFilter !== 'all') {
+        filtered = filtered.filter(s => (s.course || '').toLowerCase() === courseFilter);
       }
 
       if (statusFilter === 'active') {
@@ -2271,7 +2289,19 @@ export async function createApp(): Promise<express.Express> {
       }
       const normalizedInstId = adminInstId.trim();
 
-      const { name, enrollmentNumber, email, contactNumber, password, status, disabled, sendCredentialsEmail } = req.body || {};
+      const {
+        name,
+        enrollmentNumber,
+        email,
+        contactNumber,
+        course,
+        departmentKey,
+        departmentName,
+        password,
+        status,
+        disabled,
+        sendCredentialsEmail
+      } = req.body || {};
 
       if (
         typeof name !== 'string' || !name.trim() ||
@@ -2283,10 +2313,32 @@ export async function createApp(): Promise<express.Express> {
         return res.status(400).json({ error: 'All student fields (Full Name, Enrollment Number, Email, Contact Number, and Password) are required.' });
       }
 
+      if (course !== undefined && typeof course !== 'string') {
+        return res.status(400).json({ error: 'Invalid course value.' });
+      }
+      if (departmentKey !== undefined && typeof departmentKey !== 'string') {
+        return res.status(400).json({ error: 'Invalid department selection.' });
+      }
+      if (departmentName !== undefined && typeof departmentName !== 'string') {
+        return res.status(400).json({ error: 'Invalid department name value.' });
+      }
+
       const cleanName = name.trim();
       const normalizedEnrollment = enrollmentNumber.trim().toUpperCase();
       const normalizedEmail = email.trim().toLowerCase();
       const cleanContact = contactNumber.trim();
+      const cleanCourse = typeof course === 'string' ? course.trim().slice(0, 120) : '';
+      const rawDeptLabel = (typeof departmentName === 'string' && departmentName.trim())
+        ? departmentName.trim()
+        : (typeof departmentKey === 'string' && departmentKey.trim() ? departmentKey.trim() : '');
+      const resolvedDeptName = rawDeptLabel.slice(0, 140);
+      const resolvedDeptKey = resolvedDeptName
+        ? (resolvedDeptName
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 80) || resolvedDeptName.toLowerCase().slice(0, 80))
+        : '';
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
         return res.status(400).json({ error: 'Please provide a valid email address.' });
@@ -2323,6 +2375,9 @@ export async function createApp(): Promise<express.Express> {
         enrollmentNumber: normalizedEnrollment,
         email: normalizedEmail,
         contactNumber: cleanContact,
+        course: cleanCourse,
+        departmentKey: resolvedDeptKey,
+        departmentName: resolvedDeptName,
         password: hashedPassword,
         disabled: isDisabled,
         institutionId: normalizedInstId,
@@ -2333,7 +2388,7 @@ export async function createApp(): Promise<express.Express> {
           adminId: (req as any).user.id,
           adminName: (req as any).user.name,
           actionType: 'CREATE_STUDENT',
-          details: `Registered student ${cleanName} (${normalizedEnrollment}) [${normalizedEmail}]`,
+          details: `Registered student ${cleanName} (${normalizedEnrollment}) [${normalizedEmail}]${cleanCourse ? ` · Course: ${cleanCourse}` : ''}${resolvedDeptName ? ` · Dept: ${resolvedDeptName}` : ''}`,
           ipAddress: (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || '127.0.0.1',
           institutionId: normalizedInstId,
         });
@@ -2355,6 +2410,8 @@ export async function createApp(): Promise<express.Express> {
               <p>Your student account has been created by the <strong>${instName}</strong> Administrator.</p>
               <p>Enrollment ID: <code style="background: #f1f5f9; padding: 3px 6px; border-radius: 4px;">${escapeEmailHtml(normalizedEnrollment)}</code></p>
               <p>Registered Email: <code style="background: #f1f5f9; padding: 3px 6px; border-radius: 4px;">${escapeEmailHtml(normalizedEmail)}</code></p>
+              ${cleanCourse ? `<p>Course / Program: <strong>${escapeEmailHtml(cleanCourse)}</strong></p>` : ''}
+              ${resolvedDeptName ? `<p>Department: <strong>${escapeEmailHtml(resolvedDeptName)}</strong></p>` : ''}
               <p style="font-size: 12px; color: #475569; margin-top: 16px;">Please obtain your initial password securely from your administrator or use Forgot Password if needed.</p>
             </div>`
           });
@@ -2385,7 +2442,7 @@ export async function createApp(): Promise<express.Express> {
         return res.status(404).json({ error: 'Target student record not found.' });
       }
 
-      const { name, enrollmentNumber, email, contactNumber, disabled, status } = req.body || {};
+      const { name, enrollmentNumber, email, contactNumber, course, departmentKey, departmentName, disabled, status } = req.body || {};
       const updates: any = {};
 
       if (name !== undefined) {
@@ -2439,6 +2496,35 @@ export async function createApp(): Promise<express.Express> {
           return res.status(400).json({ error: 'Please provide a valid contact phone number (7–20 characters).' });
         }
         updates.contactNumber = cleanContact;
+      }
+
+      if (course !== undefined) {
+        if (typeof course !== 'string') {
+          return res.status(400).json({ error: 'Invalid course value.' });
+        }
+        updates.course = course.trim().slice(0, 120);
+      }
+
+      if (departmentName !== undefined && typeof departmentName !== 'string') {
+        return res.status(400).json({ error: 'Invalid academic department value.' });
+      }
+      if (departmentKey !== undefined && typeof departmentKey !== 'string') {
+        return res.status(400).json({ error: 'Invalid department identifier.' });
+      }
+
+      if (departmentName !== undefined || departmentKey !== undefined) {
+        const rawDeptLabel = (typeof departmentName === 'string' && departmentName.trim())
+          ? departmentName.trim()
+          : (typeof departmentKey === 'string' && departmentKey.trim() ? departmentKey.trim() : '');
+        const cleanDeptName = rawDeptLabel.slice(0, 140);
+        updates.departmentName = cleanDeptName;
+        updates.departmentKey = cleanDeptName
+          ? (cleanDeptName
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/^-+|-+$/g, '')
+              .slice(0, 80) || cleanDeptName.toLowerCase().slice(0, 80))
+          : '';
       }
 
       if (disabled !== undefined) {

@@ -15,6 +15,26 @@ import { AnnouncementAttachmentField } from './AnnouncementAttachmentField';
 import { PendingAnnouncementFile, downloadAnnouncementAttachment } from '../utils/announcementAttachment';
 import { apiFetch, parseJsonSafe } from '../utils/csrf';
 
+const STANDARD_STUDENT_COURSES = [
+  'B.Tech',
+  'B.E.',
+  'M.Tech',
+  'BCA',
+  'MCA',
+  'BBA',
+  'MBA',
+  'B.Sc',
+  'M.Sc',
+  'B.Com',
+  'M.Com',
+  'B.A.',
+  'M.A.',
+  'B.Pharma',
+  'LL.B.',
+  'Diploma',
+  'Ph.D.',
+];
+
 interface AdminDashboardProps {
   user: any;
   institution?: Institution | null;
@@ -281,11 +301,16 @@ export default function AdminDashboard({
   // Form Fields: Student Management (Admin-Controlled Enrollment)
   const [studentSearchQuery, setStudentSearchQuery] = useState('');
   const [studentStatusFilter, setStudentStatusFilter] = useState<'all' | 'active' | 'disabled'>('all');
+  const [studentDeptFilter, setStudentDeptFilter] = useState<string>('all');
+  const [studentCourseFilter, setStudentCourseFilter] = useState<string>('all');
   const [editingStudentId, setEditingStudentId] = useState<string | null>(null);
   const [studName, setStudName] = useState('');
   const [studEnrollment, setStudEnrollment] = useState('');
   const [studEmail, setStudEmail] = useState('');
   const [studContact, setStudContact] = useState('');
+  const [studCourse, setStudCourse] = useState('');
+  const [studCustomCourse, setStudCustomCourse] = useState('');
+  const [studDepartmentName, setStudDepartmentName] = useState('');
   const [studPassword, setStudPassword] = useState('');
   const [studShowPassword, setStudShowPassword] = useState(false);
   const [studStatus, setStudStatus] = useState<'active' | 'disabled'>('active');
@@ -1469,6 +1494,9 @@ export default function AdminDashboard({
     setStudEnrollment('');
     setStudEmail('');
     setStudContact('');
+    setStudCourse('');
+    setStudCustomCourse('');
+    setStudDepartmentName('');
     setStudPassword('');
     setStudShowPassword(false);
     setStudStatus('active');
@@ -1481,6 +1509,18 @@ export default function AdminDashboard({
     setStudEnrollment(student.enrollmentNumber || '');
     setStudEmail(student.email || '');
     setStudContact(student.contactNumber || '');
+    const existingCourse = (student.course || '').trim();
+    if (!existingCourse) {
+      setStudCourse('');
+      setStudCustomCourse('');
+    } else if (STANDARD_STUDENT_COURSES.includes(existingCourse)) {
+      setStudCourse(existingCourse);
+      setStudCustomCourse('');
+    } else {
+      setStudCourse('__custom__');
+      setStudCustomCourse(existingCourse);
+    }
+    setStudDepartmentName(student.departmentName || student.departmentKey || '');
     setStudPassword('');
     setStudShowPassword(false);
     setStudStatus(student.disabled ? 'disabled' : 'active');
@@ -1495,6 +1535,18 @@ export default function AdminDashboard({
 
     if (!studName.trim() || !studEnrollment.trim() || !studEmail.trim() || !studContact.trim()) {
       setError('Please complete all required student fields (Full Name, Enrollment Number, Email, Contact Number).');
+      return;
+    }
+
+    const resolvedCourse = studCourse === '__custom__' ? studCustomCourse.trim() : studCourse.trim();
+    if (!resolvedCourse) {
+      setError('Please select or enter the student course / program.');
+      return;
+    }
+
+    const cleanDeptName = studDepartmentName.trim();
+    if (!cleanDeptName) {
+      setError('Please enter the student academic department.');
       return;
     }
 
@@ -1514,6 +1566,8 @@ export default function AdminDashboard({
         enrollmentNumber: studEnrollment.trim().toUpperCase(),
         email: studEmail.trim().toLowerCase(),
         contactNumber: studContact.trim(),
+        course: resolvedCourse,
+        departmentName: cleanDeptName,
         disabled: studStatus === 'disabled',
         status: studStatus,
       };
@@ -3530,20 +3584,70 @@ export default function AdminDashboard({
                 <span className="text-xl font-extrabold text-rose-700 tabular-nums">{studentList.filter(s => Boolean(s.disabled)).length}</span>
               </div>
 
-              <div className="md:col-span-4 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
+              <div className="md:col-span-6 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
                 <label className="text-[9px] uppercase font-black text-slate-400 mb-1 flex items-center gap-1">
                   <Search className="w-3 h-3" /> Search Student Directory
                 </label>
                 <input
                   type="text"
-                  placeholder="Search by name, enrollment ID, email or phone..."
+                  placeholder="Search by name, enrollment ID, course, department, email or phone..."
                   value={studentSearchQuery}
                   onChange={(e) => setStudentSearchQuery(e.target.value)}
                   className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none text-slate-900 font-mono"
                 />
               </div>
 
-              <div className="md:col-span-2 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
+              <div className="md:col-span-4 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
+                <label className="text-[9px] uppercase font-black text-slate-400 mb-1">Academic Department</label>
+                <select
+                  value={studentDeptFilter}
+                  onChange={(e) => setStudentDeptFilter(e.target.value)}
+                  className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none cursor-pointer text-slate-850"
+                >
+                  <option value="all">All Departments</option>
+                  {Array.from(
+                    studentList.reduce((acc, s) => {
+                      const label = (s.departmentName || s.departmentKey || '').trim();
+                      if (!label) return acc;
+                      const norm = label.toLowerCase();
+                      if (!acc.has(norm)) {
+                        acc.set(norm, label);
+                      }
+                      return acc;
+                    }, new Map<string, string>())
+                  )
+                    .map(([key, label]) => ({ key, label }))
+                    .sort((a, b) => a.label.localeCompare(b.label))
+                    .map(dept => (
+                      <option key={dept.key} value={dept.key}>
+                        {dept.label}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-4 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
+                <label className="text-[9px] uppercase font-black text-slate-400 mb-1">Course / Program</label>
+                <select
+                  value={studentCourseFilter}
+                  onChange={(e) => setStudentCourseFilter(e.target.value)}
+                  className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none cursor-pointer text-slate-850"
+                >
+                  <option value="all">All Courses</option>
+                  {Array.from(
+                    new Set([
+                      ...STANDARD_STUDENT_COURSES,
+                      ...studentList.map(s => (s.course || '').trim()).filter(Boolean)
+                    ])
+                  ).map(courseOption => (
+                    <option key={courseOption} value={courseOption}>
+                      {courseOption}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-4 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
                 <label className="text-[9px] uppercase font-black text-slate-400 mb-1">Account Status</label>
                 <select
                   value={studentStatusFilter}
@@ -3586,6 +3690,7 @@ export default function AdminDashboard({
                       <tr className="border-b border-slate-200 uppercase tracking-wider font-extrabold text-[10px] text-slate-455">
                         <th className="py-2.5 pr-2">Enrollment ID</th>
                         <th className="py-2.5 pr-2">Student Name</th>
+                        <th className="py-2.5 pr-2">Course & Department</th>
                         <th className="py-2.5 pr-2">Contact Details</th>
                         <th className="py-2.5 pr-2">Status</th>
                         <th className="py-2.5 text-right">Actions</th>
@@ -3599,102 +3704,124 @@ export default function AdminDashboard({
                             studentStatusFilter === 'all' ||
                             (studentStatusFilter === 'active' && !stud.disabled) ||
                             (studentStatusFilter === 'disabled' && Boolean(stud.disabled));
+                          const resolvedDept = (stud.departmentName || stud.departmentKey || '').trim();
+                          const matchesDept =
+                            studentDeptFilter === 'all' ||
+                            resolvedDept.toLowerCase() === studentDeptFilter.toLowerCase() ||
+                            (stud.departmentKey || '').toLowerCase() === studentDeptFilter.toLowerCase();
+                          const matchesCourse =
+                            studentCourseFilter === 'all' ||
+                            (stud.course || '').trim().toLowerCase() === studentCourseFilter.toLowerCase();
                           const matchesQuery =
                             !q ||
                             stud.name?.toLowerCase().includes(q) ||
                             stud.enrollmentNumber?.toLowerCase().includes(q) ||
                             stud.email?.toLowerCase().includes(q) ||
-                            stud.contactNumber?.toLowerCase().includes(q);
-                          return matchesStatus && matchesQuery;
+                            stud.contactNumber?.toLowerCase().includes(q) ||
+                            stud.course?.toLowerCase().includes(q) ||
+                            resolvedDept.toLowerCase().includes(q);
+                          return matchesStatus && matchesDept && matchesCourse && matchesQuery;
                         });
 
                         if (filteredStudents.length === 0) {
                           return (
                             <tr>
-                              <td colSpan={5} className="py-10 text-center text-slate-400 font-medium">
+                              <td colSpan={6} className="py-10 text-center text-slate-400 font-medium">
                                 {studentList.length === 0
                                   ? 'No students enrolled yet. Register verified students using the form on the right.'
-                                  : 'No students match your current search or status filter.'}
+                                  : 'No students match your current search or filter criteria.'}
                               </td>
                             </tr>
                           );
                         }
 
-                        return filteredStudents.map((stud) => (
-                          <tr key={stud.id} className={`hover:bg-slate-50 transition-colors ${editingStudentId === stud.id ? 'bg-blue-50/40' : ''}`}>
-                            <td className="py-3 pr-2 align-top">
-                              <span className="bg-blue-50 text-blue-900 border border-blue-200 font-mono font-black px-2 py-0.5 text-[11px] uppercase inline-block">
-                                {stud.enrollmentNumber}
-                              </span>
-                            </td>
-                            <td className="py-3 pr-2 align-top">
-                              <div className="font-bold text-slate-900">{stud.name}</div>
-                              {stud.createdAt && (
-                                <div className="text-[10px] text-slate-400 font-mono mt-0.5">
-                                  Enrolled {new Date(stud.createdAt).toLocaleDateString()}
+                        return filteredStudents.map((stud) => {
+                          const resolvedDeptName = (stud.departmentName || stud.departmentKey || '').trim();
+
+                          return (
+                            <tr key={stud.id} className={`hover:bg-slate-50 transition-colors ${editingStudentId === stud.id ? 'bg-blue-50/40' : ''}`}>
+                              <td className="py-3 pr-2 align-top">
+                                <span className="bg-blue-50 text-blue-900 border border-blue-200 font-mono font-black px-2 py-0.5 text-[11px] uppercase inline-block">
+                                  {stud.enrollmentNumber}
+                                </span>
+                              </td>
+                              <td className="py-3 pr-2 align-top">
+                                <div className="font-bold text-slate-900">{stud.name}</div>
+                                {stud.createdAt && (
+                                  <div className="text-[10px] text-slate-400 font-mono mt-0.5 tabular-nums">
+                                    Enrolled {new Date(stud.createdAt).toLocaleDateString()}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="py-3 pr-2 align-top">
+                                <div className="font-semibold text-slate-800">
+                                  {stud.course || <span className="text-slate-400 font-normal">Not Specified</span>}
                                 </div>
-                              )}
-                            </td>
-                            <td className="py-3 pr-2 align-top space-y-0.5">
-                              <div className="font-mono text-slate-700">{stud.email}</div>
-                              <div className="font-mono text-[10px] text-slate-500">{stud.contactNumber || 'N/A'}</div>
-                            </td>
-                            <td className="py-3 pr-2 align-top">
-                              <span className={`px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase border rounded-xs inline-block ${
-                                stud.disabled
-                                  ? 'bg-rose-100 text-rose-800 border-rose-200'
-                                  : 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                              }`}>
-                                {stud.disabled ? 'Disabled' : 'Active'}
-                              </span>
-                            </td>
-                            <td className="py-3 text-right align-top">
-                              <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                                <button
-                                  type="button"
-                                  onClick={() => startEditStudent(stud)}
-                                  className="py-1 px-2 text-blue-850 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
-                                  title="Edit student details"
-                                >
-                                  <Edit3 className="w-3 h-3" /> Edit
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setResettingStudent(stud);
-                                    setStudentResetPassword('');
-                                    setStudentResetShowPassword(false);
-                                    setStudentResetSendEmail(false);
-                                  }}
-                                  className="py-1 px-2 text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
-                                  title="Reset student password"
-                                >
-                                  <Key className="w-3 h-3" /> Reset Key
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleDisableStudent(stud)}
-                                  className={`py-1 px-2 border text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1 ${
-                                    stud.disabled
-                                      ? 'text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'
-                                      : 'text-slate-700 bg-slate-100 hover:bg-slate-200 border-slate-300'
-                                  }`}
-                                  title={stud.disabled ? 'Re-enable student login' : 'Temporarily disable student login'}
-                                >
-                                  <Ban className="w-3 h-3" /> {stud.disabled ? 'Enable' : 'Disable'}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteStudent(stud.id, stud.name)}
-                                  className="py-1 px-2 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
-                                  title="Delete student record permanently"
-                                >
-                                  <Trash2 className="w-3 h-3" /> Revoke
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ));
+                                <div className="text-[10.5px] text-slate-500 mt-0.5">
+                                  {resolvedDeptName || <span className="text-slate-400">Unassigned Department</span>}
+                                </div>
+                              </td>
+                              <td className="py-3 pr-2 align-top space-y-0.5">
+                                <div className="font-mono text-slate-700">{stud.email}</div>
+                                <div className="font-mono text-[10px] text-slate-500 tabular-nums">{stud.contactNumber || 'N/A'}</div>
+                              </td>
+                              <td className="py-3 pr-2 align-top">
+                                <span className={`px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase border rounded-xs inline-block ${
+                                  stud.disabled
+                                    ? 'bg-rose-100 text-rose-800 border-rose-200'
+                                    : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                                }`}>
+                                  {stud.disabled ? 'Disabled' : 'Active'}
+                                </span>
+                              </td>
+                              <td className="py-3 text-right align-top">
+                                <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => startEditStudent(stud)}
+                                    className="py-1 px-2 text-blue-850 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
+                                    title="Edit student details"
+                                  >
+                                    <Edit3 className="w-3 h-3" /> Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setResettingStudent(stud);
+                                      setStudentResetPassword('');
+                                      setStudentResetShowPassword(false);
+                                      setStudentResetSendEmail(false);
+                                    }}
+                                    className="py-1 px-2 text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
+                                    title="Reset student password"
+                                  >
+                                    <Key className="w-3 h-3" /> Reset Key
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleDisableStudent(stud)}
+                                    className={`py-1 px-2 border text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1 ${
+                                      stud.disabled
+                                        ? 'text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'
+                                        : 'text-slate-700 bg-slate-100 hover:bg-slate-200 border-slate-300'
+                                    }`}
+                                    title={stud.disabled ? 'Re-enable student login' : 'Temporarily disable student login'}
+                                  >
+                                    <Ban className="w-3 h-3" /> {stud.disabled ? 'Enable' : 'Disable'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteStudent(stud.id, stud.name)}
+                                    className="py-1 px-2 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
+                                    title="Delete student record permanently"
+                                  >
+                                    <Trash2 className="w-3 h-3" /> Revoke
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        });
                       })()}
                     </tbody>
                   </table>
@@ -3764,6 +3891,52 @@ export default function AdminDashboard({
                       value={studContact}
                       onChange={(e) => setStudContact(e.target.value)}
                       className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Course / Program</label>
+                    <select
+                      required
+                      value={studCourse}
+                      onChange={(e) => {
+                        setStudCourse(e.target.value);
+                        if (e.target.value !== '__custom__') {
+                          setStudCustomCourse('');
+                        }
+                      }}
+                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none cursor-pointer text-slate-900"
+                    >
+                      <option value="">-- Select Course / Program --</option>
+                      {STANDARD_STUDENT_COURSES.map(courseOption => (
+                        <option key={courseOption} value={courseOption}>
+                          {courseOption}
+                        </option>
+                      ))}
+                      <option value="__custom__">Other (Specify Custom Course)</option>
+                    </select>
+
+                    {studCourse === '__custom__' && (
+                      <input
+                        type="text"
+                        required
+                        placeholder="E.g. B.Tech CSE (AI & ML)"
+                        value={studCustomCourse}
+                        onChange={(e) => setStudCustomCourse(e.target.value)}
+                        className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none text-slate-900 mt-2"
+                      />
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Academic Department</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="E.g. Computer Science & Engineering"
+                      value={studDepartmentName}
+                      onChange={(e) => setStudDepartmentName(e.target.value)}
+                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none text-slate-900"
                     />
                   </div>
 

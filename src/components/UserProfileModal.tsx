@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   User, ShieldCheck, Mail, Phone, Building2, Key, LogOut, 
-  X, Check, AlertCircle, Calendar, Hash, Shield, BadgeAlert
+  X, Check, AlertCircle, Calendar, Hash, Shield, BadgeAlert, GraduationCap
 } from 'lucide-react';
 import { Department, Institution } from '../types';
 import InstitutionLogo from './InstitutionLogo';
@@ -268,6 +268,24 @@ export default function UserProfileModal({
                         Enrollment Number
                       </span>
                       <strong className="font-mono font-bold text-gold-400">{user.enrollmentNumber || 'N/A'}</strong>
+                    </div>
+
+                    <div className="py-2 flex items-center justify-between gap-3">
+                      <span className="text-slate-400 flex items-center gap-1.5 shrink-0">
+                        <GraduationCap className="w-3.5 h-3.5" />
+                        Course / Program
+                      </span>
+                      <strong className="font-semibold text-right">{user.course || 'Not Specified'}</strong>
+                    </div>
+
+                    <div className="py-2 flex items-center justify-between gap-3">
+                      <span className="text-slate-400 flex items-center gap-1.5 shrink-0">
+                        <Building2 className="w-3.5 h-3.5" />
+                        Department
+                      </span>
+                      <strong className="font-semibold text-right">
+                        {user.departmentName || staffDept?.name || (user.departmentKey ? user.departmentKey.toUpperCase() : 'General')}
+                      </strong>
                     </div>
 
                     <div className="py-2 flex items-center justify-between">

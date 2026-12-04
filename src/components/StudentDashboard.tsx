@@ -672,6 +672,18 @@ export default function StudentDashboard({
                   <strong className="font-mono font-semibold text-slate-700 dark:text-slate-200">{user?.enrollmentNumber || 'N/A'}</strong>
                 </div>
                 <div className={`flex justify-between items-center border-b pb-1.5 ${isDarkMode ? 'border-charcoal-800' : 'border-paper-200'}`}>
+                  <span className="text-slate-400">Course / Program:</span>
+                  <strong className="font-semibold text-slate-700 dark:text-slate-200 truncate max-w-[170px]">
+                    {user?.course || 'Not Specified'}
+                  </strong>
+                </div>
+                <div className={`flex justify-between items-center border-b pb-1.5 ${isDarkMode ? 'border-charcoal-800' : 'border-paper-200'}`}>
+                  <span className="text-slate-400">Department:</span>
+                  <strong className="font-semibold text-slate-700 dark:text-slate-200 truncate max-w-[170px]">
+                    {user?.departmentName || localDepartments.find(d => d.key === user?.departmentKey)?.name || (user?.departmentKey ? user.departmentKey.toUpperCase() : 'General')}
+                  </strong>
+                </div>
+                <div className={`flex justify-between items-center border-b pb-1.5 ${isDarkMode ? 'border-charcoal-800' : 'border-paper-200'}`}>
                   <span className="text-slate-400">Contact Number:</span>
                   <strong className="font-mono font-semibold text-slate-700 dark:text-slate-200">{user?.contactNumber || 'N/A'}</strong>
                 </div>

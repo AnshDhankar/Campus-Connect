@@ -4,6 +4,9 @@ export interface Student {
   enrollmentNumber: string;
   email: string;
   contactNumber: string;
+  course?: string;
+  departmentKey?: string;
+  departmentName?: string;
   createdAt: string;
   updatedAt?: string;
   disabled?: boolean;
