@@ -152,6 +152,7 @@ const StaffSchema = new mongoose.Schema({
   failedLoginAttempts: { type: Number, default: 0 },
   lockedUntil: { type: String },
   forcePasswordChange: { type: Boolean, default: false },
+  mustChangePassword: { type: Boolean, default: false },
   passwordResetHistory: [{ timestamp: { type: String } }],
   passwordType: { type: String, enum: ['temporary', 'permanent'], default: 'permanent' },
   employeeId: { type: String },
@@ -1254,70 +1255,92 @@ export const db = {
     },
     findByEmail: async (email: string, institutionId?: string) => {
       const cleanEmail = email.toLowerCase().trim();
+      const escapedEmail = cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const emailRegex = new RegExp(`^${escapedEmail}$`, 'i');
+      const normalizeStaffDoc = (doc: any) => (doc ? { ...doc, id: doc.id || (doc._id ? String(doc._id) : doc.id) } : null);
+
       if (institutionId) {
         if (institutionId !== 'default') {
           await ensureStaffExist(institutionId);
         }
         if (getStorageMode() === 'atlas') {
-          if (institutionId === 'default') {
-            return await StaffModel.findOne({
-              email: cleanEmail,
-              $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }]
-            }).lean();
-          }
-          return await StaffModel.findOne({ email: cleanEmail, institutionId }).lean();
+          const instScope = institutionId === 'default'
+            ? { $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }] }
+            : { institutionId };
+          const exact = await StaffModel.findOne({ email: cleanEmail, ...instScope }).lean();
+          if (exact) return normalizeStaffDoc(exact);
+          const ciMatch = await StaffModel.findOne({ email: emailRegex, ...instScope }).lean();
+          return normalizeStaffDoc(ciMatch);
         } else {
           const list = localDb.read<any>('staff');
-          return list.find(s =>
-            s.email && s.email.toLowerCase() === cleanEmail &&
+          const match = list.find(s =>
+            s.email && s.email.toLowerCase().trim() === cleanEmail &&
             (s.institutionId || 'default') === institutionId
           ) || null;
+          return normalizeStaffDoc(match);
         }
       }
 
       if (getStorageMode() === 'atlas') {
-        return await StaffModel.findOne({ email: cleanEmail }).lean();
+        const exact = await StaffModel.findOne({ email: cleanEmail }).lean();
+        if (exact) return normalizeStaffDoc(exact);
+        return normalizeStaffDoc(await StaffModel.findOne({ email: emailRegex }).lean());
       } else {
         const list = localDb.read<any>('staff');
-        return list.find(s => s.email && s.email.toLowerCase() === cleanEmail) || null;
+        const match = list.find(s => s.email && s.email.toLowerCase().trim() === cleanEmail) || null;
+        return normalizeStaffDoc(match);
       }
     },
     findByUsername: async (username: string, institutionId?: string) => {
       const cleanUser = username.toLowerCase().trim();
+      const escapedUser = cleanUser.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const userRegex = new RegExp(`^${escapedUser}$`, 'i');
+      const normalizeStaffDoc = (doc: any) => (doc ? { ...doc, id: doc.id || (doc._id ? String(doc._id) : doc.id) } : null);
+
       if (institutionId) {
         if (institutionId !== 'default') {
           await ensureStaffExist(institutionId);
         }
         if (getStorageMode() === 'atlas') {
-          if (institutionId === 'default') {
-            return await StaffModel.findOne({
-              username: cleanUser,
-              $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }]
-            }).lean();
-          }
-          return await StaffModel.findOne({ username: cleanUser, institutionId }).lean();
+          const instScope = institutionId === 'default'
+            ? { $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }] }
+            : { institutionId };
+          const exact = await StaffModel.findOne({ username: cleanUser, ...instScope }).lean();
+          if (exact) return normalizeStaffDoc(exact);
+          const ciMatch = await StaffModel.findOne({ username: userRegex, ...instScope }).lean();
+          return normalizeStaffDoc(ciMatch);
         } else {
           const list = localDb.read<any>('staff');
-          return list.find(s =>
-            s.username && s.username.toLowerCase() === cleanUser &&
+          const match = list.find(s =>
+            s.username && s.username.toLowerCase().trim() === cleanUser &&
             (s.institutionId || 'default') === institutionId
           ) || null;
+          return normalizeStaffDoc(match);
         }
       }
 
       if (getStorageMode() === 'atlas') {
-        return await StaffModel.findOne({ username: cleanUser }).lean();
+        const exact = await StaffModel.findOne({ username: cleanUser }).lean();
+        if (exact) return normalizeStaffDoc(exact);
+        return normalizeStaffDoc(await StaffModel.findOne({ username: userRegex }).lean());
       } else {
         const list = localDb.read<any>('staff');
-        return list.find(s => s.username && s.username.toLowerCase() === cleanUser) || null;
+        const match = list.find(s => s.username && s.username.toLowerCase().trim() === cleanUser) || null;
+        return normalizeStaffDoc(match);
       }
     },
     findById: async (id: string) => {
+      const normalizeStaffDoc = (doc: any) => (doc ? { ...doc, id: doc.id || (doc._id ? String(doc._id) : doc.id) } : null);
       if (getStorageMode() === 'atlas') {
-        return await StaffModel.findOne({ id }).lean();
+        const byId = await StaffModel.findOne({ id }).lean();
+        if (byId) return normalizeStaffDoc(byId);
+        if (mongoose.Types.ObjectId.isValid(id)) {
+          return normalizeStaffDoc(await StaffModel.findOne({ _id: id }).lean());
+        }
+        return null;
       } else {
         const list = localDb.read<any>('staff');
-        return list.find(s => s.id === id) || null;
+        return normalizeStaffDoc(list.find(s => s.id === id) || null);
       }
     },
     create: async (staffData: any) => {
@@ -1338,7 +1361,11 @@ export const db = {
     },
     update: async (id: string, updates: any) => {
       if (getStorageMode() === 'atlas') {
-        return await StaffModel.findOneAndUpdate({ id }, { $set: updates }, { new: true }).lean();
+        let updated = await StaffModel.findOneAndUpdate({ id }, { $set: updates }, { new: true }).lean();
+        if (!updated && mongoose.Types.ObjectId.isValid(id)) {
+          updated = await StaffModel.findOneAndUpdate({ _id: id }, { $set: updates }, { new: true }).lean();
+        }
+        return updated ? { ...updated, id: (updated as any).id || String((updated as any)._id) } : null;
       } else {
         const list = localDb.read<any>('staff');
         const idx = list.findIndex(item => item.id === id);
@@ -1529,7 +1556,8 @@ export const db = {
   institutions: {
     findMany: async (filter?: any): Promise<any[]> => {
       if (getStorageMode() === 'atlas') {
-        return await InstitutionModel.find(filter || {}).lean();
+        const list = await InstitutionModel.find(filter || {}).lean();
+        return list.map((inst: any) => ({ ...inst, id: inst.id || (inst._id ? String(inst._id) : inst.id) }));
       } else {
         const list = localDb.read<any>('institutions');
         if (!filter) return list;
@@ -1540,7 +1568,11 @@ export const db = {
     },
     findById: async (id: string): Promise<any | null> => {
       if (getStorageMode() === 'atlas') {
-        return await InstitutionModel.findOne({ id }).lean();
+        let inst = await InstitutionModel.findOne({ id }).lean();
+        if (!inst && mongoose.Types.ObjectId.isValid(id)) {
+          inst = await InstitutionModel.findOne({ _id: id }).lean();
+        }
+        return inst ? { ...inst, id: (inst as any).id || String((inst as any)._id) } : null;
       } else {
         const list = localDb.read<any>('institutions');
         return list.find(inst => inst.id === id) || null;

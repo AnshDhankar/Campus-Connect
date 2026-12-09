@@ -657,7 +657,7 @@ export async function createApp(): Promise<express.Express> {
         } else {
           staffMember = await db.staff.findByUsername(normalizedUsername, targetInstitutionId);
         }
-        if (staffMember && staffMember.role === 'superadmin') {
+        if (staffMember && (staffMember.role === 'superadmin' || staffMember.role === 'admin')) {
           matchedUser = staffMember;
         }
       }
@@ -728,7 +728,7 @@ export async function createApp(): Promise<express.Express> {
         });
       }
 
-      const mustChangePassword = !!(userRole !== 'student' && matchedUser.forcePasswordChange);
+      const mustChangePassword = !!(userRole !== 'student' && (matchedUser.forcePasswordChange || matchedUser.mustChangePassword));
       const resolvedInstitutionId = matchedUser.institutionId || targetInstitutionId;
 
       // 12. Issue JWT token (includes mustChangePassword flag for backend enforcement)
@@ -810,7 +810,7 @@ export async function createApp(): Promise<express.Express> {
 
       if (!globalStudent && !globalStaff) {
         console.warn(`[FORGOT PASSWORD] No account found matching email '${inputEmail}'`);
-        return res.status(404).json({ error: 'Account not found. Please verify the email address or register with your institution.' });
+        return res.status(404).json({ error: 'Account not found. Please verify your email address or contact your Institution Administrator.' });
       }
 
       const matchedUser = globalStudent || globalStaff;
@@ -1353,6 +1353,7 @@ export async function createApp(): Promise<express.Express> {
           password: hashedPassword,
           failedLoginAttempts: 0,
           forcePasswordChange: false,
+          mustChangePassword: false,
           passwordType: 'permanent',
         });
       } else {

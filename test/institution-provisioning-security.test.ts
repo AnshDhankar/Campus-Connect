@@ -364,6 +364,46 @@ async function main() {
       const betaLoginData: any = await betaLoginRes.json();
       assert.strictEqual(betaLoginData.mustChangePassword, true);
     });
+
+    await runTest('Direct DB-registered institution & admin work with strict Institution ID & forced password change', async () => {
+      const directInstId = 'inst-direct-db-01';
+      await db.institutions.create({
+        id: directInstId,
+        name: 'Direct DB University',
+        type: 'University',
+        city: 'Jaipur',
+        country: 'India',
+        status: 'active',
+      });
+      const tempHash = await bcrypt.hash('DirectTemp!99', 10);
+      await db.staff.create({
+        name: 'Direct DB Admin',
+        email: 'Direct.Admin@DirectDB.EDU',
+        password: tempHash,
+        departmentKey: 'administration',
+        role: 'admin',
+        institutionId: directInstId,
+        mustChangePassword: true,
+        forcePasswordChange: true,
+        passwordType: 'temporary',
+      });
+
+      const directLoginRes = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: 'direct.admin@directdb.edu',
+          password: 'DirectTemp!99',
+          institutionId: directInstId,
+          role: 'admin',
+        }),
+      });
+      assert.strictEqual(directLoginRes.status, 200);
+      const directData: any = await directLoginRes.json();
+      assert.strictEqual(directData.mustChangePassword, true);
+      assert.strictEqual(directData.user.role, 'superadmin');
+      assert.strictEqual(directData.user.institutionId, directInstId);
+    });
   } finally {
     server.close();
     process.chdir(originalCwd);
