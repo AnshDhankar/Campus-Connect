@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { Student, Department, Staff, HelpComplaintRequest, Notification, Announcement, SubDepartment } from '../types';
 
@@ -1064,8 +1065,14 @@ export const db = {
     },
     findByUsername: async (username: string, institutionId?: string): Promise<Department | null> => {
       const cleanUser = username.toLowerCase().trim();
-      if (institutionId && institutionId !== 'default') {
+      if (institutionId) {
         if (getStorageMode() === 'atlas') {
+          if (institutionId === 'default') {
+            return await DepartmentModel.findOne({
+              username: cleanUser,
+              $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }]
+            }).lean();
+          }
           return await DepartmentModel.findOne({ username: cleanUser, institutionId }).lean();
         } else {
           const list = localDb.read<Department>('departments');
@@ -1082,8 +1089,14 @@ export const db = {
     },
     findByEmail: async (email: string, institutionId?: string): Promise<Department | null> => {
       const cleanEmail = email.toLowerCase().trim();
-      if (institutionId && institutionId !== 'default') {
+      if (institutionId) {
         if (getStorageMode() === 'atlas') {
+          if (institutionId === 'default') {
+            return await DepartmentModel.findOne({
+              officialEmail: cleanEmail,
+              $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }]
+            }).lean();
+          }
           return await DepartmentModel.findOne({ officialEmail: cleanEmail, institutionId }).lean();
         } else {
           const list = localDb.read<Department>('departments');
@@ -1241,13 +1254,21 @@ export const db = {
     },
     findByEmail: async (email: string, institutionId?: string) => {
       const cleanEmail = email.toLowerCase().trim();
-      if (institutionId && institutionId !== 'default') {
-        await ensureStaffExist(institutionId);
+      if (institutionId) {
+        if (institutionId !== 'default') {
+          await ensureStaffExist(institutionId);
+        }
         if (getStorageMode() === 'atlas') {
+          if (institutionId === 'default') {
+            return await StaffModel.findOne({
+              email: cleanEmail,
+              $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }]
+            }).lean();
+          }
           return await StaffModel.findOne({ email: cleanEmail, institutionId }).lean();
         } else {
           const list = localDb.read<any>('staff');
-          return list.find(s => 
+          return list.find(s =>
             s.email && s.email.toLowerCase() === cleanEmail &&
             (s.institutionId || 'default') === institutionId
           ) || null;
@@ -1263,13 +1284,21 @@ export const db = {
     },
     findByUsername: async (username: string, institutionId?: string) => {
       const cleanUser = username.toLowerCase().trim();
-      if (institutionId && institutionId !== 'default') {
-        await ensureStaffExist(institutionId);
+      if (institutionId) {
+        if (institutionId !== 'default') {
+          await ensureStaffExist(institutionId);
+        }
         if (getStorageMode() === 'atlas') {
+          if (institutionId === 'default') {
+            return await StaffModel.findOne({
+              username: cleanUser,
+              $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }]
+            }).lean();
+          }
           return await StaffModel.findOne({ username: cleanUser, institutionId }).lean();
         } else {
           const list = localDb.read<any>('staff');
-          return list.find(s => 
+          return list.find(s =>
             s.username && s.username.toLowerCase() === cleanUser &&
             (s.institutionId || 'default') === institutionId
           ) || null;
@@ -1292,8 +1321,10 @@ export const db = {
       }
     },
     create: async (staffData: any) => {
-      const id = 'staff-' + Date.now();
-      const completeData = { ...staffData, id, createdAt: new Date().toISOString() };
+      const id = (typeof staffData?.id === 'string' && staffData.id.trim())
+        ? staffData.id.trim()
+        : ('staff-' + Date.now() + '-' + crypto.randomBytes(3).toString('hex'));
+      const completeData = { ...staffData, id, createdAt: staffData?.createdAt || new Date().toISOString() };
       if (getStorageMode() === 'atlas') {
         const doc = new StaffModel(completeData);
         await doc.save();
@@ -1516,7 +1547,9 @@ export const db = {
       }
     },
     create: async (instData: any): Promise<any> => {
-      const id = 'inst-' + Date.now();
+      const id = (typeof instData?.id === 'string' && instData.id.trim())
+        ? instData.id.trim()
+        : ('inst-' + Date.now() + '-' + crypto.randomBytes(3).toString('hex'));
       const completeData = {
         category: '',
         officialEmail: '',
@@ -1530,7 +1563,7 @@ export const db = {
         status: 'active',
         ...instData,
         id,
-        createdAt: new Date().toISOString()
+        createdAt: instData?.createdAt || new Date().toISOString()
       };
       if (getStorageMode() === 'atlas') {
         const doc = new InstitutionModel(completeData);
@@ -1639,40 +1672,28 @@ export const db = {
     },
     findActive: async (institutionId: string, email: string): Promise<any | null> => {
       const now = new Date();
+      const cleanEmail = email.toLowerCase().trim();
+      const targetInstId = institutionId && institutionId !== 'default' ? institutionId : undefined;
       if (getStorageMode() === 'atlas') {
-        let doc = await OtpModel.findOne({
-          institutionId,
-          email: email.toLowerCase(),
+        const query: any = {
+          email: cleanEmail,
           used: false,
           expiresAt: { $gt: now }
-        }).sort({ createdAt: -1 }).lean();
-        if (!doc) {
-          doc = await OtpModel.findOne({
-            email: email.toLowerCase(),
-            used: false,
-            expiresAt: { $gt: now }
-          }).sort({ createdAt: -1 }).lean();
+        };
+        if (targetInstId) {
+          query.institutionId = targetInstId;
         }
-        return doc;
+        return await OtpModel.findOne(query).sort({ createdAt: -1 }).lean();
       } else {
         const list = localDb.read<any>('otps');
-        let activeList = list
-          .filter(o => 
-            (o.institutionId === institutionId || institutionId === 'default' || !institutionId) && 
-            o.email.toLowerCase() === email.toLowerCase() && 
-            !o.used && 
+        const activeList = list
+          .filter(o =>
+            (!targetInstId || o.institutionId === targetInstId) &&
+            o.email.toLowerCase() === cleanEmail &&
+            !o.used &&
             new Date(o.expiresAt).getTime() > now.getTime()
           )
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-        if (activeList.length === 0) {
-          activeList = list
-            .filter(o => 
-              o.email.toLowerCase() === email.toLowerCase() && 
-              !o.used && 
-              new Date(o.expiresAt).getTime() > now.getTime()
-            )
-            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-        }
         return activeList[0] || null;
       }
     },

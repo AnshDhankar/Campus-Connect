@@ -31,6 +31,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
   const selectedInst = institutions.find(i => i.id === selectedInstId) || institutions[0] || null;
 
   // Sign In inputs
+  const [adminInstitutionId, setAdminInstitutionId] = useState('');
   const [loginUsername, setLoginUsername] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
@@ -115,6 +116,10 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (selectedRoleTab === 'admin' && !adminInstitutionId.trim()) {
+      setError('Please enter your Institution ID along with your Admin credentials.');
+      return;
+    }
     if (!loginUsername || !loginPassword) {
       setError('Please fill in check credentials.');
       return;
@@ -123,7 +128,10 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
     try {
       setLoading(true);
       setError('');
-      const effectiveInstId = (selectedInstId && selectedInstId !== 'default') ? selectedInstId : (institutions[0]?.id || selectedInstId);
+      const effectiveInstId =
+        selectedRoleTab === 'admin'
+          ? adminInstitutionId.trim()
+          : ((selectedInstId && selectedInstId !== 'default') ? selectedInstId : (institutions[0]?.id || selectedInstId));
       
       const response = await apiFetch('/api/auth/login', {
         method: 'POST',
@@ -174,7 +182,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
     setForgotSuccess(false);
 
     try {
-      const effectiveInstId = (selectedInstId && selectedInstId !== 'default') ? selectedInstId : (institutions[0]?.id || selectedInstId);
+      const effectiveInstId =
+        (selectedRoleTab === 'admin' && adminInstitutionId.trim()) ||
+        ((selectedInstId && selectedInstId !== 'default') ? selectedInstId : (institutions[0]?.id || selectedInstId));
       const res = await apiFetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -220,7 +230,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
     setForgotError('');
 
     try {
-      const effectiveInstId = (selectedInstId && selectedInstId !== 'default') ? selectedInstId : (institutions[0]?.id || selectedInstId);
+      const effectiveInstId =
+        (selectedRoleTab === 'admin' && adminInstitutionId.trim()) ||
+        ((selectedInstId && selectedInstId !== 'default') ? selectedInstId : (institutions[0]?.id || selectedInstId));
       const res = await apiFetch('/api/auth/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -680,41 +692,67 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
 
               {/* Sign In Form */}
               <form onSubmit={handleLogin} className="space-y-4">
-                  <div>
-                    <label className={`block text-xs font-semibold mb-1.5 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
-                      Select Educational Institution
-                    </label>
-                    <div className="flex items-center gap-2.5">
-                      <InstitutionLogo
-                        logo={selectedInst?.logo}
-                        name={selectedInst?.name}
-                        size="md"
-                        isDarkMode={isDarkMode}
-                      />
-                      <div className="relative flex-1 min-w-0">
+                  {selectedRoleTab === 'admin' ? (
+                    <div>
+                      <label className={`block text-xs font-semibold mb-1.5 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                        Institution ID <span className="text-rose-500">*</span>
+                      </label>
+                      <div className="relative">
                         <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
                           <Landmark className="w-4.5 h-4.5" />
                         </span>
-                        <select
-                          value={selectedInstId}
-                          onChange={(e) => setSelectedInstId(e.target.value)}
-                          className={`w-full py-2.5 pl-10 pr-4 text-sm rounded-lg border outline-none transition-all appearance-none cursor-pointer truncate ${
+                        <input
+                          id="modal-admin-institution-id"
+                          type="text"
+                          required
+                          placeholder="Enter your Institution ID (e.g., inst-...)"
+                          value={adminInstitutionId}
+                          onChange={(e) => setAdminInstitutionId(e.target.value)}
+                          className={`w-full py-2.5 pl-10 pr-4 text-sm font-mono rounded-lg border outline-none transition-all ${
                             isDarkMode 
                               ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' 
                               : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-600 bg-white'
                           }`}
-                        >
-                          {institutions.length === 0 ? (
-                            <option value="default">State University</option>
-                          ) : (
-                            institutions.map(inst => (
-                              <option key={inst.id} value={inst.id}>{inst.name} ({inst.type})</option>
-                            ))
-                          )}
-                        </select>
+                        />
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div>
+                      <label className={`block text-xs font-semibold mb-1.5 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>
+                        Select Educational Institution
+                      </label>
+                      <div className="flex items-center gap-2.5">
+                        <InstitutionLogo
+                          logo={selectedInst?.logo}
+                          name={selectedInst?.name}
+                          size="md"
+                          isDarkMode={isDarkMode}
+                        />
+                        <div className="relative flex-1 min-w-0">
+                          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 pointer-events-none">
+                            <Landmark className="w-4.5 h-4.5" />
+                          </span>
+                          <select
+                            value={selectedInstId}
+                            onChange={(e) => setSelectedInstId(e.target.value)}
+                            className={`w-full py-2.5 pl-10 pr-4 text-sm rounded-lg border outline-none transition-all appearance-none cursor-pointer truncate ${
+                              isDarkMode 
+                                ? 'bg-slate-950 border-slate-800 text-white focus:border-indigo-500' 
+                                : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-indigo-600 bg-white'
+                            }`}
+                          >
+                            {institutions.length === 0 ? (
+                              <option value="default">State University</option>
+                            ) : (
+                              institutions.map(inst => (
+                                <option key={inst.id} value={inst.id}>{inst.name} ({inst.type})</option>
+                              ))
+                            )}
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div>
                     <label className={`block text-xs font-semibold mb-1.5 uppercase tracking-wide ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>

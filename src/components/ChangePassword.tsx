@@ -9,15 +9,19 @@ interface ChangePasswordProps {
   user: any;
   token: string;
   isDarkMode: boolean;
+  forced?: boolean;
   onBack: () => void;
-  onSuccess?: () => void;
+  onLogout?: () => void;
+  onSuccess?: (updatedUser?: any, updatedToken?: string) => void;
 }
 
 export default function ChangePassword({
   user,
   token,
   isDarkMode,
+  forced = false,
   onBack,
+  onLogout,
   onSuccess
 }: ChangePasswordProps) {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -101,7 +105,7 @@ export default function ChangePassword({
         setNewPassword('');
         setConfirmPassword('');
         if (onSuccess) {
-          onSuccess();
+          onSuccess(data.user, data.token);
         }
       } else {
         setError(data.error || 'Failed to change password. Please verify your current credentials.');
@@ -119,24 +123,31 @@ export default function ChangePassword({
       
       {/* Breadcrumb & Navigation Back Action */}
       <div className="flex items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={onBack}
-          className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-wider py-2 px-3.5 rounded-lg border transition-all cursor-pointer ${
-            isDarkMode 
-              ? 'border-charcoal-700 bg-charcoal-900 hover:bg-charcoal-800 text-slate-300 hover:text-white' 
-              : 'border-paper-300 bg-white hover:bg-paper-100 text-slate-700 hover:text-navy-950 shadow-2xs'
-          }`}
-          aria-label="Back to dashboard"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Workspace</span>
-        </button>
+        {!forced ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-wider py-2 px-3.5 rounded-lg border transition-all cursor-pointer ${
+              isDarkMode 
+                ? 'border-charcoal-700 bg-charcoal-900 hover:bg-charcoal-800 text-slate-300 hover:text-white' 
+                : 'border-paper-300 bg-white hover:bg-paper-100 text-slate-700 hover:text-navy-950 shadow-2xs'
+            }`}
+            aria-label="Back to dashboard"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Workspace</span>
+          </button>
+        ) : (
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-500">
+            <Shield className="w-4 h-4" />
+            <span>Mandatory Security Activation</span>
+          </div>
+        )}
 
         <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
           <span>Security</span>
           <span>/</span>
-          <span className="text-gold-500 font-semibold">Change Password</span>
+          <span className="text-gold-500 font-semibold">{forced ? 'Update Temporary Password' : 'Change Password'}</span>
         </div>
       </div>
 
@@ -172,13 +183,26 @@ export default function ChangePassword({
             <h1 className={`text-xl sm:text-2xl font-bold tracking-tight mt-1 ${
               isDarkMode ? 'text-white' : 'text-navy-950'
             }`}>
-              Change Security Password
+              {forced ? 'Set Your Permanent Admin Password' : 'Change Security Password'}
             </h1>
             <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-              Update your account credentials. You must provide your current password for verification before a new password can be stored.
+              {forced
+                ? 'You signed in with an initial temporary password. Please replace it with a permanent password to unlock your institution console.'
+                : 'Update your account credentials. You must provide your current password for verification before a new password can be stored.'}
             </p>
           </div>
         </div>
+
+        {forced && !success && (
+          <div className={`p-4 rounded-xl border text-xs flex items-start gap-3 ${
+            isDarkMode ? 'bg-amber-950/30 border-amber-800/60 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-900'
+          }`}>
+            <Shield className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+            <div className="leading-relaxed">
+              <strong>First-Login Password Update Required:</strong> Dashboard features remain locked until you set a permanent password.
+            </div>
+          </div>
+        )}
 
         {/* Feedback Alerts */}
         {error && (
@@ -373,18 +397,33 @@ export default function ChangePassword({
             <div className={`pt-4 border-t flex flex-col sm:flex-row items-center justify-between gap-3 ${
               isDarkMode ? 'border-charcoal-800' : 'border-paper-200'
             }`}>
-              <button
-                type="button"
-                onClick={onBack}
-                disabled={loading}
-                className={`w-full sm:w-auto py-2.5 px-5 rounded-xl border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer text-center ${
-                  isDarkMode 
-                    ? 'border-charcoal-700 text-slate-400 hover:text-white hover:bg-charcoal-800' 
-                    : 'border-paper-300 text-slate-600 hover:text-navy-950 hover:bg-paper-100'
-                }`}
-              >
-                Cancel
-              </button>
+              {!forced ? (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  disabled={loading}
+                  className={`w-full sm:w-auto py-2.5 px-5 rounded-xl border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer text-center ${
+                    isDarkMode 
+                      ? 'border-charcoal-700 text-slate-400 hover:text-white hover:bg-charcoal-800' 
+                      : 'border-paper-300 text-slate-600 hover:text-navy-950 hover:bg-paper-100'
+                  }`}
+                >
+                  Cancel
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onLogout || onBack}
+                  disabled={loading}
+                  className={`w-full sm:w-auto py-2.5 px-5 rounded-xl border text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer text-center ${
+                    isDarkMode 
+                      ? 'border-charcoal-700 text-slate-400 hover:text-white hover:bg-charcoal-800' 
+                      : 'border-paper-300 text-slate-600 hover:text-navy-950 hover:bg-paper-100'
+                  }`}
+                >
+                  Sign Out
+                </button>
+              )}
 
               <button
                 type="submit"

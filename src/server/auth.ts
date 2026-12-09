@@ -136,6 +136,7 @@ export interface AuthenticatedRequest extends Request {
     enrollmentNumber?: string;
     departmentKey?: string;
     institutionId?: string;
+    mustChangePassword?: boolean;
   };
 }
 
@@ -176,6 +177,29 @@ export function authenticateToken(req: AuthenticatedRequest, res: Response, next
         return res.status(403).json({ error: 'Session expired or invalid token structure. Please login again.' });
       }
       req.user = user;
+
+      // Enforce mandatory first-login password change on the backend before any workspace actions
+      if (user?.mustChangePassword) {
+        const reqPath = req.baseUrl ? `${req.baseUrl}${req.path}` : req.path;
+        const allowlist = [
+          '/api/auth/change-password',
+          '/api/auth/change-temporary-password',
+          '/api/auth/logout',
+          '/api/csrf-token',
+        ];
+        const isAllowedWhileMustChange =
+          allowlist.some((p) => reqPath === p || req.path === p) ||
+          (req.method === 'GET' && (reqPath.startsWith('/api/institutions/') || req.path.startsWith('/api/institutions/')));
+
+        if (!isAllowedWhileMustChange) {
+          return res.status(403).json({
+            error: 'Password change required before accessing workspace resources. Please update your temporary password.',
+            code: 'PASSWORD_CHANGE_REQUIRED',
+            mustChangePassword: true,
+          });
+        }
+      }
+
       next();
     });
   } catch (error: any) {

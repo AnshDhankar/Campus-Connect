@@ -2,12 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Building, Landmark, Users, Lock, Mail, Eye, EyeOff, 
-  Check, Globe, MapPin, User, ArrowRight, ArrowLeft, GraduationCap, ShieldCheck,
-  Sparkles, AlertCircle, CheckCircle2, Upload, X
+  Check, User, ArrowRight, GraduationCap, ShieldCheck,
+  Sparkles, AlertCircle, CheckCircle2, X
 } from 'lucide-react';
 import { Department } from '../types';
 import { apiFetch } from '../utils/csrf';
-import { readAndOptimizeFileAsDataUrl } from '../utils/imageCompression';
 import InstitutionLogo from './InstitutionLogo';
 
 interface LandingPageProps {
@@ -15,7 +14,7 @@ interface LandingPageProps {
   departments: Department[];
   isDarkMode: boolean;
   onSuccess?: (userData: any, token: string) => void;
-  initialTab?: 'login' | 'register' | 'forgot';
+  initialTab?: 'login' | 'forgot';
 }
 
 interface Institution {
@@ -30,7 +29,7 @@ interface Institution {
 
 export default function LandingPage({ onSuccess, departments, isDarkMode, onOpenAuth, initialTab = 'login' }: LandingPageProps) {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'login' | 'register' | 'forgot'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'login' | 'forgot'>(initialTab);
   const [deleteSuccessMsg, setDeleteSuccessMsg] = useState('');
 
   useEffect(() => {
@@ -66,53 +65,12 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
 
   // Login State
   const [loginRole, setLoginRole] = useState<'student' | 'department' | 'admin'>('student');
+  const [adminInstitutionId, setAdminInstitutionId] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
-
-  // Institution Registration State (Onboarding Wizard)
-  const [regStep, setRegStep] = useState(1);
-  const [instName, setInstName] = useState('');
-  const [instType, setInstType] = useState('University');
-  const [instAddress, setInstAddress] = useState('');
-  const [instCity, setInstCity] = useState('');
-  const [instState, setInstState] = useState('');
-  const [instCountry, setInstCountry] = useState('United States');
-  const [instWebsite, setInstWebsite] = useState('');
-  const [instLogo, setInstLogo] = useState('');
-  const [isDraggingLogo, setIsDraggingLogo] = useState(false);
-  const [logoError, setLogoError] = useState('');
-
-  const handleLogoFileSelect = async (file: File) => {
-    setLogoError('');
-    const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!validTypes.includes(file.type)) {
-      setLogoError('Unsupported file type. Only JPG, PNG, and WEBP are allowed.');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setLogoError('File size exceeds the 5MB limit.');
-      return;
-    }
-
-    try {
-      const optimizedDataUrl = await readAndOptimizeFileAsDataUrl(file, {
-        maxDimension: 1024,
-        maxTargetBytes: 512 * 1024,
-        quality: 0.85
-      });
-      setInstLogo(optimizedDataUrl);
-    } catch {
-      setLogoError('Could not parse image file.');
-    }
-  };
-  const [adminName, setAdminName] = useState('');
-  const [adminEmail, setAdminEmail] = useState('');
-  const [adminPassword, setAdminPassword] = useState('');
-  const [regError, setRegError] = useState('');
-  const [regLoading, setRegLoading] = useState(false);
 
   // Forgot Password state
   const [forgotEmail, setForgotEmail] = useState('');
@@ -178,6 +136,10 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loginRole === 'admin' && !adminInstitutionId.trim()) {
+      setLoginError('Please enter your Institution ID along with your Admin credentials.');
+      return;
+    }
     if (!username.trim() || !password) {
       setLoginError('Please submit all login fields.');
       return;
@@ -187,7 +149,10 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
     setLoginError('');
 
     try {
-      const activeInstId = selectedInst?.id || institutions[0]?.id || 'default';
+      const activeInstId =
+        loginRole === 'admin'
+          ? adminInstitutionId.trim()
+          : (selectedInst?.id || institutions[0]?.id || 'default');
       const res = await apiFetch('/api/auth/login', {
         method: 'POST',
         credentials: 'include',
@@ -234,7 +199,11 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
     setDeliveredTo('');
 
     try {
-      const activeInstId = selectedInst?.id || institutions[0]?.id || 'default';
+      const activeInstId =
+        (loginRole === 'admin' && adminInstitutionId.trim()) ||
+        selectedInst?.id ||
+        institutions[0]?.id ||
+        'default';
       const res = await apiFetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -282,7 +251,11 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
     setForgotError('');
 
     try {
-      const activeInstId = selectedInst?.id || institutions[0]?.id || 'default';
+      const activeInstId =
+        (loginRole === 'admin' && adminInstitutionId.trim()) ||
+        selectedInst?.id ||
+        institutions[0]?.id ||
+        'default';
       const res = await apiFetch('/api/auth/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -371,59 +344,6 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
     }
   };
 
-  const handleInstitutionRegisterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!instName || !instType || !adminName || !adminEmail || !adminPassword) {
-      setRegError('Please supply all required institution and administrator fields.');
-      return;
-    }
-
-    setRegLoading(true);
-    setRegError('');
-
-    try {
-      const res = await apiFetch('/api/institutions/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: instName,
-          type: instType,
-          address: instAddress,
-          city: instCity,
-          state: instState,
-          country: instCountry,
-          website: instWebsite,
-          logo: instLogo,
-          adminName,
-          adminEmail,
-          adminPassword
-        })
-      });
-
-      const contentType = res.headers.get('content-type') || '';
-      let data: any = null;
-      if (contentType.includes('application/json')) {
-        data = await res.json();
-      } else {
-        const text = await res.text();
-        console.warn('[CLIENT INSTITUTION REGISTER] Unexpected non-JSON response:', text.slice(0, 300));
-        throw new Error(text || `Onboarding service returned HTTP ${res.status}. Please verify server logs and retry.`);
-      }
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Onboarding registration failed.');
-      }
-
-      if (onSuccess) {
-        onSuccess(data.user, data.token);
-      }
-    } catch (err: any) {
-      setRegError(err.message || 'Failed to complete registration.');
-    } finally {
-      setRegLoading(false);
-    }
-  };
-
   return (
     <div className={`min-h-screen flex flex-col justify-between selection:bg-navy-500 selection:text-white font-sans transition-colors duration-200 ${isDarkMode ? 'bg-charcoal-950 text-slate-100' : 'bg-paper-100 text-navy-950'}`}>
       
@@ -473,19 +393,19 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
             <div className={`p-5 border rounded-xl space-y-3 transition-colors ${
               isDarkMode ? 'bg-charcoal-900/40 border-charcoal-800' : 'bg-white border-paper-300 shadow-sm'
             }`}>
-              <h4 className={`text-xs font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-navy-900'}`}>Onboarding Guidelines</h4>
+              <h4 className={`text-xs font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-navy-900'}`}>Institutional Access Controls</h4>
               <ul className={`space-y-2.5 text-xs ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>
                 <li className="flex items-start gap-2">
                   <Check className={`w-4 h-4 shrink-0 mt-0.5 ${isDarkMode ? 'text-gold-500' : 'text-emerald-600'}`} />
-                  <span>Register your educational institution dynamically in under 60 seconds.</span>
+                  <span>Verified login portals exclusively for Students, Departments, and Institution Admins.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className={`w-4 h-4 shrink-0 mt-0.5 ${isDarkMode ? 'text-gold-500' : 'text-emerald-600'}`} />
-                  <span>Add unlimited customized administrative and academic departments.</span>
+                  <span>Administrators sign in using their assigned Institution ID and secure credentials.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className={`w-4 h-4 shrink-0 mt-0.5 ${isDarkMode ? 'text-gold-500' : 'text-emerald-600'}`} />
-                  <span>Complete end-to-end client database isolation and secure role boundaries.</span>
+                  <span>Complete end-to-end institution database isolation and strict role boundaries.</span>
                 </li>
               </ul>
             </div>
@@ -497,30 +417,16 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
               isDarkMode ? 'bg-charcoal-900 border-charcoal-800' : 'bg-white border-paper-300'
             }`}>
               
-              {/* Tab Selector */}
-              <div className={`flex border-b p-2 gap-1 rounded-t-2xl transition-colors ${
+              {/* Portal Gateway Header */}
+              <div className={`flex items-center justify-between border-b px-5 py-3.5 rounded-t-2xl transition-colors ${
                 isDarkMode ? 'border-charcoal-800 bg-charcoal-950/60' : 'border-paper-300 bg-paper-100/60'
               }`}>
-                <button
-                  onClick={() => { setActiveTab('login'); }}
-                  className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                    activeTab === 'login'
-                      ? (isDarkMode ? 'bg-charcoal-800 text-white border border-charcoal-700 shadow-sm' : 'bg-navy-950 text-white shadow-sm')
-                      : (isDarkMode ? 'text-slate-400 hover:text-white' : 'text-navy-700 hover:text-navy-950')
-                  }`}
-                >
-                  Gateway Login
-                </button>
-                <button
-                  onClick={() => setActiveTab('register')}
-                  className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                    activeTab === 'register'
-                      ? (isDarkMode ? 'bg-charcoal-800 text-white border border-charcoal-700 shadow-sm' : 'bg-navy-950 text-white shadow-sm')
-                      : (isDarkMode ? 'text-slate-400 hover:text-white' : 'text-navy-700 hover:text-navy-950')
-                  }`}
-                >
-                  Register Institution
-                </button>
+                <span className={`text-xs font-bold uppercase tracking-wider ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>
+                  {activeTab === 'forgot' ? 'Credential Recovery' : 'Institutional Gateway Login'}
+                </span>
+                <span className={`text-[10px] font-semibold uppercase tracking-wider ${isDarkMode ? 'text-gold-400' : 'text-navy-700/75'}`}>
+                  Student &middot; Department &middot; Admin
+                </span>
               </div>
 
               {/* Form Content */}
@@ -783,9 +689,33 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                         </div>
                       )}
 
+                      {loginRole === 'admin' && (
+                        <div className="space-y-1.5">
+                          <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>
+                            Institution ID <span className="text-rose-500">*</span>
+                          </label>
+                          <div className="relative">
+                            <Building className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                            <input
+                              id="landing-admin-institution-id"
+                              type="text"
+                              required
+                              value={adminInstitutionId}
+                              onChange={(e) => setAdminInstitutionId(e.target.value)}
+                              placeholder="Enter your unique Institution ID (e.g., inst-...)"
+                              className={`w-full pl-10 pr-4 py-2.5 border rounded-lg text-xs font-mono font-medium transition-all focus:outline-none focus:ring-1 ${
+                                isDarkMode
+                                  ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
+                                  : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
+                              }`}
+                            />
+                          </div>
+                        </div>
+                      )}
+
                       <div className="space-y-1.5">
                         <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>
-                          {loginRole === 'student' ? 'Enrollment ID or Email Address' : 'Officer Email Address'}
+                          {loginRole === 'student' ? 'Enrollment ID or Email Address' : loginRole === 'admin' ? 'Admin Email or Username' : 'Department Email or Username'}
                         </label>
                         <div className="relative">
                           <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
@@ -793,7 +723,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                             type="text"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            placeholder={loginRole === 'student' ? 'e.g., STU1001' : 'e.g., academic@campusconnect.edu'}
+                            placeholder={loginRole === 'student' ? 'e.g., STU1001' : loginRole === 'admin' ? 'e.g., admin@institution.edu' : 'e.g., academic@campusconnect.edu'}
                             className={`w-full pl-10 pr-4 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
                               isDarkMode
                                 ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
@@ -1158,396 +1088,6 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                 )}
               </>
             )}
-
-                {/* 2. REGISTER INSTITUTION TAB (Setup Wizard) */}
-                {activeTab === 'register' && (
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className={`text-base font-bold uppercase tracking-tight ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>Onboard Institution</h3>
-                        <p className={`text-xs ${isDarkMode ? 'text-slate-500' : 'text-navy-700/60'}`}>Complete the setup checklist to activate your isolated tenant workspace.</p>
-                      </div>
-                      <span className={`text-xs font-bold px-2 py-1 rounded-md border ${
-                        isDarkMode 
-                          ? 'text-gold-450 bg-gold-950/20 border-gold-950/40' 
-                          : 'text-navy-900 bg-navy-50 border-navy-100/50'
-                      }`}>
-                        Step {regStep} of 3
-                      </span>
-                    </div>
-
-                    {/* Progress dots bar */}
-                    <div className="flex gap-2">
-                      <div className={`h-1 flex-1 rounded-full ${
-                        regStep >= 1 
-                          ? (isDarkMode ? 'bg-gold-500' : 'bg-navy-950') 
-                          : (isDarkMode ? 'bg-charcoal-850' : 'bg-paper-200')
-                      }`} />
-                      <div className={`h-1 flex-1 rounded-full ${
-                        regStep >= 2 
-                          ? (isDarkMode ? 'bg-gold-500' : 'bg-navy-950') 
-                          : (isDarkMode ? 'bg-charcoal-850' : 'bg-paper-200')
-                      }`} />
-                      <div className={`h-1 flex-1 rounded-full ${
-                        regStep >= 3 
-                          ? (isDarkMode ? 'bg-gold-500' : 'bg-navy-950') 
-                          : (isDarkMode ? 'bg-charcoal-850' : 'bg-paper-200')
-                      }`} />
-                    </div>
-
-                    <form onSubmit={handleInstitutionRegisterSubmit} className="space-y-4">
-                      {regError && (
-                        <div className={`p-3 border text-xs font-semibold rounded-lg ${
-                          isDarkMode 
-                            ? 'bg-rose-500/10 border-rose-500/20 text-rose-450' 
-                            : 'bg-rose-50 border-rose-200 text-rose-800 shadow-sm'
-                        }`}>
-                          {regError}
-                        </div>
-                      )}
-
-                      {/* STEP 1: INSTITUTION PROFILE */}
-                      {regStep === 1 && (
-                        <div className="space-y-4 animate-fade-in">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-1.5">
-                              <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>Institution Name</label>
-                              <div className="relative">
-                                <Building className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                                <input
-                                  type="text"
-                                  value={instName}
-                                  onChange={(e) => setInstName(e.target.value)}
-                                  placeholder="e.g. Oxford University"
-                                  className={`w-full pl-9 pr-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                                    isDarkMode
-                                      ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                      : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                                  }`}
-                                  required
-                                />
-                              </div>
-                            </div>
-                            <div className="space-y-1.5">
-                              <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>Institution Type</label>
-                              <select
-                                value={instType}
-                                onChange={(e) => setInstType(e.target.value)}
-                                className={`w-full px-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                                  isDarkMode
-                                    ? 'bg-charcoal-950 border-charcoal-850 text-white focus:border-gold-500 focus:ring-gold-500'
-                                    : 'bg-paper-50 border-paper-300 text-navy-950 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                                }`}
-                              >
-                                <option value="University">University</option>
-                                <option value="College">College</option>
-                                <option value="School">School / Institute</option>
-                                <option value="Academy">Academy</option>
-                              </select>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-1.5">
-                              <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>Official Website URL</label>
-                              <div className="relative">
-                                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                                <input
-                                  type="url"
-                                  value={instWebsite}
-                                  onChange={(e) => setInstWebsite(e.target.value)}
-                                  placeholder="https://oxford.edu"
-                                  className={`w-full pl-9 pr-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                                    isDarkMode
-                                      ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                      : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                                  }`}
-                                />
-                              </div>
-                            </div>
-                            <div className="space-y-1.5">
-                              <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>Institution Logo / Emblem</label>
-                              {instLogo ? (
-                                <div className={`relative flex items-center gap-3 p-2 border rounded-lg ${
-                                  isDarkMode ? 'bg-charcoal-950 border-charcoal-850' : 'bg-paper-100 border-paper-300 shadow-inner'
-                                }`}>
-                                  <img 
-                                    src={instLogo} 
-                                    alt="Logo Preview" 
-                                    className={`w-10 h-10 object-contain rounded-md p-1 border ${
-                                      isDarkMode ? 'bg-charcoal-900 border-charcoal-800' : 'bg-white border-paper-200'
-                                    }`}
-                                    referrerPolicy="no-referrer"
-                                  />
-                                  <div className="flex-1 min-w-0">
-                                    <p className={`text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-gold-450' : 'text-navy-950'}`}>Custom Logo Loaded</p>
-                                    <p className={`text-[9px] ${isDarkMode ? 'text-slate-400' : 'text-navy-700/60'}`}>Will be processed on submit</p>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => setInstLogo('')}
-                                    className={`p-1 rounded-md transition-colors cursor-pointer border ${
-                                      isDarkMode 
-                                        ? 'bg-charcoal-900 border-charcoal-800 text-slate-400 hover:text-white hover:bg-rose-950/40 hover:border-rose-900/40' 
-                                        : 'bg-white border-paper-300 text-slate-500 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'
-                                    }`}
-                                    title="Remove image"
-                                  >
-                                    <X className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              ) : (
-                                <div
-                                  onDragOver={(e) => { e.preventDefault(); setIsDraggingLogo(true); }}
-                                  onDragLeave={() => setIsDraggingLogo(false)}
-                                  onDrop={(e) => {
-                                    e.preventDefault();
-                                    setIsDraggingLogo(false);
-                                    const file = e.dataTransfer.files?.[0];
-                                    if (file) handleLogoFileSelect(file);
-                                  }}
-                                  onClick={() => document.getElementById('inst-logo-upload')?.click()}
-                                  className={`border border-dashed rounded-lg p-2.5 text-center cursor-pointer transition-all ${
-                                    isDraggingLogo 
-                                      ? (isDarkMode ? 'border-gold-500 bg-gold-950/10' : 'border-navy-900 bg-navy-50/50') 
-                                      : (isDarkMode ? 'border-charcoal-800 hover:border-gold-500 bg-charcoal-950/40 hover:bg-charcoal-950/60' : 'border-paper-300 hover:border-navy-900 bg-paper-100/30 hover:bg-paper-100/60')
-                                  }`}
-                                >
-                                  <input
-                                    id="inst-logo-upload"
-                                    type="file"
-                                    accept=".jpg,.jpeg,.png,.webp"
-                                    onChange={(e) => {
-                                      const file = e.target.files?.[0];
-                                      if (file) handleLogoFileSelect(file);
-                                    }}
-                                    className="hidden"
-                                  />
-                                  <Upload className="w-4 h-4 text-slate-500 mx-auto mb-1" />
-                                  <span className={`block text-[10px] font-bold ${isDarkMode ? 'text-slate-300' : 'text-navy-950'}`}>
-                                    Click or drag &amp; drop to upload logo
-                                  </span>
-                                  <span className={`block text-[9px] mt-0.5 ${isDarkMode ? 'text-slate-500' : 'text-navy-700/50'}`}>
-                                    JPG, PNG, WEBP (Max 5MB), or leave empty to auto-scout from web
-                                  </span>
-                                </div>
-                              )}
-                              {logoError && (
-                                <p className="text-[10px] text-rose-500 font-semibold">{logoError}</p>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="flex justify-end pt-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                  if (!instName) {
-                                    setRegError('Please submit the institution name.');
-                                    return;
-                                  }
-                                  setRegError('');
-                                  setRegStep(2);
-                              }}
-                              className={`px-5 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg shadow-md cursor-pointer transition-all flex items-center justify-center gap-2 border-0 ${
-                                isDarkMode
-                                  ? 'bg-gold-500 hover:bg-gold-600 text-charcoal-950'
-                                  : 'bg-navy-950 hover:bg-navy-900 text-white'
-                              }`}
-                            >
-                              <span>Next: Location Details</span>
-                              <ArrowRight className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* STEP 2: LOCATION DETAILS */}
-                      {regStep === 2 && (
-                        <div className="space-y-4 animate-fade-in">
-                          <div className="space-y-1.5">
-                            <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>Street Address</label>
-                            <div className="relative">
-                              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                              <input
-                                type="text"
-                                value={instAddress}
-                                onChange={(e) => setInstAddress(e.target.value)}
-                                placeholder="123 Academic Drive"
-                                className={`w-full pl-9 pr-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                                  isDarkMode
-                                    ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                    : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                                }`}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-3 gap-4">
-                            <div className="space-y-1.5">
-                              <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>City</label>
-                              <input
-                                type="text"
-                                value={instCity}
-                                onChange={(e) => setInstCity(e.target.value)}
-                                placeholder="Oxford"
-                                className={`w-full px-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                                  isDarkMode
-                                    ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                    : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                                }`}
-                              />
-                            </div>
-                            <div className="space-y-1.5">
-                              <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>State / Region</label>
-                              <input
-                                type="text"
-                                value={instState}
-                                onChange={(e) => setInstState(e.target.value)}
-                                placeholder="Oxfordshire"
-                                className={`w-full px-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                                  isDarkMode
-                                    ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                    : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                                }`}
-                              />
-                            </div>
-                            <div className="space-y-1.5">
-                              <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>Country</label>
-                              <input
-                                type="text"
-                                value={instCountry}
-                                onChange={(e) => setInstCountry(e.target.value)}
-                                placeholder="United Kingdom"
-                                className={`w-full px-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                                  isDarkMode
-                                    ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                    : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                                }`}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="flex justify-between pt-2">
-                            <button
-                              type="button"
-                              onClick={() => setRegStep(1)}
-                              className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center gap-2 border cursor-pointer ${
-                                isDarkMode 
-                                  ? 'border-charcoal-800 bg-transparent text-slate-400 hover:text-white hover:bg-charcoal-900' 
-                                  : 'border-paper-300 bg-white text-navy-800 hover:text-navy-950 hover:bg-paper-100 shadow-sm'
-                              }`}
-                            >
-                              <ArrowLeft className="w-4 h-4" />
-                              <span>Back</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setRegStep(3)}
-                              className={`px-5 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg shadow-md cursor-pointer transition-all flex items-center justify-center gap-2 border-0 ${
-                                isDarkMode
-                                  ? 'bg-gold-500 hover:bg-gold-600 text-charcoal-950'
-                                  : 'bg-navy-950 hover:bg-navy-900 text-white'
-                              }`}
-                            >
-                              <span>Next: Administrator Setup</span>
-                              <ArrowRight className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* STEP 3: ADMINISTRATOR ACCOUNT */}
-                      {regStep === 3 && (
-                        <div className="space-y-4 animate-fade-in">
-                          <div className="space-y-1.5">
-                            <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>Central Admin Full Name</label>
-                            <div className="relative">
-                              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                              <input
-                                type="text"
-                                value={adminName}
-                                onChange={(e) => setAdminName(e.target.value)}
-                                placeholder="Professor Michael Smith"
-                                className={`w-full pl-9 pr-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                                  isDarkMode
-                                    ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                    : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                                }`}
-                                required
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="space-y-1.5">
-                              <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>Admin Email Address</label>
-                              <div className="relative">
-                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                                <input
-                                  type="email"
-                                  value={adminEmail}
-                                  onChange={(e) => setAdminEmail(e.target.value)}
-                                  placeholder="admin@oxford.edu"
-                                  className={`w-full pl-9 pr-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                                    isDarkMode
-                                      ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                      : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                                  }`}
-                                  required
-                                />
-                              </div>
-                            </div>
-                            <div className="space-y-1.5">
-                              <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>Admin Account Password</label>
-                              <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                                <input
-                                  type="password"
-                                  value={adminPassword}
-                                  onChange={(e) => setAdminPassword(e.target.value)}
-                                  placeholder="••••••••"
-                                  className={`w-full pl-9 pr-3 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
-                                    isDarkMode
-                                      ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
-                                      : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
-                                  }`}
-                                  required
-                                />
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex justify-between pt-2">
-                            <button
-                              type="button"
-                              onClick={() => setRegStep(2)}
-                              className={`px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all flex items-center gap-2 border cursor-pointer animate-fade-in ${
-                                isDarkMode 
-                                  ? 'border-charcoal-800 bg-transparent text-slate-400 hover:text-white hover:bg-charcoal-900' 
-                                  : 'border-paper-300 bg-white text-navy-800 hover:text-navy-950 hover:bg-paper-100 shadow-sm'
-                              }`}
-                            >
-                              <ArrowLeft className="w-4 h-4" />
-                              <span>Back</span>
-                            </button>
-                            <button
-                              type="submit"
-                              disabled={regLoading}
-                              className={`px-6 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg shadow-md cursor-pointer transition-all flex items-center gap-2 border-0 ${
-                                isDarkMode
-                                  ? 'bg-gold-500 hover:bg-gold-600 text-charcoal-950 disabled:opacity-40'
-                                  : 'bg-navy-950 hover:bg-navy-900 text-white disabled:opacity-40'
-                              }`}
-                            >
-                              {regLoading ? 'Deploying Tenant...' : 'Initialize Isolated Tenant Portal'}
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </form>
-                  </div>
-                )}
 
               </div>
 

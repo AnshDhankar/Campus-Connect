@@ -273,8 +273,8 @@ export default function App() {
         : 'bg-paper-100 text-navy-950'
     }`}>
       
-      {/* Universal Collapsible Left Sidebar (rendered when user is logged in) */}
-      {token && user && (
+      {/* Universal Collapsible Left Sidebar (rendered when user is logged in and password change is not forced) */}
+      {token && user && !user.mustChangePassword && (
         <AppSidebar
           user={user}
           institution={activeInstitution}
@@ -295,7 +295,7 @@ export default function App() {
       )}
 
       {/* Universal Personal Profile & Account Modal */}
-      {token && user && (
+      {token && user && !user.mustChangePassword && (
         <Suspense fallback={null}>
           <UserProfileModal
             isOpen={isProfileModalOpen}
@@ -316,7 +316,7 @@ export default function App() {
 
       {/* Main Content Viewport with dynamic left padding adapting to sidebar state */}
       <div className={`transition-all duration-200 ease-in-out ${
-        token && user 
+        token && user && !user.mustChangePassword
           ? (isSidebarCollapsed ? 'lg:pl-18' : 'lg:pl-64') 
           : ''
       }`}>
@@ -474,9 +474,14 @@ export default function App() {
                 user={user}
                 token={token}
                 isDarkMode={isDarkMode}
+                forced={Boolean(user?.mustChangePassword)}
+                onLogout={handleLogout}
                 onBack={() => navigate('/')}
-                onSuccess={() => {
-                  setTimeout(() => navigate('/'), 2000);
+                onSuccess={(updatedUser, updatedToken) => {
+                  if (updatedUser) {
+                    handleUpdateUser(updatedUser, updatedToken);
+                  }
+                  setTimeout(() => navigate('/'), 1200);
                 }}
               />
             ) : (
@@ -495,6 +500,20 @@ export default function App() {
               departments={departments}
               isDarkMode={isDarkMode}
               onSuccess={handleAuthSuccess}
+            />
+          ) : user?.mustChangePassword ? (
+            <ChangePassword
+              user={user}
+              token={token}
+              isDarkMode={isDarkMode}
+              forced
+              onLogout={handleLogout}
+              onBack={handleLogout}
+              onSuccess={(updatedUser, updatedToken) => {
+                if (updatedUser) {
+                  handleUpdateUser(updatedUser, updatedToken);
+                }
+              }}
             />
           ) : user.role === 'student' ? (
             // Student operational view

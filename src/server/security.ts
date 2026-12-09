@@ -405,11 +405,11 @@ export function verifyCsrfProtection(req: Request, res: Response, next: NextFunc
   const publicAuthEndpoints = [
     '/api/auth/login',
     '/api/auth/register',
+    '/api/institutions/register',
     '/api/auth/forgot-password',
     '/api/auth/verify-otp',
     '/api/auth/reset-password',
-    '/api/auth/validate-reset-token',
-    '/api/institutions/register'
+    '/api/auth/validate-reset-token'
   ];
   const reqPath = req.baseUrl ? `${req.baseUrl}${req.path}` : req.path;
   const isPublicAuth = publicAuthEndpoints.some(p => reqPath === p || req.path === p || req.originalUrl?.startsWith(p));

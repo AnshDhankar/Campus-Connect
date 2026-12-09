@@ -308,28 +308,45 @@ export async function createApp(): Promise<express.Express> {
    * ==========================================
    */
 
-  // Fetch all registered institutions (excludes test institutions by default)
-  app.get('/api/institutions', async (req, res) => {
+  // Fetch active public institutions with strictly safe public metadata only
+  app.get('/api/institutions', async (_req, res) => {
     try {
-      const includeTest = req.query.includeTest === 'true';
-      let list = await db.institutions.findMany();
-      if (!includeTest) {
-        list = list.filter((inst: any) => !inst.isTest && inst.status !== 'test');
-      }
-      res.json(list);
+      const list = await db.institutions.findMany();
+      const safePublicList = list
+        .filter((inst: any) => !inst.isTest && inst.status !== 'test' && inst.status !== 'inactive' && (!inst.status || inst.status === 'active'))
+        .map((inst: any) => ({
+          id: inst.id,
+          name: inst.name,
+          type: inst.type,
+          category: inst.category || '',
+          city: inst.city || '',
+          state: inst.state || '',
+          country: inst.country || '',
+          website: inst.website || '',
+          logo: inst.logo || '/uploads/default-institution.svg',
+          status: inst.status || 'active',
+        }));
+      res.json(safePublicList);
     } catch (error) {
       sendDbAwareError(res, error, 'Failed to fetch registered institutions.');
     }
   });
 
-  // Fetch details for a specific institution (any authenticated user can view)
-  app.get('/api/institutions/:id', authenticateToken, async (req, res) => {
+  // Fetch details for the authenticated user's own institution only (tenant-isolated)
+  app.get('/api/institutions/:id', authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
-      const targetId = req.params.id;
+      const requestedId = req.params.id;
+      const userInstId = req.user?.institutionId || 'default';
+      const targetId = requestedId === 'default' ? userInstId : requestedId;
+
+      if (targetId !== userInstId) {
+        return res.status(403).json({ error: 'Unauthorized: You can only view your own institution profile.' });
+      }
+
       let inst = await db.institutions.findById(targetId);
       if (!inst && targetId === 'default') {
         const list = await db.institutions.findMany();
-        const primary = list.find((item: any) => !item.isTest && item.status !== 'test') || list[0];
+        const primary = list.find((item: any) => !item.isTest && item.status !== 'test' && item.status !== 'inactive');
         inst = primary || {
           id: 'default',
           name: 'CampusConnect University',
@@ -471,133 +488,12 @@ export async function createApp(): Promise<express.Express> {
     }
   });
 
-  // Register a new educational institution + create admin
-  app.post('/api/institutions/register', authLimiter, async (req, res: any) => {
-    try {
-      const {
-        name,
-        type,
-        category,
-        address,
-        city,
-        state,
-        country,
-        postalCode,
-        website,
-        logo,
-        officialEmail,
-        contactNumber,
-        description,
-        adminName,
-        adminEmail,
-        adminPassword
-      } = req.body;
-
-      const trimmedName = typeof name === 'string' ? name.trim() : '';
-      const trimmedType = typeof type === 'string' ? type.trim() : '';
-      const trimmedAdminName = typeof adminName === 'string' ? adminName.trim() : '';
-      const normalizedAdminEmail = typeof adminEmail === 'string' ? adminEmail.toLowerCase().trim() : '';
-
-      if (!trimmedName || !trimmedType || !trimmedAdminName || !normalizedAdminEmail || !adminPassword) {
-        return res.status(400).json({ error: 'Please submit all required registration fields.' });
-      }
-
-      // Check if institution already registered
-      const allInsts = await db.institutions.findMany();
-      if (allInsts.some(inst => inst.name.trim().toLowerCase() === trimmedName.toLowerCase())) {
-        return res.status(400).json({ error: 'An institution with this name is already registered.' });
-      }
-
-      // Check if admin email already exists in staff
-      const existingStaff = await db.staff.findByEmail(normalizedAdminEmail);
-      if (existingStaff) {
-        return res.status(400).json({ error: 'Admin email already registered in staff records.' });
-      }
-
-      // Process uploaded logo or fetch from website automatically
-      let resolvedLogo = '';
-      if (logo && logo.startsWith('data:image/')) {
-        try {
-          resolvedLogo = saveBase64Image(logo);
-        } catch (err: any) {
-          return res.status(400).json({ error: err.message || 'Failed to process uploaded image.' });
-        }
-      } else if (website) {
-        const scraped = await fetchLogoFromWebsite(website);
-        resolvedLogo = scraped || '/uploads/default-institution.svg';
-      } else {
-        resolvedLogo = '/uploads/default-institution.svg';
-      }
-
-      // Create Institution with rich fields
-      const inst = await db.institutions.create({
-        name: trimmedName,
-        type: trimmedType,
-        category: typeof category === 'string' ? category.trim() : '',
-        address: typeof address === 'string' ? address.trim() : '',
-        city: typeof city === 'string' ? city.trim() : '',
-        state: typeof state === 'string' ? state.trim() : '',
-        country: typeof country === 'string' ? country.trim() : '',
-        postalCode: typeof postalCode === 'string' ? postalCode.trim() : '',
-        website: typeof website === 'string' ? website.trim() : '',
-        logo: resolvedLogo,
-        officialEmail: (typeof officialEmail === 'string' && officialEmail.trim()) ? officialEmail.trim().toLowerCase() : normalizedAdminEmail,
-        contactNumber: typeof contactNumber === 'string' ? contactNumber.trim() : '',
-        description: typeof description === 'string' ? description.trim() : '',
-        isTest: Boolean(req.body.isTest),
-        status: req.body.status || (req.body.isTest ? 'test' : 'active'),
-      });
-
-      // Create Admin account for that institution (roll back institution if admin creation fails)
-      let newAdmin: any;
-      try {
-        const hashedAdminPassword = await bcrypt.hash(adminPassword, 10);
-
-        newAdmin = await db.staff.create({
-          name: trimmedAdminName,
-          email: normalizedAdminEmail,
-          password: hashedAdminPassword,
-          role: 'superadmin',
-          departmentKey: 'administration',
-          disabled: false,
-          institutionId: inst.id
-        });
-      } catch (adminErr) {
-        await db.institutions.delete(inst.id).catch(() => {});
-        throw adminErr;
-      }
-
-      // Automatically issue token
-      const token = generateToken({
-        id: newAdmin.id,
-        role: 'superadmin',
-        name: trimmedAdminName,
-        email: normalizedAdminEmail,
-        departmentKey: 'administration',
-        institutionId: inst.id,
-      });
-
-      res.cookie('token', token, getAuthCookieOptions());
-
-      res.status(201).json({
-        success: true,
-        message: 'Institution and Administrator registered successfully.',
-        token,
-        user: {
-          id: newAdmin.id,
-          name: trimmedAdminName,
-          email: normalizedAdminEmail,
-          role: 'superadmin',
-          departmentKey: 'administration',
-          institutionId: inst.id,
-          institutionName: inst.name,
-          institutionLogo: inst.logo || '/uploads/default-institution.svg',
-        }
-      });
-    } catch (error) {
-      console.error('Institution registration error:', error);
-      sendDbAwareError(res, error, 'Failed to register institution and administrator.');
-    }
+  // Public institution registration is strictly disabled; only platform Super Admin private provisioning may create institutions.
+  app.post('/api/institutions/register', authLimiter, (_req, res) => {
+    return res.status(403).json({
+      error: 'Public institution registration is disabled. New institutions can only be provisioned privately by the platform Super Admin.',
+      code: 'PUBLIC_INSTITUTION_REGISTRATION_DISABLED',
+    });
   });
 
   // Public student self-registration is strictly disabled; only Institution Admins can enroll students.
@@ -639,44 +535,74 @@ export async function createApp(): Promise<express.Express> {
     return res.json({ success: true, message: 'Logged out successfully' });
   });
 
-  // Unified login for Student, Department/Staff, and Superadmin
+  // Unified login for Student, Department/Staff, and Admin (Superadmin)
   app.post('/api/auth/login', authLimiter, async (req, res) => {
     try {
       const { username, password, institutionId, role } = req.body;
 
-      // 1. Validate required fields
+      // 1. Validate required fields & prevent object/NoSQL injection
       if (!username || typeof username !== 'string' || !username.trim()) {
         return res.status(400).json({ error: 'Please enter your email or enrollment ID.' });
       }
       if (!password || typeof password !== 'string') {
         return res.status(400).json({ error: 'Please enter your password.' });
       }
+      if (institutionId !== undefined && typeof institutionId !== 'string') {
+        return res.status(400).json({ error: 'Invalid institution identifier format.' });
+      }
+      if (role !== undefined && typeof role !== 'string') {
+        return res.status(400).json({ error: 'Invalid login portal role.' });
+      }
 
-      // 2. Validate institution if provided
-      let targetInstitutionId = institutionId;
-      if (!targetInstitutionId || targetInstitutionId === 'default') {
-        const allInstitutions = await db.institutions.findMany();
-        if (allInstitutions.length > 0) {
-          targetInstitutionId = allInstitutions[0].id;
-        } else {
-          targetInstitutionId = 'default';
+      // 2. Role normalization & strict portal validation
+      const requestedRole = (role || 'student').trim().toLowerCase();
+      if (!['student', 'department', 'staff', 'admin', 'superadmin'].includes(requestedRole)) {
+        return res.status(401).json({
+          error: 'Invalid email/enrollment ID or password. Please check your credentials and try again.'
+        });
+      }
+
+      // 3. Institution resolution & strict isolation enforcement
+      let targetInstitutionId = typeof institutionId === 'string' ? institutionId.trim() : '';
+      let resolvedInstitution: any = null;
+
+      if (requestedRole === 'admin' || requestedRole === 'superadmin') {
+        // Admin login strictly requires an explicit valid Institution ID
+        if (!targetInstitutionId || targetInstitutionId === 'default') {
+          return res.status(400).json({ error: 'Institution ID and Admin credentials are required.' });
         }
-      } else {
         const instExists = await db.institutions.findById(targetInstitutionId);
-        if (!instExists) {
-          return res.status(400).json({ error: 'The selected institution is invalid.' });
+        if (!instExists || instExists.status === 'inactive') {
+          return res.status(401).json({ error: 'Invalid Institution ID or credentials. Please verify your Institution ID.' });
+        }
+        resolvedInstitution = instExists;
+      } else {
+        if (!targetInstitutionId || targetInstitutionId === 'default') {
+          const allInstitutions = await db.institutions.findMany();
+          const activeInsts = allInstitutions.filter((inst: any) => !inst.isTest && inst.status !== 'test' && inst.status !== 'inactive');
+          if (activeInsts.length > 0) {
+            resolvedInstitution = activeInsts[0];
+            targetInstitutionId = resolvedInstitution.id;
+          } else {
+            targetInstitutionId = 'default';
+          }
+        } else {
+          const instExists = await db.institutions.findById(targetInstitutionId);
+          if (!instExists || instExists.status === 'inactive') {
+            return res.status(400).json({ error: 'The selected institution is invalid or inactive.' });
+          }
+          resolvedInstitution = instExists;
         }
       }
 
-      // 3. Classify and normalize the identifier
+      // 4. Classify and normalize the identifier
       const rawInput = username.trim();
       const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawInput);
       const normalizedEmail = rawInput.toLowerCase();
       const normalizedEnrollment = rawInput.toUpperCase();
       const normalizedUsername = rawInput.toLowerCase();
 
-      // 4. Role normalization & scoping
-      const requestedRole = (role || 'student').toLowerCase();
+      // 5. Role-scoped user lookup within targetInstitutionId
       let matchedUser: any = null;
       let userRole: 'student' | 'staff' | 'superadmin' = 'student';
 
@@ -723,7 +649,7 @@ export async function createApp(): Promise<express.Express> {
             };
           }
         }
-      } else if (requestedRole === 'admin' || requestedRole === 'superadmin') {
+      } else {
         userRole = 'superadmin';
         let staffMember: any = null;
         if (isEmail) {
@@ -734,40 +660,36 @@ export async function createApp(): Promise<express.Express> {
         if (staffMember && staffMember.role === 'superadmin') {
           matchedUser = staffMember;
         }
-      } else {
-        return res.status(401).json({
-          error: 'Invalid email/enrollment ID or password. Please check your credentials and try again.'
-        });
       }
 
-      // 5. Account existence verification
+      // 6. Account existence verification
       if (!matchedUser) {
         return res.status(401).json({
           error: 'Invalid email/enrollment ID or password. Please check your credentials and try again.'
         });
       }
 
-      // Explicit institution match check (defense-in-depth)
+      // 7. Strict institution ownership enforcement (zero cross-tenant fallback)
       const userInst = matchedUser.institutionId || 'default';
-      if (userInst !== targetInstitutionId && targetInstitutionId !== 'default' && userInst !== 'default') {
+      if (userInst !== targetInstitutionId) {
         return res.status(401).json({
           error: 'Invalid email/enrollment ID or password. Please check your credentials and try again.'
         });
       }
 
-      // 6. Check account status (disabled)
+      // 8. Check account status (disabled)
       if (matchedUser.disabled === true || matchedUser.status === 'inactive') {
         return res.status(403).json({ error: 'This account is disabled. Please contact the administrator.' });
       }
 
-      // 7. Check account lockout (5 or more failed attempts)
+      // 9. Check account lockout (5 or more failed attempts)
       if (userRole !== 'student' && (matchedUser.failedLoginAttempts || 0) >= 5) {
         return res.status(403).json({
           error: 'This account has been locked due to consecutive failed login attempts. Please contact your Institution Admin or reset your password using OTP.'
         });
       }
 
-      // 8. Password verification (Pure bcrypt compare - no plain-text fallback)
+      // 10. Password verification (Pure bcrypt compare - no plain-text fallback)
       let isMatch = false;
       if (matchedUser.password && typeof matchedUser.password === 'string' && matchedUser.password.length > 0) {
         try {
@@ -794,7 +716,7 @@ export async function createApp(): Promise<express.Express> {
         });
       }
 
-      // 9. On successful authentication, reset lockout counters & log metadata
+      // 11. On successful authentication, reset lockout counters & log metadata
       if (userRole === 'superadmin') {
         const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1';
         const device = req.headers['user-agent'] || 'Unknown Device';
@@ -806,13 +728,17 @@ export async function createApp(): Promise<express.Express> {
         });
       }
 
-      // 10. Issue JWT token
+      const mustChangePassword = !!(userRole !== 'student' && matchedUser.forcePasswordChange);
+      const resolvedInstitutionId = matchedUser.institutionId || targetInstitutionId;
+
+      // 12. Issue JWT token (includes mustChangePassword flag for backend enforcement)
       const tokenPayload: any = {
         id: matchedUser.id,
         role: userRole,
         name: matchedUser.name,
         email: matchedUser.email,
-        institutionId: matchedUser.institutionId || targetInstitutionId,
+        institutionId: resolvedInstitutionId,
+        mustChangePassword,
       };
 
       if (userRole === 'student') {
@@ -825,19 +751,17 @@ export async function createApp(): Promise<express.Express> {
 
       res.cookie('token', token, getAuthCookieOptions());
 
-      const resolvedInstitutionId = matchedUser.institutionId || targetInstitutionId;
-      let resolvedInstitution: any = null;
-      try {
-        if (resolvedInstitutionId && resolvedInstitutionId !== 'default') {
+      if (!resolvedInstitution && resolvedInstitutionId && resolvedInstitutionId !== 'default') {
+        try {
           resolvedInstitution = await db.institutions.findById(resolvedInstitutionId);
+        } catch {
+          // Non-blocking institution lookup
         }
-      } catch {
-        // Non-blocking institution lookup
       }
 
       return res.json({
         token,
-        mustChangePassword: !!(userRole !== 'student' && matchedUser.forcePasswordChange),
+        mustChangePassword,
         user: {
           id: matchedUser.id,
           name: matchedUser.name,
@@ -852,6 +776,7 @@ export async function createApp(): Promise<express.Express> {
           institutionId: resolvedInstitutionId,
           institutionName: resolvedInstitution?.name || '',
           institutionLogo: resolvedInstitution?.logo || '',
+          mustChangePassword,
         }
       });
     } catch (error: any) {
@@ -865,15 +790,15 @@ export async function createApp(): Promise<express.Express> {
 
   app.post('/api/auth/forgot-password', forgotPasswordLimiter, async (req, res) => {
     try {
-      const { email, institutionId } = req.body;
-      console.log(`[FORGOT PASSWORD] Step 1: Starting lookup for email: '${email}', institutionId: '${institutionId}'`);
+      const { email, institutionId } = req.body || {};
 
-      if (!email || !institutionId) {
-        console.warn(`[FORGOT PASSWORD] Validation: Missing email or institutionId.`);
+      if (typeof email !== 'string' || typeof institutionId !== 'string' || !email.trim() || !institutionId.trim()) {
+        console.warn(`[FORGOT PASSWORD] Validation: Missing or invalid email/institutionId.`);
         return res.status(400).json({ error: 'Email address and Institution are required.' });
       }
 
       const inputEmail = email.trim().toLowerCase();
+      const targetInstitutionId = institutionId.trim();
 
       // Clean up expired OTPs from the database
       await db.otps.cleanupExpired();
@@ -894,9 +819,8 @@ export async function createApp(): Promise<express.Express> {
 
       // Check for institution mismatch
       const userInstId = matchedUser.institutionId || 'default';
-      const selectedInstId = institutionId || 'default';
-      if (userInstId !== selectedInstId) {
-        const mismatchError = `Institution mismatch. Account belongs to '${userInstId}' but selected '${selectedInstId}'.`;
+      if (userInstId !== targetInstitutionId) {
+        const mismatchError = `Institution mismatch. Account belongs to '${userInstId}' but selected '${targetInstitutionId}'.`;
         console.warn(`[FORGOT PASSWORD] Institution mismatch: ${mismatchError}`);
         return res.status(400).json({ error: 'Institution mismatch' });
       }
@@ -1104,27 +1028,19 @@ export async function createApp(): Promise<express.Express> {
 
   app.post('/api/auth/verify-otp', otpLimiter, async (req, res) => {
     try {
-      const { email, institutionId, otp } = req.body;
-      const cleanOtp = String(otp || '').trim();
+      const { email, institutionId, otp } = req.body || {};
+      const cleanOtp = typeof otp === 'string' || typeof otp === 'number' ? String(otp).trim() : '';
 
-      console.log(`[OTP VERIFICATION AUDIT] === Incoming OTP Verification Request ===`);
-      console.log(`[OTP VERIFICATION AUDIT] Raw body parameters:`, {
-        email,
-        institutionId,
-        rawOtpType: typeof otp,
-        rawOtpValue: JSON.stringify(otp),
-        cleanOtpLength: cleanOtp.length
-      });
-
-      if (!email || !institutionId || !cleanOtp) {
-        console.warn(`[OTP VERIFICATION AUDIT] Rejection: Missing required fields (email=${!!email}, institutionId=${!!institutionId}, otp=${!!cleanOtp})`);
+      if (typeof email !== 'string' || typeof institutionId !== 'string' || !email.trim() || !institutionId.trim() || !cleanOtp) {
+        console.warn(`[OTP VERIFICATION AUDIT] Rejection: Missing or invalid required fields`);
         return res.status(400).json({ error: 'Email, Institution, and OTP code are required.' });
       }
 
       const inputEmail = email.trim().toLowerCase();
+      const targetInstitutionId = institutionId.trim();
 
       // Find active OTP (sorted newest first)
-      const activeOtp = await db.otps.findActive(institutionId, inputEmail);
+      const activeOtp = await db.otps.findActive(targetInstitutionId, inputEmail);
       
       console.log(`[OTP VERIFICATION AUDIT] Database Challenge Lookup for institutionId='${institutionId}', email='${inputEmail}':`,
         activeOtp ? {
@@ -1346,7 +1262,8 @@ export async function createApp(): Promise<express.Express> {
       }
 
       const { currentPassword, newPassword, confirmPassword } = req.body;
-      if (!currentPassword || !newPassword || !confirmPassword) {
+      if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || typeof confirmPassword !== 'string' ||
+          !currentPassword || !newPassword || !confirmPassword) {
         return res.status(400).json({ error: 'Current password, new password, and confirm password are required.' });
       }
 
@@ -1380,6 +1297,7 @@ export async function createApp(): Promise<express.Express> {
 
       const userId = req.user.id;
       const userRole = req.user.role;
+      const userInstId = req.user.institutionId || 'default';
       let matchedUser: any = null;
 
       if (userRole === 'student') {
@@ -1388,13 +1306,17 @@ export async function createApp(): Promise<express.Express> {
         matchedUser = await db.staff.findById(userId);
         if (!matchedUser && userRole === 'staff') {
           // Fallback to department record if authenticated via department shared account
-          matchedUser = await db.departments.findByKey(userId, req.user.institutionId) ||
-                        await db.departments.findByUsername(userId, req.user.institutionId);
+          matchedUser = await db.departments.findByKey(userId, userInstId) ||
+                        await db.departments.findByUsername(userId, userInstId);
         }
       }
 
       if (!matchedUser) {
         return res.status(404).json({ error: 'User account not found.' });
+      }
+
+      if ((matchedUser.institutionId || 'default') !== userInstId) {
+        return res.status(403).json({ error: 'Tenant isolation violation: Account belongs to another institution.' });
       }
 
       // Verify current password with bcrypt
@@ -1421,7 +1343,7 @@ export async function createApp(): Promise<express.Express> {
       // Hash new password
       const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-      // Update password in respective repository
+      // Update password in respective repository and clear mandatory temporary-password flag
       if (userRole === 'student') {
         await db.students.update(matchedUser.id, {
           password: hashedPassword
@@ -1429,19 +1351,78 @@ export async function createApp(): Promise<express.Express> {
       } else if (userRole === 'superadmin' || (userRole === 'staff' && matchedUser.role === 'staff')) {
         await db.staff.update(matchedUser.id, {
           password: hashedPassword,
-          failedLoginAttempts: 0
+          failedLoginAttempts: 0,
+          forcePasswordChange: false,
+          passwordType: 'permanent',
         });
       } else {
         await db.departments.update(matchedUser.key || matchedUser.id, {
           password: hashedPassword
-        }, matchedUser.institutionId || req.user.institutionId);
+        }, matchedUser.institutionId || userInstId);
+      }
+
+      if (userRole !== 'student') {
+        try {
+          await db.auditLogs.create({
+            adminId: matchedUser.id,
+            adminName: matchedUser.name,
+            actionType: req.user.mustChangePassword ? 'FORCE_CHANGE_PASSWORD' : 'CHANGE_PASSWORD',
+            departmentKey: matchedUser.departmentKey,
+            details: req.user.mustChangePassword
+              ? 'Initial user completed mandatory first-login temporary password change.'
+              : 'Account password updated by authenticated user.',
+            ipAddress: String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'),
+            institutionId: userInstId,
+          });
+        } catch {}
+      }
+
+      // Issue a clean replacement JWT token with mustChangePassword: false
+      const updatedTokenPayload: any = {
+        id: matchedUser.id,
+        role: userRole,
+        name: matchedUser.name,
+        email: matchedUser.email,
+        institutionId: matchedUser.institutionId || userInstId,
+        mustChangePassword: false,
+      };
+      if (userRole === 'student') {
+        updatedTokenPayload.enrollmentNumber = matchedUser.enrollmentNumber;
+      } else {
+        updatedTokenPayload.departmentKey = matchedUser.departmentKey;
+      }
+      const newToken = generateToken(updatedTokenPayload);
+      res.cookie('token', newToken, getAuthCookieOptions());
+
+      let resolvedInstitution: any = null;
+      if (userInstId !== 'default') {
+        try {
+          resolvedInstitution = await db.institutions.findById(userInstId);
+        } catch {}
       }
 
       console.log(`[AUTH CHANGE PASSWORD] Password changed successfully for user ${matchedUser.id} (${userRole})`);
 
       res.json({
         success: true,
-        message: 'Your password has been changed successfully.'
+        message: 'Your password has been changed successfully.',
+        token: newToken,
+        user: {
+          id: matchedUser.id,
+          name: matchedUser.name,
+          email: matchedUser.email,
+          username: matchedUser.username || null,
+          role: userRole,
+          enrollmentNumber: matchedUser.enrollmentNumber || null,
+          contactNumber: matchedUser.contactNumber || null,
+          course: matchedUser.course || '',
+          departmentKey: matchedUser.departmentKey || null,
+          departmentName: matchedUser.departmentName || '',
+          institutionId: matchedUser.institutionId || userInstId,
+          institutionName: resolvedInstitution?.name || '',
+          institutionLogo: resolvedInstitution?.logo || '',
+          mustChangePassword: false,
+        }
       });
     } catch (error: any) {
       console.error('[AUTH CHANGE PASSWORD] Error:', error);
@@ -1560,7 +1541,23 @@ export async function createApp(): Promise<express.Express> {
 
   app.get('/api/departments', async (req: any, res) => {
     try {
-      const instId = req.query.institutionId || (req.user && req.user.institutionId) || 'default';
+      const rawQueryInstId = req.query.institutionId;
+      if (rawQueryInstId !== undefined && typeof rawQueryInstId !== 'string') {
+        return res.status(400).json({ error: 'Invalid institutionId format.' });
+      }
+
+      // Prefer authenticated user's institution scope when available
+      const instId = (req.user && req.user.institutionId)
+        ? req.user.institutionId
+        : ((typeof rawQueryInstId === 'string' && rawQueryInstId.trim()) ? rawQueryInstId.trim() : 'default');
+
+      if (instId !== 'default') {
+        const inst = await db.institutions.findById(instId);
+        if (!inst || inst.status === 'inactive') {
+          return res.status(404).json({ error: 'Institution not found or inactive.' });
+        }
+      }
+
       const depts = await db.departments.findMany(instId);
       const sanitized = depts.map(d => {
         const { password, ...safeDept } = d as any;
@@ -1894,10 +1891,13 @@ export async function createApp(): Promise<express.Express> {
         return res.status(403).json({ error: 'Access denied: Tenant isolation policy violation.' });
       }
 
-      // Resolve officer name
+      // Resolve officer name and enforce institution ownership
       const officer = await db.staff.findById(officerId);
       if (!officer) {
         return res.status(404).json({ error: 'Selected officer not found in university register.' });
+      }
+      if ((officer.institutionId || 'default') !== instId) {
+        return res.status(403).json({ error: 'Access denied: Officer belongs to a different institution.' });
       }
 
       const timeline = Array.isArray((ticket as any).timeline) ? [...(ticket as any).timeline] : [];
@@ -2035,6 +2035,9 @@ export async function createApp(): Promise<express.Express> {
       }
 
       const instId = student.institutionId || 'default';
+      if (((ticket as any).institutionId || 'default') !== instId) {
+        return res.status(403).json({ error: 'Access denied: Tenant isolation policy violation.' });
+      }
       const timeline = Array.isArray((ticket as any).timeline) ? [...(ticket as any).timeline] : [];
 
       timeline.push({
@@ -2096,6 +2099,9 @@ export async function createApp(): Promise<express.Express> {
       }
 
       const instId = student.institutionId || 'default';
+      if (((ticket as any).institutionId || 'default') !== instId) {
+        return res.status(403).json({ error: 'Access denied: Tenant isolation policy violation.' });
+      }
       const timeline = Array.isArray((ticket as any).timeline) ? [...(ticket as any).timeline] : [];
 
       timeline.push({
@@ -2912,8 +2918,8 @@ export async function createApp(): Promise<express.Express> {
         return res.status(404).json({ error: 'Department not found.' });
       }
 
-      const allRequests = await db.requests.findMany();
-      const activeComplaints = allRequests.filter(reqItem => 
+      const allRequests = await db.requests.findMany({ institutionId: instId });
+      const activeComplaints = allRequests.filter(reqItem =>
         reqItem.departmentKey === targetDept.key &&
         reqItem.requestType === 'complaint' &&
         !['resolved', 'closed', 'rejected'].includes(reqItem.status)
@@ -3272,51 +3278,88 @@ export async function createApp(): Promise<express.Express> {
     }
   });
 
-  // Change temporary password upon first login
-  app.post('/api/auth/change-temporary-password', async (req, res) => {
+  // Change temporary password upon first login (with strict institution scoping and password policy)
+  app.post('/api/auth/change-temporary-password', changePasswordLimiter, async (req, res) => {
     try {
       const { username, oldPassword, newPassword, institutionId, role } = req.body;
-      const targetInstitutionId = institutionId || 'default';
 
-      if (!username || !oldPassword || !newPassword || !role) {
+      if (typeof username !== 'string' || typeof oldPassword !== 'string' || typeof newPassword !== 'string' ||
+          typeof role !== 'string' || !username.trim() || !oldPassword || !newPassword || !role.trim()) {
         return res.status(400).json({ error: 'All fields are required.' });
       }
-
-      // Find staff
-      let matchedUser = await db.staff.findByEmail(username.trim().toLowerCase(), targetInstitutionId);
-      if (!matchedUser) {
-        matchedUser = await db.staff.findByUsername(username.trim().toLowerCase(), targetInstitutionId);
+      if (institutionId !== undefined && typeof institutionId !== 'string') {
+        return res.status(400).json({ error: 'Invalid Institution ID format.' });
       }
 
-      if (!matchedUser) {
-        return res.status(401).json({ error: 'User account not found.' });
+      const normalizedRole = role.trim().toLowerCase();
+      const targetInstitutionId = typeof institutionId === 'string' && institutionId.trim() ? institutionId.trim() : '';
+
+      if (!targetInstitutionId || targetInstitutionId === 'default') {
+        return res.status(400).json({ error: 'Valid Institution ID is required.' });
       }
 
-      const isMatch = await bcrypt.compare(oldPassword, matchedUser.password);
+      const instExists = await db.institutions.findById(targetInstitutionId);
+      if (!instExists || instExists.status === 'inactive') {
+        return res.status(401).json({ error: 'Invalid Institution ID or inactive institution.' });
+      }
+
+      const cleanIdentifier = username.trim().toLowerCase();
+      let matchedUser = await db.staff.findByEmail(cleanIdentifier, targetInstitutionId);
+      if (!matchedUser) {
+        matchedUser = await db.staff.findByUsername(cleanIdentifier, targetInstitutionId);
+      }
+
+      if (!matchedUser || (matchedUser.institutionId || 'default') !== targetInstitutionId) {
+        return res.status(401).json({ error: 'Invalid Institution ID or user credentials.' });
+      }
+
+      const expectedRole = (normalizedRole === 'admin' || normalizedRole === 'superadmin') ? 'superadmin' : 'staff';
+      if (matchedUser.role !== expectedRole) {
+        return res.status(401).json({ error: 'Invalid credentials for selected portal.' });
+      }
+
+      if (matchedUser.disabled === true || matchedUser.status === 'inactive') {
+        return res.status(403).json({ error: 'This account is disabled. Please contact the administrator.' });
+      }
+
+      const isMatch = matchedUser.password ? await bcrypt.compare(oldPassword, matchedUser.password) : false;
       if (!isMatch) {
-        return res.status(401).json({ error: 'Invalid current password.' });
+        return res.status(401).json({ error: 'Invalid current temporary password.' });
       }
 
-      // Check strength
-      if (newPassword.length < 6) {
-        return res.status(400).json({ error: 'New password must be at least 6 characters long.' });
+      // Enforce full password complexity policy
+      if (
+        newPassword.length < 6 ||
+        !/[A-Z]/.test(newPassword) ||
+        !/[a-z]/.test(newPassword) ||
+        !/[0-9]/.test(newPassword) ||
+        !/[^A-Za-z0-9]/.test(newPassword)
+      ) {
+        return res.status(400).json({
+          error: 'New password must be at least 6 characters and include uppercase, lowercase, a digit, and a special character.'
+        });
+      }
+
+      const isIdentical = await bcrypt.compare(newPassword, matchedUser.password);
+      if (isIdentical) {
+        return res.status(400).json({ error: 'New password must be different from your temporary password.' });
       }
 
       const hash = await bcrypt.hash(newPassword, 10);
       await db.staff.update(matchedUser.id, {
         password: hash,
+        failedLoginAttempts: 0,
         forcePasswordChange: false,
         passwordType: 'permanent'
       });
 
-      // Audit Log
       await db.auditLogs.create({
         adminId: matchedUser.id,
         adminName: matchedUser.name,
         actionType: 'FORCE_CHANGE_PASSWORD',
         departmentKey: matchedUser.departmentKey,
-        details: `Officer changed temporary password`,
-        ipAddress: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1',
+        details: 'Account holder replaced temporary password with permanent password.',
+        ipAddress: String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'),
         institutionId: targetInstitutionId
       });
 
@@ -4283,7 +4326,7 @@ export async function createApp(): Promise<express.Express> {
    * ==========================================
    */
 
-  if (!IS_SERVERLESS) {
+  if (!IS_SERVERLESS && process.env.NODE_ENV !== 'test') {
     if (process.env.NODE_ENV !== 'production') {
       // Mount Vite development server dynamically so production/serverless never bundles Vite
       const vitePkg = 'vite';

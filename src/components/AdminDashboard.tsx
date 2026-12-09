@@ -5222,10 +5222,15 @@ export default function AdminDashboard({
                     </div>
                     <div>
                       <h2 className="text-base font-black uppercase text-blue-900 tracking-tight">{instProfile?.name}</h2>
-                      <div className="flex items-center gap-2 mt-0.5">
+                      <div className="flex flex-wrap items-center gap-2 mt-0.5">
                         <span className="text-[9px] font-bold uppercase tracking-wider bg-slate-100 border text-slate-700 px-1.5 py-0.2">{instProfile?.type || 'Institution'}</span>
                         {instProfile?.category && (
                           <span className="text-[9px] font-bold uppercase tracking-wider bg-blue-50 border border-blue-200 text-blue-800 px-1.5 py-0.2">{instProfile.category}</span>
+                        )}
+                        {(instProfile?.id || user?.institutionId) && (
+                          <span className="text-[9px] font-mono font-bold bg-slate-100 border border-slate-300 text-slate-800 px-1.5 py-0.2">
+                            ID: {instProfile?.id || user?.institutionId}
+                          </span>
                         )}
                       </div>
                     </div>
