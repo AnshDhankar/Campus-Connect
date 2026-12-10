@@ -459,7 +459,10 @@ let lastPublicIpCheck = 0;
 let eventListenersRegistered = false;
 let connectionAttempts = 0;
 let isConnecting = false;
-let connectionPromise: Promise<boolean> | null = null;
+const globalMongoCache = globalThis as unknown as {
+  __campusConnectMongoPromise?: Promise<boolean> | null;
+};
+let connectionPromise: Promise<boolean> | null = globalMongoCache.__campusConnectMongoPromise || null;
 let retryTimer: NodeJS.Timeout | null = null;
 let isShuttingDown = false;
 
@@ -517,7 +520,7 @@ function registerConnectionEvents() {
   mongoose.connection.on('disconnected', () => {
     isMongoConnected = false;
     console.log('--- Database Notice: MongoDB Atlas connection disconnected. ---');
-    if (!isShuttingDown && isAtlasConfigured()) {
+    if (!isShuttingDown && !IS_SERVERLESS && isAtlasConfigured()) {
       scheduleReconnect();
     }
   });
@@ -647,8 +650,9 @@ export async function connectToDatabase(isInitial = false): Promise<boolean> {
   }
 
   // De-duplicate: If a connection attempt is already in flight, await the same promise
-  if (connectionPromise) {
-    return connectionPromise;
+  const existingInFlight = connectionPromise || globalMongoCache.__campusConnectMongoPromise;
+  if (existingInFlight) {
+    return existingInFlight;
   }
 
   // Clear any existing retry timer because we are connecting now
@@ -664,15 +668,17 @@ export async function connectToDatabase(isInitial = false): Promise<boolean> {
   }
   const uri = process.env.MONGODB_URI!;
 
-  const defaultMaxPool = IS_SERVERLESS ? '10' : '50';
-  const defaultMinPool = IS_SERVERLESS ? '0' : '5';
+  // Keep per-container pool sizes small so Vercel serverless + Atlas M0 (500 conn cap) never exhausts connections
+  const defaultMaxPool = IS_SERVERLESS ? '3' : '10';
+  const defaultMinPool = '0';
 
   connectionPromise = (async () => {
     try {
       await mongoose.connect(uri, {
         maxPoolSize: parseInt(process.env.MONGODB_MAX_POOL_SIZE || defaultMaxPool, 10),
         minPoolSize: parseInt(process.env.MONGODB_MIN_POOL_SIZE || defaultMinPool, 10),
-        maxConnecting: IS_SERVERLESS ? 3 : 5,
+        maxIdleTimeMS: IS_SERVERLESS ? 30000 : 60000,
+        maxConnecting: IS_SERVERLESS ? 2 : 3,
         waitQueueTimeoutMS: 5000,
         serverSelectionTimeoutMS: 5000,
         connectTimeoutMS: 5000,
@@ -717,14 +723,18 @@ export async function connectToDatabase(isInitial = false): Promise<boolean> {
         }
       }
 
-      scheduleReconnect(nextDelay);
+      if (!IS_SERVERLESS) {
+        scheduleReconnect(nextDelay);
+      }
       return false;
     } finally {
       isConnecting = false;
       connectionPromise = null;
+      globalMongoCache.__campusConnectMongoPromise = null;
     }
   })();
 
+  globalMongoCache.__campusConnectMongoPromise = connectionPromise;
   return connectionPromise;
 }
 

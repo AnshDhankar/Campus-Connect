@@ -619,13 +619,42 @@ export default function StaffDashboard({
     fetchLocalDepartments();
     fetchAnnouncements();
     fetchSubDepartments();
-    const intervalId = setInterval(() => {
+
+    let tickCount = 0;
+    let lastSyncAt = Date.now();
+
+    const runSync = (includeMetadata: boolean) => {
+      lastSyncAt = Date.now();
       fetchDepartmentTickets(true);
-      fetchLocalDepartments();
-      fetchAnnouncements();
-      fetchSubDepartments();
-    }, 5000);
-    return () => clearInterval(intervalId);
+      if (includeMetadata) {
+        fetchLocalDepartments();
+        fetchAnnouncements();
+        fetchSubDepartments();
+      }
+    };
+
+    const intervalId = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      tickCount += 1;
+      runSync(tickCount % 2 === 0);
+    }, 30000);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastSyncAt > 15000) {
+        runSync(false);
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+
+    return () => {
+      clearInterval(intervalId);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
   }, [token]);
 
   const fetchDepartmentTickets = async (silent = false) => {

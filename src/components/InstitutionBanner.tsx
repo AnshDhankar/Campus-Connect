@@ -35,7 +35,10 @@ export function InstitutionBanner({ institutionId, token, isDarkMode = false }: 
 
   useEffect(() => {
     fetchInstDetails();
-    const interval = setInterval(fetchInstDetails, 8000); // Poll every 8 seconds for dynamic sync!
+    const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      fetchInstDetails();
+    }, 60000);
     return () => clearInterval(interval);
   }, [institutionId, token]);
 
