@@ -133,8 +133,11 @@ export interface AuthenticatedRequest extends Request {
     role: 'student' | 'staff' | 'superadmin';
     name: string;
     email: string;
+    username?: string;
     enrollmentNumber?: string;
     departmentKey?: string;
+    subDepartmentId?: string;
+    subDepartmentName?: string;
     institutionId?: string;
     mustChangePassword?: boolean;
   };

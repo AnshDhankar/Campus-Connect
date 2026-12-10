@@ -535,6 +535,53 @@ export async function createApp(): Promise<express.Express> {
     return res.json({ success: true, message: 'Logged out successfully' });
   });
 
+  const sanitizeSubDepartment = (sub: any, options?: { hideCredentialsMeta?: boolean }) => {
+    if (!sub) return null;
+    const { password, _id, __v, ...rest } = sub;
+    if (options?.hideCredentialsMeta) {
+      const { username, ...studentSafe } = rest;
+      return studentSafe;
+    }
+    return {
+      ...rest,
+      username: rest.username || '',
+      hasCredentials: Boolean(rest.username && password),
+    };
+  };
+
+  const isUsernameTakenInInstitution = async (
+    rawUsername: string,
+    institutionId: string,
+    exclude?: { collection: 'departments' | 'subdepartments' | 'staff'; id: string }
+  ): Promise<boolean> => {
+    const clean = rawUsername.toLowerCase().trim();
+    if (!clean) return false;
+    const existingDept = await db.departments.findByUsername(clean, institutionId);
+    if (existingDept && !(exclude?.collection === 'departments' && (existingDept.id === exclude.id || existingDept.key === exclude.id))) {
+      return true;
+    }
+    const existingSub = await db.subdepartments.findByUsername(clean, institutionId);
+    if (existingSub && !(exclude?.collection === 'subdepartments' && existingSub.id === exclude.id)) {
+      return true;
+    }
+    const existingStaff = await db.staff.findByUsername(clean, institutionId);
+    if (existingStaff && !(exclude?.collection === 'staff' && existingStaff.id === exclude.id)) {
+      return true;
+    }
+    return false;
+  };
+
+  const assertStaffTicketScope = (staffUser: NonNullable<AuthenticatedRequest['user']>, ticket: any): string | null => {
+    if (staffUser.role !== 'staff') return null;
+    if (ticket.departmentKey !== staffUser.departmentKey) {
+      return 'Your staff permissions restrict ticket access to your active department.';
+    }
+    if (staffUser.subDepartmentId && ticket.subDepartmentId !== staffUser.subDepartmentId) {
+      return 'Access denied: This ticket belongs to a different sub-department unit.';
+    }
+    return null;
+  };
+
   // Unified login for Student, Department/Staff, and Admin (Superadmin)
   app.post('/api/auth/login', authLimiter, async (req, res) => {
     try {
@@ -626,27 +673,53 @@ export async function createApp(): Promise<express.Express> {
         if (staffAccount && staffAccount.role === 'staff') {
           matchedUser = staffAccount;
         } else {
-          // 2. Secondary fallback: department-level shared credentials from db.departments
-          let dept: any = null;
+          // 2. Sub-department head/desk credentials (scoped strictly to their sub-department)
+          let subDept: any = null;
           if (isEmail) {
-            dept = await db.departments.findByEmail(normalizedEmail, targetInstitutionId);
+            subDept = await db.subdepartments.findByEmail(normalizedEmail, targetInstitutionId);
           } else {
-            dept = await db.departments.findByUsername(normalizedUsername, targetInstitutionId) ||
-                   await db.departments.findByKey(normalizedUsername, targetInstitutionId);
+            subDept = await db.subdepartments.findByUsername(normalizedUsername, targetInstitutionId);
           }
-          if (dept) {
+
+          if (subDept && subDept.password) {
             matchedUser = {
-              id: dept.id,
-              name: dept.name,
-              email: dept.officialEmail,
-              password: dept.password,
-              departmentKey: dept.key,
+              id: subDept.id,
+              name: subDept.headName || subDept.name,
+              email: subDept.officialEmail,
+              password: subDept.password,
+              departmentKey: subDept.departmentKey,
+              subDepartmentId: subDept.id,
+              subDepartmentName: subDept.name,
               role: 'staff',
-              disabled: dept.status === 'inactive',
-              institutionId: dept.institutionId || targetInstitutionId,
+              disabled: subDept.status === 'inactive',
+              status: subDept.status || 'active',
+              institutionId: subDept.institutionId || targetInstitutionId,
               failedLoginAttempts: 0,
-              username: dept.username,
+              username: subDept.username,
             };
+          } else {
+            // 3. Main department shared credentials from db.departments
+            let dept: any = null;
+            if (isEmail) {
+              dept = await db.departments.findByEmail(normalizedEmail, targetInstitutionId);
+            } else {
+              dept = await db.departments.findByUsername(normalizedUsername, targetInstitutionId) ||
+                     await db.departments.findByKey(normalizedUsername, targetInstitutionId);
+            }
+            if (dept) {
+              matchedUser = {
+                id: dept.id,
+                name: dept.name,
+                email: dept.officialEmail,
+                password: dept.password,
+                departmentKey: dept.key,
+                role: 'staff',
+                disabled: dept.status === 'inactive',
+                institutionId: dept.institutionId || targetInstitutionId,
+                failedLoginAttempts: 0,
+                username: dept.username,
+              };
+            }
           }
         }
       } else {
@@ -745,6 +818,11 @@ export async function createApp(): Promise<express.Express> {
         tokenPayload.enrollmentNumber = matchedUser.enrollmentNumber;
       } else {
         tokenPayload.departmentKey = matchedUser.departmentKey;
+        if (matchedUser.username) tokenPayload.username = matchedUser.username;
+        if (matchedUser.subDepartmentId) {
+          tokenPayload.subDepartmentId = matchedUser.subDepartmentId;
+          tokenPayload.subDepartmentName = matchedUser.subDepartmentName || '';
+        }
       }
 
       const token = generateToken(tokenPayload);
@@ -773,6 +851,8 @@ export async function createApp(): Promise<express.Express> {
           course: matchedUser.course || '',
           departmentKey: matchedUser.departmentKey || null,
           departmentName: matchedUser.departmentName || '',
+          subDepartmentId: matchedUser.subDepartmentId || null,
+          subDepartmentName: matchedUser.subDepartmentName || null,
           institutionId: resolvedInstitutionId,
           institutionName: resolvedInstitution?.name || '',
           institutionLogo: resolvedInstitution?.logo || '',
@@ -1299,15 +1379,40 @@ export async function createApp(): Promise<express.Express> {
       const userRole = req.user.role;
       const userInstId = req.user.institutionId || 'default';
       let matchedUser: any = null;
+      let authRepo: 'student' | 'staff' | 'subdepartment' | 'department' = 'student';
 
       if (userRole === 'student') {
         matchedUser = await db.students.findById(userId);
+        authRepo = 'student';
       } else if (userRole === 'staff' || userRole === 'superadmin') {
         matchedUser = await db.staff.findById(userId);
-        if (!matchedUser && userRole === 'staff') {
-          // Fallback to department record if authenticated via department shared account
-          matchedUser = await db.departments.findByKey(userId, userInstId) ||
-                        await db.departments.findByUsername(userId, userInstId);
+        if (matchedUser) {
+          authRepo = 'staff';
+        } else if (userRole === 'staff') {
+          const subMatch = await db.subdepartments.findById(req.user.subDepartmentId || userId);
+          if (subMatch) {
+            matchedUser = {
+              ...subMatch,
+              name: subMatch.headName || subMatch.name,
+              email: subMatch.officialEmail,
+              subDepartmentId: subMatch.id,
+              subDepartmentName: subMatch.name,
+            };
+            authRepo = 'subdepartment';
+          } else {
+            // Fallback to department record if authenticated via department shared account
+            matchedUser = await db.departments.findByKey(userId, userInstId) ||
+                          await db.departments.findByUsername(userId, userInstId) ||
+                          await db.departments.findById(userId);
+            if (matchedUser) {
+              matchedUser = {
+                ...matchedUser,
+                email: matchedUser.officialEmail || matchedUser.email,
+                departmentKey: matchedUser.key || matchedUser.departmentKey,
+              };
+            }
+            authRepo = 'department';
+          }
         }
       }
 
@@ -1344,17 +1449,21 @@ export async function createApp(): Promise<express.Express> {
       const hashedPassword = await bcrypt.hash(newPassword, 10);
 
       // Update password in respective repository and clear mandatory temporary-password flag
-      if (userRole === 'student') {
+      if (authRepo === 'student') {
         await db.students.update(matchedUser.id, {
           password: hashedPassword
         });
-      } else if (userRole === 'superadmin' || (userRole === 'staff' && matchedUser.role === 'staff')) {
+      } else if (authRepo === 'staff') {
         await db.staff.update(matchedUser.id, {
           password: hashedPassword,
           failedLoginAttempts: 0,
           forcePasswordChange: false,
           mustChangePassword: false,
           passwordType: 'permanent',
+        });
+      } else if (authRepo === 'subdepartment') {
+        await db.subdepartments.update(matchedUser.id, {
+          password: hashedPassword
         });
       } else {
         await db.departments.update(matchedUser.key || matchedUser.id, {
@@ -1391,6 +1500,11 @@ export async function createApp(): Promise<express.Express> {
         updatedTokenPayload.enrollmentNumber = matchedUser.enrollmentNumber;
       } else {
         updatedTokenPayload.departmentKey = matchedUser.departmentKey;
+        if (matchedUser.username) updatedTokenPayload.username = matchedUser.username;
+        if (matchedUser.subDepartmentId) {
+          updatedTokenPayload.subDepartmentId = matchedUser.subDepartmentId;
+          updatedTokenPayload.subDepartmentName = matchedUser.subDepartmentName || '';
+        }
       }
       const newToken = generateToken(updatedTokenPayload);
       res.cookie('token', newToken, getAuthCookieOptions());
@@ -1419,6 +1533,8 @@ export async function createApp(): Promise<express.Express> {
           course: matchedUser.course || '',
           departmentKey: matchedUser.departmentKey || null,
           departmentName: matchedUser.departmentName || '',
+          subDepartmentId: matchedUser.subDepartmentId || null,
+          subDepartmentName: matchedUser.subDepartmentName || null,
           institutionId: matchedUser.institutionId || userInstId,
           institutionName: resolvedInstitution?.name || '',
           institutionLogo: resolvedInstitution?.logo || '',
@@ -1608,13 +1724,29 @@ export async function createApp(): Promise<express.Express> {
 
       const instId = student.institutionId || 'default';
 
-      let subDeptName = undefined;
-      if (subDepartmentId) {
-        const subDept = await db.subdepartments.findById(subDepartmentId);
-        if (subDept && subDept.departmentKey === finalDeptKey && subDept.institutionId === instId) {
-          subDeptName = subDept.name;
+      const deptSubs = (await db.subdepartments.findMany({ departmentKey: finalDeptKey, institutionId: instId }))
+        .filter((s: any) => s.status !== 'inactive');
+
+      const requestedSubDeptId = typeof subDepartmentId === 'string' ? subDepartmentId.trim() : '';
+      let matchedSubDept: any = null;
+
+      if (deptSubs.length > 0) {
+        if (!requestedSubDeptId) {
+          return res.status(400).json({ error: 'Please select a specific Sub-Department / Branch unit so your request routes to the right office.' });
         }
+        matchedSubDept = deptSubs.find((s: any) => s.id === requestedSubDeptId);
+        if (!matchedSubDept) {
+          return res.status(400).json({ error: 'Invalid or inactive Sub-Department selected for this department.' });
+        }
+      } else if (requestedSubDeptId) {
+        const subDept = await db.subdepartments.findById(requestedSubDeptId);
+        if (!subDept || subDept.departmentKey !== finalDeptKey || subDept.institutionId !== instId || subDept.status === 'inactive') {
+          return res.status(400).json({ error: 'Invalid or inactive Sub-Department selected.' });
+        }
+        matchedSubDept = subDept;
       }
+
+      const subDeptName = matchedSubDept ? matchedSubDept.name : undefined;
 
       const ticket = await db.requests.create({
         studentId: student.id,
@@ -1622,7 +1754,7 @@ export async function createApp(): Promise<express.Express> {
         enrollmentNumber: profile.enrollmentNumber,
         contactNumber: profile.contactNumber,
         departmentKey: finalDeptKey,
-        subDepartmentId: subDepartmentId || undefined,
+        subDepartmentId: matchedSubDept ? matchedSubDept.id : undefined,
         subDepartmentName: subDeptName || undefined,
         requestType,
         subject,
@@ -1644,14 +1776,25 @@ export async function createApp(): Promise<express.Express> {
         updatedAt: new Date().toISOString()
       } as any);
 
-      // Submit automatic notification to department staff
+      // Submit automatic notification to main department head
       await db.notifications.create({
-        title: `New ${requestType === 'complaint' ? 'Complaint' : 'Help Request'}`,
+        title: `New ${requestType === 'complaint' ? 'Complaint' : 'Help Request'}${subDeptName ? ` (${subDeptName})` : ''}`,
         message: `Student ${profile.name} (${profile.enrollmentNumber}) submitted: "${subject}"`,
         recipientId: finalDeptKey,
         recipientRole: 'staff',
         institutionId: instId,
       });
+
+      // Also create an isolated notification scoped strictly to the target sub-department
+      if (matchedSubDept) {
+        await db.notifications.create({
+          title: `New ${requestType === 'complaint' ? 'Complaint' : 'Help Request'}`,
+          message: `Student ${profile.name} (${profile.enrollmentNumber}) submitted: "${subject}"`,
+          recipientId: matchedSubDept.id,
+          recipientRole: 'staff',
+          institutionId: instId,
+        });
+      }
 
       // Trigger Email Notification System notifications (bounded await on serverless so execution isn't frozen before dispatch)
       const submissionEmailPromise = handleSubmissionNotifications(ticket.id).catch(err => {
@@ -1672,7 +1815,7 @@ export async function createApp(): Promise<express.Express> {
   app.get('/api/requests', authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
       const user = req.user!;
-      const { status, type, search, page, limit } = req.query;
+      const { status, type, search, page, limit, subDepartmentId } = req.query;
       let tickets: HelpComplaintRequest[] = [];
 
       const instId = user.institutionId || 'default';
@@ -1680,17 +1823,30 @@ export async function createApp(): Promise<express.Express> {
         ? { $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }] }
         : { institutionId: instId };
 
-      // Query authorization filtering directly scoped to institution
+      // Query authorization filtering directly scoped to institution & sub-department
       if (user.role === 'student') {
         tickets = await db.requests.findMany({ studentId: user.id, ...instFilter });
       } else if (user.role === 'staff') {
-        tickets = await db.requests.findMany({ departmentKey: user.departmentKey, ...instFilter });
+        const staffQuery: any = { departmentKey: user.departmentKey, ...instFilter };
+        if (user.subDepartmentId) {
+          staffQuery.subDepartmentId = user.subDepartmentId;
+        } else if (typeof subDepartmentId === 'string' && subDepartmentId.trim()) {
+          staffQuery.subDepartmentId = subDepartmentId.trim();
+        }
+        tickets = await db.requests.findMany(staffQuery);
       } else if (user.role === 'superadmin') {
-        tickets = await db.requests.findMany(instFilter);
+        const adminQuery: any = { ...instFilter };
+        if (typeof subDepartmentId === 'string' && subDepartmentId.trim()) {
+          adminQuery.subDepartmentId = subDepartmentId.trim();
+        }
+        tickets = await db.requests.findMany(adminQuery);
       }
 
-      // Enforce institution-level tenant isolation
+      // Enforce institution-level tenant isolation and defense-in-depth sub-department isolation
       tickets = tickets.filter(t => (t as any).institutionId === instId || (!t.institutionId && instId === 'default'));
+      if (user.role === 'staff' && user.subDepartmentId) {
+        tickets = tickets.filter(t => t.subDepartmentId === user.subDepartmentId);
+      }
 
       // Filter query parameters
       if (status) {
@@ -1755,8 +1911,9 @@ export async function createApp(): Promise<express.Express> {
       if (user.role === 'student' && ticket.studentId !== user.id) {
         return res.status(403).json({ error: 'Unauthorized credentials accessor.' });
       }
-      if (user.role === 'staff' && ticket.departmentKey !== user.departmentKey) {
-        return res.status(403).json({ error: 'Your staff permissions restrict ticket access to your active department.' });
+      const staffScopeErr = assertStaffTicketScope(user, ticket);
+      if (staffScopeErr) {
+        return res.status(403).json({ error: staffScopeErr });
       }
 
       res.json(ticket);
@@ -1788,9 +1945,10 @@ export async function createApp(): Promise<express.Express> {
         return res.status(403).json({ error: 'Access denied: Resource belongs to another educational institution.' });
       }
 
-      // Staff can only update requests belonging to their department
-      if (staffUser.role === 'staff' && ticket.departmentKey !== staffUser.departmentKey) {
-        return res.status(403).json({ error: 'Restricted database action context.' });
+      // Staff can only update requests belonging to their department & sub-department
+      const staffScopeErr = assertStaffTicketScope(staffUser, ticket);
+      if (staffScopeErr) {
+        return res.status(403).json({ error: staffScopeErr });
       }
 
       const timeline = Array.isArray((ticket as any).timeline) ? [...(ticket as any).timeline] : [];
@@ -1892,13 +2050,24 @@ export async function createApp(): Promise<express.Express> {
         return res.status(403).json({ error: 'Access denied: Tenant isolation policy violation.' });
       }
 
-      // Resolve officer name and enforce institution ownership
+      const staffScopeErr = assertStaffTicketScope(staffUser, ticket);
+      if (staffScopeErr) {
+        return res.status(403).json({ error: staffScopeErr });
+      }
+
+      // Resolve officer name and enforce institution, department & sub-department ownership
       const officer = await db.staff.findById(officerId);
       if (!officer) {
         return res.status(404).json({ error: 'Selected officer not found in university register.' });
       }
       if ((officer.institutionId || 'default') !== instId) {
         return res.status(403).json({ error: 'Access denied: Officer belongs to a different institution.' });
+      }
+      if (officer.departmentKey !== ticket.departmentKey) {
+        return res.status(403).json({ error: 'Access denied: Officer belongs to a different department.' });
+      }
+      if ((officer as any).subDepartmentId && ticket.subDepartmentId && (officer as any).subDepartmentId !== ticket.subDepartmentId) {
+        return res.status(403).json({ error: 'Access denied: Officer belongs to a different sub-department unit.' });
       }
 
       const timeline = Array.isArray((ticket as any).timeline) ? [...(ticket as any).timeline] : [];
@@ -1962,6 +2131,11 @@ export async function createApp(): Promise<express.Express> {
         return res.status(403).json({ error: 'Access denied.' });
       }
 
+      const staffScopeErr = assertStaffTicketScope(staffUser, ticket);
+      if (staffScopeErr) {
+        return res.status(403).json({ error: staffScopeErr });
+      }
+
       const timeline = Array.isArray((ticket as any).timeline) ? [...(ticket as any).timeline] : [];
       timeline.push({
         step: 'priority_updated',
@@ -2003,6 +2177,11 @@ export async function createApp(): Promise<express.Express> {
         return res.status(403).json({ error: 'Access denied.' });
       }
 
+      const staffScopeErr = assertStaffTicketScope(staffUser, ticket);
+      if (staffScopeErr) {
+        return res.status(403).json({ error: staffScopeErr });
+      }
+
       const updatedTicket = await db.requests.update(id, {
         internalNotes,
         updatedAt: new Date().toISOString()
@@ -2012,6 +2191,80 @@ export async function createApp(): Promise<express.Express> {
     } catch (error) {
       console.error('Error updating internal notes:', error);
       res.status(500).json({ error: 'Failed to update internal notes.' });
+    }
+  });
+
+  // Route / transfer ticket between sub-departments within the same Main Department (Main Dept Head & SuperAdmin only)
+  app.patch('/api/requests/:id/subdepartment', authenticateToken, requireRole(['staff', 'superadmin']), async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const { subDepartmentId } = req.body || {};
+      const actor = req.user!;
+
+      if (actor.role === 'staff' && actor.subDepartmentId) {
+        return res.status(403).json({ error: 'Only Main Department Heads or Institution Admins can route tickets between sub-departments.' });
+      }
+
+      const ticket = await db.requests.findById(id);
+      if (!ticket) {
+        return res.status(404).json({ error: 'Request ticket not found.' });
+      }
+
+      const instId = actor.institutionId || 'default';
+      const ticketInstId = (ticket as any).institutionId || 'default';
+      if (instId !== ticketInstId) {
+        return res.status(403).json({ error: 'Access denied: Resource belongs to another institution.' });
+      }
+
+      if (actor.role === 'staff' && ticket.departmentKey !== actor.departmentKey) {
+        return res.status(403).json({ error: 'Access denied: Ticket belongs to another main department.' });
+      }
+
+      const cleanSubId = typeof subDepartmentId === 'string' ? subDepartmentId.trim() : '';
+      let targetSub: any = null;
+      if (cleanSubId) {
+        targetSub = await db.subdepartments.findById(cleanSubId);
+        if (!targetSub || targetSub.institutionId !== instId || targetSub.departmentKey !== ticket.departmentKey) {
+          return res.status(400).json({ error: 'Target sub-department not found inside this department.' });
+        }
+        if (targetSub.status === 'inactive') {
+          return res.status(400).json({ error: 'Cannot route ticket to an inactive sub-department.' });
+        }
+      }
+
+      const targetName = targetSub ? targetSub.name : 'Main Department Desk';
+      const timeline = Array.isArray((ticket as any).timeline) ? [...(ticket as any).timeline] : [];
+      timeline.push({
+        step: 'routed',
+        title: 'Sub-Department Routed',
+        subtitle: `Ticket routed to ${targetName}.`,
+        timestamp: new Date().toISOString(),
+        actor: actor.name,
+        remarks: `Routed from ${ticket.subDepartmentName || 'Main Desk'} to ${targetName}.`,
+        statusChange: `${ticket.status} ➔ ${ticket.status}`,
+      });
+
+      const updatedTicket = await db.requests.update(id, {
+        subDepartmentId: targetSub ? targetSub.id : '',
+        subDepartmentName: targetSub ? targetSub.name : '',
+        timeline: timeline as any,
+        updatedAt: new Date().toISOString(),
+      });
+
+      if (targetSub) {
+        await db.notifications.create({
+          title: 'Ticket Routed to Your Unit',
+          message: `${actor.name} routed ticket "${ticket.subject}" (${ticket.enrollmentNumber}) to ${targetSub.name}.`,
+          recipientId: targetSub.id,
+          recipientRole: 'staff',
+          institutionId: instId,
+        });
+      }
+
+      res.json(updatedTicket);
+    } catch (error) {
+      console.error('Error routing sub-department:', error);
+      res.status(500).json({ error: 'Failed to route ticket sub-department.' });
     }
   });
 
@@ -2063,7 +2316,7 @@ export async function createApp(): Promise<express.Express> {
         resolvedAt: ticket.resolvedAt || new Date().toISOString()
       } as any);
 
-      // Notify department staff
+      // Notify department staff (and scoped sub-department if set)
       await db.notifications.create({
         title: 'Satisfaction Feedback Received',
         message: `Student ${ticket.studentName} rated resolution of "${ticket.subject}" as ${rating}/5.`,
@@ -2071,6 +2324,15 @@ export async function createApp(): Promise<express.Express> {
         recipientRole: 'staff',
         institutionId: instId,
       });
+      if (ticket.subDepartmentId) {
+        await db.notifications.create({
+          title: 'Satisfaction Feedback Received',
+          message: `Student ${ticket.studentName} rated resolution of "${ticket.subject}" as ${rating}/5.`,
+          recipientId: ticket.subDepartmentId,
+          recipientRole: 'staff',
+          institutionId: instId,
+        });
+      }
 
       res.json(updatedTicket);
     } catch (error) {
@@ -2129,6 +2391,15 @@ export async function createApp(): Promise<express.Express> {
         recipientRole: 'staff',
         institutionId: instId,
       });
+      if (ticket.subDepartmentId) {
+        await db.notifications.create({
+          title: 'Ticket Reopened',
+          message: `Student ${ticket.studentName} reopened ticket regarding "${ticket.subject}".`,
+          recipientId: ticket.subDepartmentId,
+          recipientRole: 'staff',
+          institutionId: instId,
+        });
+      }
 
       // Trigger Email Notification System notifications (bounded await on serverless so execution isn't frozen before dispatch)
       const reopenEmailPromise = handleReopenNotifications(updatedTicket.id, reason).catch(err => {
@@ -2160,7 +2431,10 @@ export async function createApp(): Promise<express.Express> {
       if (user.role === 'student') {
         notifs = await db.notifications.findMany({ recipientId: user.id, isRead: false });
       } else if (user.role === 'staff') {
-        notifs = await db.notifications.findMany({ recipientId: user.departmentKey, isRead: false });
+        notifs = await db.notifications.findMany({
+          recipientId: user.subDepartmentId || user.departmentKey,
+          isRead: false,
+        });
       } else {
         notifs = await db.notifications.findMany({ recipientRole: 'staff', isRead: false });
       }
@@ -2178,7 +2452,9 @@ export async function createApp(): Promise<express.Express> {
     try {
       const user = req.user!;
       const instId = user.institutionId || 'default';
-      const recipientId = user.role === 'student' ? user.id : (user.departmentKey || 'all');
+      const recipientId = user.role === 'student'
+        ? user.id
+        : (user.subDepartmentId || user.departmentKey || 'all');
       
       const allNotifs = await db.notifications.findMany({ recipientId });
       for (const n of allNotifs) {
@@ -2728,7 +3004,11 @@ export async function createApp(): Promise<express.Express> {
     try {
       const instId = (req as any).user.institutionId || 'default';
       const staffList = await db.staff.findMany({ institutionId: instId, role: 'staff' });
-      res.json(staffList);
+      const sanitized = staffList.map((s: any) => {
+        const { password, resetPasswordToken, resetPasswordExpires, _id, __v, ...safe } = s;
+        return safe;
+      });
+      res.json(sanitized);
     } catch (error) {
       res.status(500).json({ error: 'Failed to load department staff panel.' });
     }
@@ -2737,7 +3017,7 @@ export async function createApp(): Promise<express.Express> {
   // Create a new actual Staff member
   app.post('/api/admin/staff', authenticateToken, requireRole(['superadmin']), async (req, res) => {
     try {
-      const { name, email, departmentKey, employeeId, phone, designation, status } = req.body;
+      const { name, email, departmentKey, subDepartmentId, employeeId, phone, designation, status } = req.body;
       const instId = (req as any).user.institutionId || 'default';
 
       if (!name || !email || !departmentKey || !employeeId || !designation) {
@@ -2750,10 +3030,23 @@ export async function createApp(): Promise<express.Express> {
         return res.status(400).json({ error: 'A staff member with this email already exists in this institution.' });
       }
 
+      let resolvedSubDeptId = '';
+      let resolvedSubDeptName = '';
+      if (typeof subDepartmentId === 'string' && subDepartmentId.trim()) {
+        const sub = await db.subdepartments.findById(subDepartmentId.trim());
+        if (!sub || sub.institutionId !== instId || sub.departmentKey !== departmentKey) {
+          return res.status(400).json({ error: 'Selected sub-department does not belong to this department.' });
+        }
+        resolvedSubDeptId = sub.id;
+        resolvedSubDeptName = sub.name;
+      }
+
       const newStaff = await db.staff.create({
         name,
         email: email.toLowerCase().trim(),
         departmentKey,
+        subDepartmentId: resolvedSubDeptId || undefined,
+        subDepartmentName: resolvedSubDeptName || undefined,
         employeeId,
         phone: phone || '',
         designation,
@@ -2768,12 +3061,13 @@ export async function createApp(): Promise<express.Express> {
         adminName: (req as any).user.name,
         actionType: 'CREATE_STAFF',
         departmentKey,
-        details: `Created staff member ${name} (${employeeId}) for department ${departmentKey}`,
+        details: `Created staff member ${name} (${employeeId}) for department ${departmentKey}${resolvedSubDeptName ? ` · Sub-Dept: ${resolvedSubDeptName}` : ''}`,
         ipAddress: req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1',
         institutionId: instId
       });
 
-      return res.status(202).json(newStaff);
+      const { password: _p, resetPasswordToken: _rt, resetPasswordExpires: _re, ...safeStaff } = newStaff as any;
+      return res.status(202).json(safeStaff);
     } catch (error: any) {
       console.error('[CREATE STAFF] Error:', error);
       return res.status(500).json({ error: 'Failed to create staff member.' });
@@ -2784,7 +3078,7 @@ export async function createApp(): Promise<express.Express> {
   app.patch('/api/admin/staff/:id', authenticateToken, requireRole(['superadmin']), async (req, res) => {
     try {
       const { id } = req.params;
-      const { name, email, departmentKey, employeeId, phone, designation, status } = req.body;
+      const { name, email, departmentKey, subDepartmentId, employeeId, phone, designation, status } = req.body;
       const instId = (req as any).user.institutionId || 'default';
 
       const staffAccount = await db.staff.findById(id);
@@ -2804,7 +3098,22 @@ export async function createApp(): Promise<express.Express> {
           updates.email = normalizedEmail;
         }
       }
+      const nextDeptKey = departmentKey !== undefined ? departmentKey : staffAccount.departmentKey;
       if (departmentKey !== undefined) updates.departmentKey = departmentKey;
+      if (subDepartmentId !== undefined) {
+        const cleanSubId = typeof subDepartmentId === 'string' ? subDepartmentId.trim() : '';
+        if (!cleanSubId) {
+          updates.subDepartmentId = '';
+          updates.subDepartmentName = '';
+        } else {
+          const sub = await db.subdepartments.findById(cleanSubId);
+          if (!sub || sub.institutionId !== instId || sub.departmentKey !== nextDeptKey) {
+            return res.status(400).json({ error: 'Selected sub-department does not belong to this department.' });
+          }
+          updates.subDepartmentId = sub.id;
+          updates.subDepartmentName = sub.name;
+        }
+      }
       if (employeeId !== undefined) updates.employeeId = employeeId;
       if (phone !== undefined) updates.phone = phone;
       if (designation !== undefined) updates.designation = designation;
@@ -2825,7 +3134,8 @@ export async function createApp(): Promise<express.Express> {
         institutionId: instId
       });
 
-      res.json(updatedStaff);
+      const { password: _p, resetPasswordToken: _rt, resetPasswordExpires: _re, ...safeUpdated } = updatedStaff as any;
+      res.json(safeUpdated);
     } catch (error) {
       res.status(500).json({ error: 'Failed to update staff member details.' });
     }
@@ -2987,46 +3297,89 @@ export async function createApp(): Promise<express.Express> {
     }
   });
 
-  // Create Sub-Department
+  // Create Sub-Department (Admin)
   app.post('/api/admin/subdepartments', authenticateToken, requireRole(['superadmin']), async (req, res) => {
     try {
-      const { name, headName, officialEmail, contactNumber, officeLocation, description, status, departmentKey } = req.body;
+      const { name, headName, officialEmail, contactNumber, officeLocation, description, status, departmentKey, username, password } = req.body;
       const instId = (req as any).user.institutionId || 'default';
 
-      if (!name || !headName || !officialEmail || !contactNumber || !departmentKey) {
+      if (
+        typeof name !== 'string' || !name.trim() ||
+        typeof headName !== 'string' || !headName.trim() ||
+        typeof officialEmail !== 'string' || !officialEmail.trim() ||
+        typeof contactNumber !== 'string' || !contactNumber.trim() ||
+        typeof departmentKey !== 'string' || !departmentKey.trim()
+      ) {
         return res.status(400).json({ error: 'Name, Head Name, Official Email, Contact Number, and Main Department are required.' });
       }
 
+      const cleanName = name.trim();
+      const cleanDeptKey = departmentKey.trim();
+
       // Check if a sub-department with the same name already exists in this main department of this institution
-      const existing = await db.subdepartments.findMany({ name, departmentKey, institutionId: instId });
+      const existing = await db.subdepartments.findMany({ name: cleanName, departmentKey: cleanDeptKey, institutionId: instId });
       if (existing && existing.length > 0) {
         return res.status(400).json({ error: 'A sub-department with this name already exists in this department.' });
       }
 
+      let cleanUsername = '';
+      let passwordHash = '';
+
+      if (typeof username === 'string' && username.trim()) {
+        cleanUsername = username.toLowerCase().trim();
+        if (await isUsernameTakenInInstitution(cleanUsername, instId)) {
+          return res.status(409).json({ error: `Login username "${cleanUsername}" is already in use in this institution.` });
+        }
+      }
+
+      if (typeof password === 'string' && password.trim()) {
+        if (password.trim().length < 6) {
+          return res.status(400).json({ error: 'Sub-department login password must be at least 6 characters long.' });
+        }
+        if (!cleanUsername) {
+          return res.status(400).json({ error: 'A login username is required when setting a sub-department password.' });
+        }
+        passwordHash = await bcrypt.hash(password.trim(), 10);
+      }
+
       const subDept = await db.subdepartments.create({
-        name: name.trim(),
+        name: cleanName,
         headName: headName.trim(),
-        officialEmail: officialEmail.trim(),
+        officialEmail: officialEmail.trim().toLowerCase(),
         contactNumber: contactNumber.trim(),
-        officeLocation: (officeLocation || '').trim(),
-        description: (description || '').trim(),
-        status: status || 'active',
-        departmentKey: departmentKey.trim(),
-        institutionId: instId
+        officeLocation: typeof officeLocation === 'string' ? officeLocation.trim() : '',
+        description: typeof description === 'string' ? description.trim() : '',
+        status: status === 'inactive' ? 'inactive' : 'active',
+        departmentKey: cleanDeptKey,
+        institutionId: instId,
+        ...(cleanUsername ? { username: cleanUsername } : {}),
+        ...(passwordHash ? { password: passwordHash } : {}),
       });
 
-      res.status(201).json(subDept);
+      try {
+        await db.auditLogs.create({
+          adminId: (req as any).user.id,
+          adminName: (req as any).user.name,
+          actionType: 'CREATE_SUBDEPARTMENT',
+          departmentKey: cleanDeptKey,
+          details: `Created sub-department ${cleanName} (Head: ${headName.trim()})${cleanUsername ? ` · Login: ${cleanUsername}` : ''}`,
+          ipAddress: String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'),
+          institutionId: instId,
+        });
+      } catch {}
+
+      res.status(201).json(sanitizeSubDepartment(subDept));
     } catch (error) {
       console.error('Error creating subdepartment:', error);
       res.status(500).json({ error: 'Failed to create sub-department.' });
     }
   });
 
-  // Update Sub-Department
+  // Update Sub-Department (Admin)
   app.patch('/api/admin/subdepartments/:id', authenticateToken, requireRole(['superadmin']), async (req, res) => {
     try {
       const { id } = req.params;
-      const { name, headName, officialEmail, contactNumber, officeLocation, description, status } = req.body;
+      const { name, headName, officialEmail, contactNumber, officeLocation, description, status, username, password } = req.body;
       const instId = (req as any).user.institutionId || 'default';
 
       const subDept = await db.subdepartments.findById(id);
@@ -3034,7 +3387,7 @@ export async function createApp(): Promise<express.Express> {
         return res.status(404).json({ error: 'Sub-department not found.' });
       }
 
-      if (name !== undefined && name.trim() !== subDept.name) {
+      if (typeof name === 'string' && name.trim() !== subDept.name) {
         const existing = await db.subdepartments.findMany({ name: name.trim(), departmentKey: subDept.departmentKey, institutionId: instId });
         if (existing && existing.some(s => s.id !== id)) {
           return res.status(400).json({ error: 'A sub-department with this name already exists in this department.' });
@@ -3042,23 +3395,97 @@ export async function createApp(): Promise<express.Express> {
       }
 
       const updates: any = {};
-      if (name !== undefined) updates.name = name.trim();
-      if (headName !== undefined) updates.headName = headName.trim();
-      if (officialEmail !== undefined) updates.officialEmail = officialEmail.trim();
-      if (contactNumber !== undefined) updates.contactNumber = contactNumber.trim();
-      if (officeLocation !== undefined) updates.officeLocation = officeLocation.trim();
-      if (description !== undefined) updates.description = description.trim();
-      if (status !== undefined) updates.status = status;
+      if (typeof name === 'string' && name.trim()) updates.name = name.trim();
+      if (typeof headName === 'string' && headName.trim()) updates.headName = headName.trim();
+      if (typeof officialEmail === 'string' && officialEmail.trim()) updates.officialEmail = officialEmail.trim().toLowerCase();
+      if (typeof contactNumber === 'string' && contactNumber.trim()) updates.contactNumber = contactNumber.trim();
+      if (typeof officeLocation === 'string') updates.officeLocation = officeLocation.trim();
+      if (typeof description === 'string') updates.description = description.trim();
+      if (status === 'active' || status === 'inactive') updates.status = status;
+
+      if (typeof username === 'string' && username.trim()) {
+        const cleanUsername = username.toLowerCase().trim();
+        if (cleanUsername !== (subDept.username || '').toLowerCase()) {
+          if (await isUsernameTakenInInstitution(cleanUsername, instId, { collection: 'subdepartments', id })) {
+            return res.status(409).json({ error: `Login username "${cleanUsername}" is already in use in this institution.` });
+          }
+        }
+        updates.username = cleanUsername;
+      }
+
+      if (typeof password === 'string' && password.trim()) {
+        if (password.trim().length < 6) {
+          return res.status(400).json({ error: 'Sub-department login password must be at least 6 characters long.' });
+        }
+        if (!(updates.username || subDept.username)) {
+          return res.status(400).json({ error: 'A login username is required when setting a sub-department password.' });
+        }
+        updates.password = await bcrypt.hash(password.trim(), 10);
+      }
 
       const updated = await db.subdepartments.update(id, updates);
-      res.json(updated);
+      res.json(sanitizeSubDepartment(updated));
     } catch (error) {
       console.error('Error updating subdepartment:', error);
       res.status(500).json({ error: 'Failed to update sub-department.' });
     }
   });
 
-  // Delete Sub-Department
+  // Reset Sub-Department Password (Admin)
+  app.post('/api/admin/subdepartments/:id/reset-password', authenticateToken, requireRole(['superadmin']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { password, newPassword, username } = req.body || {};
+      const resolvedPassword = typeof password === 'string' ? password : newPassword;
+      const instId = (req as any).user.institutionId || 'default';
+
+      if (typeof resolvedPassword !== 'string' || resolvedPassword.trim().length < 6) {
+        return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
+      }
+
+      const subDept = await db.subdepartments.findById(id);
+      if (!subDept || subDept.institutionId !== instId) {
+        return res.status(404).json({ error: 'Sub-department not found.' });
+      }
+
+      const updates: any = {
+        password: await bcrypt.hash(resolvedPassword.trim(), 10),
+      };
+
+      if (typeof username === 'string' && username.trim()) {
+        const cleanUsername = username.toLowerCase().trim();
+        if (cleanUsername !== (subDept.username || '').toLowerCase()) {
+          if (await isUsernameTakenInInstitution(cleanUsername, instId, { collection: 'subdepartments', id })) {
+            return res.status(409).json({ error: `Login username "${cleanUsername}" is already in use.` });
+          }
+        }
+        updates.username = cleanUsername;
+      } else if (!subDept.username) {
+        return res.status(400).json({ error: 'A login username is required before setting a password.' });
+      }
+
+      const updated = await db.subdepartments.update(id, updates);
+
+      try {
+        await db.auditLogs.create({
+          adminId: (req as any).user.id,
+          adminName: (req as any).user.name,
+          actionType: 'RESET_SUBDEPARTMENT_PASSWORD',
+          departmentKey: subDept.departmentKey,
+          details: `Reset credentials for sub-department ${subDept.name} (${updates.username || subDept.username})`,
+          ipAddress: String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'),
+          institutionId: instId,
+        });
+      } catch {}
+
+      res.json({ success: true, subDepartment: sanitizeSubDepartment(updated) });
+    } catch (error) {
+      console.error('Error resetting subdepartment password:', error);
+      res.status(500).json({ error: 'Failed to reset sub-department password.' });
+    }
+  });
+
+  // Delete Sub-Department (Admin)
   app.delete('/api/admin/subdepartments/:id', authenticateToken, requireRole(['superadmin']), async (req, res) => {
     try {
       const { id } = req.params;
@@ -3069,16 +3496,16 @@ export async function createApp(): Promise<express.Express> {
         return res.status(404).json({ error: 'Sub-department not found.' });
       }
 
-      // Check if there are active complaints in this sub-department
+      // Check if there are active unresolved complaints/help requests in this sub-department
       const allRequests = await db.requests.findMany({ subDepartmentId: id });
-      const activeComplaints = allRequests.filter(reqItem => 
-        reqItem.requestType === 'complaint' &&
+      const activeTickets = allRequests.filter(reqItem =>
+        (reqItem.institutionId || 'default') === instId &&
         !['resolved', 'closed', 'rejected'].includes(reqItem.status)
       );
 
-      if (activeComplaints.length > 0) {
+      if (activeTickets.length > 0) {
         return res.status(400).json({
-          error: `Cannot delete sub-department. There are ${activeComplaints.length} active unresolved complaint(s) in this sub-department. Please resolve or reassign them first.`
+          error: `Cannot delete sub-department. There are ${activeTickets.length} active unresolved ticket(s) in this unit. Please resolve or route them first.`
         });
       }
 
@@ -3090,7 +3517,240 @@ export async function createApp(): Promise<express.Express> {
     }
   });
 
-  // Fetch Sub-Departments
+  // Create Sub-Department & Credentials (Main Department Head only, locked to own departmentKey)
+  app.post('/api/department/subdepartments', authenticateToken, requireRole(['staff']), async (req: AuthenticatedRequest, res) => {
+    try {
+      const actor = req.user!;
+      if (actor.subDepartmentId) {
+        return res.status(403).json({ error: 'Only the Main Department Head can create sub-departments.' });
+      }
+      const instId = actor.institutionId || 'default';
+      const deptKey = actor.departmentKey;
+      if (!deptKey) {
+        return res.status(403).json({ error: 'Department context missing.' });
+      }
+
+      const { name, headName, officialEmail, contactNumber, officeLocation, description, status, username, password } = req.body || {};
+      if (
+        typeof name !== 'string' || !name.trim() ||
+        typeof headName !== 'string' || !headName.trim() ||
+        typeof officialEmail !== 'string' || !officialEmail.trim() ||
+        typeof contactNumber !== 'string' || !contactNumber.trim() ||
+        typeof username !== 'string' || !username.trim() ||
+        typeof password !== 'string' || password.trim().length < 6
+      ) {
+        return res.status(400).json({
+          error: 'Sub-department name, head name, email, contact number, login username, and a password (min 6 characters) are required.'
+        });
+      }
+
+      const cleanName = name.trim();
+      const existing = await db.subdepartments.findMany({ name: cleanName, departmentKey: deptKey, institutionId: instId });
+      if (existing && existing.length > 0) {
+        return res.status(400).json({ error: 'A sub-department with this name already exists in your department.' });
+      }
+
+      const cleanUsername = username.toLowerCase().trim();
+      if (await isUsernameTakenInInstitution(cleanUsername, instId)) {
+        return res.status(409).json({ error: `Login username "${cleanUsername}" is already in use in this institution.` });
+      }
+
+      const passwordHash = await bcrypt.hash(password.trim(), 10);
+      const subDept = await db.subdepartments.create({
+        name: cleanName,
+        headName: headName.trim(),
+        officialEmail: officialEmail.trim().toLowerCase(),
+        contactNumber: contactNumber.trim(),
+        officeLocation: typeof officeLocation === 'string' ? officeLocation.trim() : '',
+        description: typeof description === 'string' ? description.trim() : '',
+        status: status === 'inactive' ? 'inactive' : 'active',
+        departmentKey: deptKey,
+        institutionId: instId,
+        username: cleanUsername,
+        password: passwordHash,
+      });
+
+      try {
+        await db.auditLogs.create({
+          adminId: actor.id,
+          adminName: actor.name,
+          actionType: 'CREATE_SUBDEPARTMENT',
+          departmentKey: deptKey,
+          details: `Main Department Head created sub-department ${cleanName} (Head: ${headName.trim()}, Login: ${cleanUsername})`,
+          ipAddress: String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'),
+          institutionId: instId,
+        });
+      } catch {}
+
+      res.status(201).json(sanitizeSubDepartment(subDept));
+    } catch (error) {
+      console.error('Error creating subdepartment (dept head):', error);
+      res.status(500).json({ error: 'Failed to create sub-department.' });
+    }
+  });
+
+  // Update Sub-Department & Credentials (Main Department Head only, locked to own departmentKey)
+  app.patch('/api/department/subdepartments/:id', authenticateToken, requireRole(['staff']), async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const actor = req.user!;
+      if (actor.subDepartmentId) {
+        return res.status(403).json({ error: 'Only the Main Department Head can manage sub-departments.' });
+      }
+      const instId = actor.institutionId || 'default';
+
+      const subDept = await db.subdepartments.findById(id);
+      if (!subDept || subDept.institutionId !== instId) {
+        return res.status(404).json({ error: 'Sub-department not found.' });
+      }
+      if (subDept.departmentKey !== actor.departmentKey) {
+        return res.status(403).json({ error: 'Access denied: You can only manage sub-departments under your own department.' });
+      }
+
+      const { name, headName, officialEmail, contactNumber, officeLocation, description, status, username, password } = req.body || {};
+
+      if (typeof name === 'string' && name.trim() !== subDept.name) {
+        const existing = await db.subdepartments.findMany({ name: name.trim(), departmentKey: subDept.departmentKey, institutionId: instId });
+        if (existing && existing.some(s => s.id !== id)) {
+          return res.status(400).json({ error: 'A sub-department with this name already exists in your department.' });
+        }
+      }
+
+      const updates: any = {};
+      if (typeof name === 'string' && name.trim()) updates.name = name.trim();
+      if (typeof headName === 'string' && headName.trim()) updates.headName = headName.trim();
+      if (typeof officialEmail === 'string' && officialEmail.trim()) updates.officialEmail = officialEmail.trim().toLowerCase();
+      if (typeof contactNumber === 'string' && contactNumber.trim()) updates.contactNumber = contactNumber.trim();
+      if (typeof officeLocation === 'string') updates.officeLocation = officeLocation.trim();
+      if (typeof description === 'string') updates.description = description.trim();
+      if (status === 'active' || status === 'inactive') updates.status = status;
+
+      if (typeof username === 'string' && username.trim()) {
+        const cleanUsername = username.toLowerCase().trim();
+        if (cleanUsername !== (subDept.username || '').toLowerCase()) {
+          if (await isUsernameTakenInInstitution(cleanUsername, instId, { collection: 'subdepartments', id })) {
+            return res.status(409).json({ error: `Login username "${cleanUsername}" is already in use in this institution.` });
+          }
+        }
+        updates.username = cleanUsername;
+      }
+
+      if (typeof password === 'string' && password.trim()) {
+        if (password.trim().length < 6) {
+          return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
+        }
+        if (!(updates.username || subDept.username)) {
+          return res.status(400).json({ error: 'A login username is required when setting a password.' });
+        }
+        updates.password = await bcrypt.hash(password.trim(), 10);
+      }
+
+      const updated = await db.subdepartments.update(id, updates);
+      res.json(sanitizeSubDepartment(updated));
+    } catch (error) {
+      console.error('Error updating subdepartment (dept head):', error);
+      res.status(500).json({ error: 'Failed to update sub-department.' });
+    }
+  });
+
+  // Reset Sub-Department Password (Main Department Head only)
+  app.post('/api/department/subdepartments/:id/reset-password', authenticateToken, requireRole(['staff']), async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const actor = req.user!;
+      if (actor.subDepartmentId) {
+        return res.status(403).json({ error: 'Only the Main Department Head can reset sub-department passwords.' });
+      }
+      const instId = actor.institutionId || 'default';
+      const { password, newPassword, username } = req.body || {};
+      const resolvedPassword = typeof password === 'string' ? password : newPassword;
+
+      if (typeof resolvedPassword !== 'string' || resolvedPassword.trim().length < 6) {
+        return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
+      }
+
+      const subDept = await db.subdepartments.findById(id);
+      if (!subDept || subDept.institutionId !== instId) {
+        return res.status(404).json({ error: 'Sub-department not found.' });
+      }
+      if (subDept.departmentKey !== actor.departmentKey) {
+        return res.status(403).json({ error: 'Access denied: Sub-department belongs to a different department.' });
+      }
+
+      const updates: any = {
+        password: await bcrypt.hash(resolvedPassword.trim(), 10),
+      };
+      if (typeof username === 'string' && username.trim()) {
+        const cleanUsername = username.toLowerCase().trim();
+        if (cleanUsername !== (subDept.username || '').toLowerCase()) {
+          if (await isUsernameTakenInInstitution(cleanUsername, instId, { collection: 'subdepartments', id })) {
+            return res.status(409).json({ error: `Login username "${cleanUsername}" is already in use.` });
+          }
+        }
+        updates.username = cleanUsername;
+      } else if (!subDept.username) {
+        return res.status(400).json({ error: 'A login username is required before setting a password.' });
+      }
+
+      const updated = await db.subdepartments.update(id, updates);
+
+      try {
+        await db.auditLogs.create({
+          adminId: actor.id,
+          adminName: actor.name,
+          actionType: 'RESET_SUBDEPARTMENT_PASSWORD',
+          departmentKey: subDept.departmentKey,
+          details: `Main Department Head reset login password for ${subDept.name} (${updates.username || subDept.username})`,
+          ipAddress: String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '127.0.0.1'),
+          institutionId: instId,
+        });
+      } catch {}
+
+      res.json({ success: true, subDepartment: sanitizeSubDepartment(updated) });
+    } catch (error) {
+      console.error('Error resetting subdepartment password (dept head):', error);
+      res.status(500).json({ error: 'Failed to reset sub-department password.' });
+    }
+  });
+
+  // Delete Sub-Department (Main Department Head only)
+  app.delete('/api/department/subdepartments/:id', authenticateToken, requireRole(['staff']), async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const actor = req.user!;
+      if (actor.subDepartmentId) {
+        return res.status(403).json({ error: 'Only the Main Department Head can remove sub-departments.' });
+      }
+      const instId = actor.institutionId || 'default';
+
+      const subDept = await db.subdepartments.findById(id);
+      if (!subDept || subDept.institutionId !== instId) {
+        return res.status(404).json({ error: 'Sub-department not found.' });
+      }
+      if (subDept.departmentKey !== actor.departmentKey) {
+        return res.status(403).json({ error: 'Access denied: Sub-department belongs to a different department.' });
+      }
+
+      const allRequests = await db.requests.findMany({ subDepartmentId: id });
+      const activeTickets = allRequests.filter(reqItem =>
+        (reqItem.institutionId || 'default') === instId &&
+        !['resolved', 'closed', 'rejected'].includes(reqItem.status)
+      );
+      if (activeTickets.length > 0) {
+        return res.status(400).json({
+          error: `Cannot delete sub-department. There are ${activeTickets.length} active unresolved ticket(s) in this unit. Please resolve or route them first.`
+        });
+      }
+
+      await db.subdepartments.delete(id);
+      res.json({ success: true, message: 'Sub-department deleted successfully.' });
+    } catch (error) {
+      console.error('Error deleting subdepartment (dept head):', error);
+      res.status(500).json({ error: 'Failed to delete sub-department.' });
+    }
+  });
+
+  // Fetch Sub-Departments (role-isolated & password-sanitized)
   app.get('/api/subdepartments', authenticateToken, async (req, res) => {
     try {
       const user = (req as any).user;
@@ -3098,12 +3758,19 @@ export async function createApp(): Promise<express.Express> {
       const { departmentKey } = req.query;
 
       const filter: any = { institutionId: instId };
-      if (departmentKey) {
-        filter.departmentKey = departmentKey;
+      if (user.role === 'staff') {
+        filter.departmentKey = user.departmentKey;
+      } else if (typeof departmentKey === 'string' && departmentKey.trim()) {
+        filter.departmentKey = departmentKey.trim();
       }
 
-      const list = await db.subdepartments.findMany(filter);
-      res.json(list);
+      let list = await db.subdepartments.findMany(filter);
+      if (user.role === 'staff' && user.subDepartmentId) {
+        list = list.filter((s: any) => s.id === user.subDepartmentId);
+      }
+
+      const hideCredentialsMeta = user.role === 'student';
+      res.json(list.map((s: any) => sanitizeSubDepartment(s, { hideCredentialsMeta })));
     } catch (error) {
       console.error('Error fetching subdepartments:', error);
       res.status(500).json({ error: 'Failed to fetch sub-departments.' });

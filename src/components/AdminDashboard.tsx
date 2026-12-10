@@ -292,6 +292,7 @@ export default function AdminDashboard({
   const [newStaffEmail, setNewStaffEmail] = useState('');
   const [newStaffPhone, setNewStaffPhone] = useState('');
   const [newStaffDept, setNewStaffDept] = useState('');
+  const [newStaffSubDeptId, setNewStaffSubDeptId] = useState('');
   const [newStaffDesignation, setNewStaffDesignation] = useState('');
   const [newStaffStatus, setNewStaffStatus] = useState<'active' | 'inactive'>('active');
   const [editingStaffId, setEditingStaffId] = useState<string | null>(null);
@@ -635,7 +636,40 @@ export default function AdminDashboard({
   const [subDeptLocation, setSubDeptLocation] = useState('');
   const [subDeptDesc, setSubDeptDesc] = useState('');
   const [subDeptStatus, setSubDeptStatus] = useState<'active' | 'inactive'>('active');
+  const [subDeptUsername, setSubDeptUsername] = useState('');
+  const [subDeptPassword, setSubDeptPassword] = useState('');
+  const [subDeptShowPassword, setSubDeptShowPassword] = useState(false);
   const [isSubFormOpen, setIsSubFormOpen] = useState(false);
+
+  // Sub-department password reset & one-time credential receipt modals
+  const [resettingSubDept, setResettingSubDept] = useState<any | null>(null);
+  const [subDeptResetUsername, setSubDeptResetUsername] = useState('');
+  const [subDeptResetPass, setSubDeptResetPass] = useState('');
+  const [subDeptResetShowPass, setSubDeptResetShowPass] = useState(false);
+  const [isResettingSubDeptPass, setIsResettingSubDeptPass] = useState(false);
+  const [subDeptCredentialReceipt, setSubDeptCredentialReceipt] = useState<{
+    unitName: string;
+    headName: string;
+    username: string;
+    password: string;
+    action: string;
+  } | null>(null);
+  const [copiedSubDeptField, setCopiedSubDeptField] = useState<string | null>(null);
+
+  const generateStrongSubDeptPass = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#&!';
+    return Array.from({ length: 10 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
+  };
+
+  const suggestAdminSubUsername = (deptKeyVal: string, unitNameVal: string) => {
+    const slug = (unitNameVal || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 16);
+    const prefix = (deptKeyVal || 'dept').toLowerCase().replace(/[^a-z0-9_]+/g, '');
+    return slug ? `${prefix}_${slug}` : '';
+  };
 
   const fetchSubDepartments = async () => {
     try {
@@ -658,10 +692,19 @@ export default function AdminDashboard({
     e.preventDefault();
     if (!selectedDeptForSubDepts) return;
 
+    if (!isEditingSubDept && (!subDeptUsername.trim() || subDeptPassword.trim().length < 6)) {
+      setError('Sub-department login username and initial password (minimum 6 characters) are required.');
+      return;
+    }
+    if (isEditingSubDept && subDeptPassword.trim() && subDeptPassword.trim().length < 6) {
+      setError('New password must be at least 6 characters.');
+      return;
+    }
+
     try {
       setError('');
       setSuccess('');
-      const payload = {
+      const payload: any = {
         name: subDeptName,
         headName: subDeptHeadName,
         officialEmail: subDeptEmail,
@@ -671,6 +714,12 @@ export default function AdminDashboard({
         status: subDeptStatus,
         departmentKey: selectedDeptForSubDepts
       };
+      if (subDeptUsername.trim()) {
+        payload.username = subDeptUsername.trim().toLowerCase();
+      }
+      if (subDeptPassword.trim()) {
+        payload.password = subDeptPassword.trim();
+      }
 
       const url = isEditingSubDept 
         ? `/api/admin/subdepartments/${isEditingSubDept.id}` 
@@ -692,6 +741,11 @@ export default function AdminDashboard({
         throw new Error(data.error || 'Failed to save sub-department.');
       }
 
+      const issuedPassword = subDeptPassword.trim();
+      const savedUnitName = data.name || subDeptName;
+      const savedHeadName = data.headName || subDeptHeadName;
+      const savedUsername = data.username || subDeptUsername.trim().toLowerCase();
+
       setSuccess(`Sub-department ${isEditingSubDept ? 'updated' : 'created'} successfully.`);
       // Reset form
       setSubDeptName('');
@@ -701,8 +755,21 @@ export default function AdminDashboard({
       setSubDeptLocation('');
       setSubDeptDesc('');
       setSubDeptStatus('active');
+      setSubDeptUsername('');
+      setSubDeptPassword('');
+      setSubDeptShowPassword(false);
       setIsEditingSubDept(null);
       setIsSubFormOpen(false);
+
+      if (issuedPassword && savedUsername) {
+        setSubDeptCredentialReceipt({
+          unitName: savedUnitName,
+          headName: savedHeadName,
+          username: savedUsername,
+          password: issuedPassword,
+          action: isEditingSubDept ? 'Credentials Updated' : 'Sub-Department Created',
+        });
+      }
 
       // Refresh list
       fetchSubDepartments();
@@ -721,7 +788,66 @@ export default function AdminDashboard({
     setSubDeptLocation(sub.officeLocation || '');
     setSubDeptDesc(sub.description || '');
     setSubDeptStatus(sub.status || 'active');
+    setSubDeptUsername(sub.username || suggestAdminSubUsername(sub.departmentKey || selectedDeptForSubDepts || '', sub.name));
+    setSubDeptPassword('');
+    setSubDeptShowPassword(false);
     setIsSubFormOpen(true);
+  };
+
+  const handleResetSubDeptPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resettingSubDept) return;
+    const effectiveUsername = (resettingSubDept.username || subDeptResetUsername || '').trim().toLowerCase();
+    if (!effectiveUsername) {
+      setError('A login username is required before setting a sub-department password.');
+      return;
+    }
+    if (subDeptResetPass.trim().length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+    try {
+      setIsResettingSubDeptPass(true);
+      setError('');
+      setSuccess('');
+      const payload: Record<string, string> = { password: subDeptResetPass.trim() };
+      if (!resettingSubDept.username && effectiveUsername) {
+        payload.username = effectiveUsername;
+      }
+      const res = await apiFetch(`/api/admin/subdepartments/${resettingSubDept.id}/reset-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await parseJsonSafe(res, 'Failed to reset sub-department password');
+      if (!res.ok) throw new Error(data.error || 'Failed to reset sub-department password.');
+
+      const targetSub = resettingSubDept;
+      const newPass = subDeptResetPass.trim();
+      const finalUsername = data?.subDepartment?.username || effectiveUsername;
+      setResettingSubDept(null);
+      setSubDeptResetUsername('');
+      setSubDeptResetPass('');
+      setSubDeptResetShowPass(false);
+      setSuccess(`Portal password reset for sub-department "${targetSub.name}".`);
+      if (finalUsername) {
+        setSubDeptCredentialReceipt({
+          unitName: targetSub.name,
+          headName: targetSub.headName,
+          username: finalUsername,
+          password: newPass,
+          action: targetSub.username ? 'Password Reset' : 'Portal Credentials Issued',
+        });
+      }
+      fetchSubDepartments();
+    } catch (err: any) {
+      setError(err.message || 'Error resetting sub-department password.');
+    } finally {
+      setIsResettingSubDeptPass(false);
+    }
   };
 
   const handleDeleteSubDept = async (id: string, name: string) => {
@@ -1158,6 +1284,7 @@ export default function AdminDashboard({
           name: newStaffName,
           email: newStaffEmail,
           departmentKey: newStaffDept,
+          subDepartmentId: newStaffSubDeptId || '',
           employeeId: newStaffEmployeeId,
           phone: newStaffPhone,
           designation: newStaffDesignation,
@@ -1178,6 +1305,7 @@ export default function AdminDashboard({
       setNewStaffEmployeeId('');
       setNewStaffPhone('');
       setNewStaffDept('');
+      setNewStaffSubDeptId('');
       setNewStaffDesignation('');
       setNewStaffStatus('active');
       setEditingStaffId(null);
@@ -1197,6 +1325,7 @@ export default function AdminDashboard({
     setNewStaffName(staff.name);
     setNewStaffEmail(staff.email);
     setNewStaffDept(staff.departmentKey);
+    setNewStaffSubDeptId(staff.subDepartmentId || '');
     setNewStaffEmployeeId(staff.employeeId || '');
     setNewStaffPhone(staff.phone || '');
     setNewStaffDesignation(staff.designation || '');
@@ -1208,6 +1337,7 @@ export default function AdminDashboard({
     setNewStaffName('');
     setNewStaffEmail('');
     setNewStaffDept('');
+    setNewStaffSubDeptId('');
     setNewStaffEmployeeId('');
     setNewStaffPhone('');
     setNewStaffDesignation('');
@@ -2834,19 +2964,21 @@ export default function AdminDashboard({
                           <button
                             type="button"
                             onClick={() => {
-                              setIsSubFormOpen(!isSubFormOpen);
-                              if (isSubFormOpen) {
-                                setIsEditingSubDept(null);
-                                setSubDeptName('');
-                                setSubDeptHeadName('');
-                                setSubDeptEmail('');
-                                setSubDeptPhone('');
-                                setSubDeptLocation('');
-                                setSubDeptDesc('');
-                                setSubDeptStatus('active');
-                              }
+                              const nextOpen = !isSubFormOpen;
+                              setIsSubFormOpen(nextOpen);
+                              setIsEditingSubDept(null);
+                              setSubDeptName('');
+                              setSubDeptHeadName('');
+                              setSubDeptEmail('');
+                              setSubDeptPhone('');
+                              setSubDeptLocation('');
+                              setSubDeptDesc('');
+                              setSubDeptStatus('active');
+                              setSubDeptUsername('');
+                              setSubDeptPassword(nextOpen ? generateStrongSubDeptPass() : '');
+                              setSubDeptShowPassword(nextOpen);
                             }}
-                            className="py-1 px-2 text-[10px] uppercase font-extrabold tracking-wider bg-indigo-600 text-white hover:bg-indigo-750 transition-colors"
+                            className="py-1 px-2 text-[10px] uppercase font-extrabold tracking-wider bg-indigo-600 text-white hover:bg-indigo-750 transition-colors cursor-pointer"
                           >
                             {isSubFormOpen ? 'View List' : '+ Add Sub-Department'}
                           </button>
@@ -2865,7 +2997,14 @@ export default function AdminDashboard({
                                   required
                                   placeholder="E.g. Computer Science Engineering"
                                   value={subDeptName}
-                                  onChange={e => setSubDeptName(e.target.value)}
+                                  onChange={e => {
+                                    const val = e.target.value;
+                                    setSubDeptName(val);
+                                    if (!isEditingSubDept && !subDeptUsername) {
+                                      const slug = val.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 16);
+                                      if (slug) setSubDeptUsername(`${dept.key}_${slug}`);
+                                    }
+                                  }}
                                   className="w-full p-2 border border-slate-200 font-sans focus:outline-indigo-600 text-slate-800"
                                 />
                               </div>
@@ -2923,6 +3062,60 @@ export default function AdminDashboard({
                                   <option value="inactive">Disabled (Inactive)</option>
                                 </select>
                               </div>
+                              <div>
+                                <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">
+                                  Department Portal Login Username {!isEditingSubDept && '*'}
+                                </label>
+                                <input
+                                  type="text"
+                                  required={!isEditingSubDept}
+                                  placeholder={`E.g. ${dept.key}_cse`}
+                                  value={subDeptUsername}
+                                  onChange={e => setSubDeptUsername(e.target.value.toLowerCase())}
+                                  className="w-full p-2 border border-slate-200 font-mono focus:outline-indigo-600 text-slate-800"
+                                />
+                              </div>
+                                <div>
+                                  <div className="flex justify-between items-center mb-1">
+                                    <label className="text-[9px] uppercase font-bold text-slate-500">
+                                      {isEditingSubDept
+                                        ? (isEditingSubDept.hasCredentials ? 'New Password (optional)' : 'Set Login Password')
+                                        : 'Portal Password *'}
+                                    </label>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setSubDeptPassword(generateStrongSubDeptPass());
+                                        setSubDeptShowPassword(true);
+                                      }}
+                                      className="text-[9px] font-bold text-indigo-700 hover:underline uppercase cursor-pointer"
+                                    >
+                                      Generate
+                                    </button>
+                                  </div>
+                                  <div className="relative">
+                                    <input
+                                      type={subDeptShowPassword ? 'text' : 'password'}
+                                      required={!isEditingSubDept}
+                                      minLength={isEditingSubDept && !subDeptPassword ? undefined : 6}
+                                      placeholder={
+                                        isEditingSubDept
+                                          ? (isEditingSubDept.hasCredentials ? 'Blank = keep existing' : 'Min 6 chars to enable login')
+                                          : 'Min 6 characters'
+                                      }
+                                      value={subDeptPassword}
+                                      onChange={e => setSubDeptPassword(e.target.value)}
+                                      className="w-full p-2 pr-8 border border-slate-200 font-mono focus:outline-indigo-600 text-slate-800"
+                                    />
+                                  <button
+                                    type="button"
+                                    onClick={() => setSubDeptShowPassword(!subDeptShowPassword)}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                  >
+                                    {subDeptShowPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                                  </button>
+                                </div>
+                              </div>
                             </div>
                             <div>
                               <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">Description / Notes</label>
@@ -2946,6 +3139,9 @@ export default function AdminDashboard({
                                   setSubDeptLocation('');
                                   setSubDeptDesc('');
                                   setSubDeptStatus('active');
+                                  setSubDeptUsername('');
+                                  setSubDeptPassword('');
+                                  setSubDeptShowPassword(false);
                                 }}
                                 className="py-1 px-3 text-[10px] uppercase font-bold text-slate-500 hover:underline cursor-pointer"
                               >
@@ -2955,7 +3151,7 @@ export default function AdminDashboard({
                                 type="submit"
                                 className="py-1 px-3 text-[10px] uppercase font-extrabold tracking-wider bg-emerald-600 text-white hover:bg-emerald-700 transition-colors cursor-pointer"
                               >
-                                {isEditingSubDept ? 'Save Changes' : 'Create'}
+                                {isEditingSubDept ? 'Save Changes' : 'Create & Issue Login'}
                               </button>
                             </div>
                           </form>
@@ -2972,7 +3168,7 @@ export default function AdminDashboard({
                                   .map((sub: any) => (
                                     <div key={sub.id} className="p-3 flex justify-between items-start gap-4 hover:bg-slate-50 transition-colors text-[11px]">
                                       <div className="space-y-0.5">
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex items-center gap-2 flex-wrap">
                                           <strong className="text-slate-900 text-xs">{sub.name}</strong>
                                           <span className={`px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${
                                             sub.status === 'inactive' 
@@ -2981,6 +3177,15 @@ export default function AdminDashboard({
                                           }`}>
                                             {sub.status || 'active'}
                                           </span>
+                                          {sub.username ? (
+                                            <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                                              Login: {sub.username} {sub.hasCredentials ? '• Password Set' : '• No Password'}
+                                            </span>
+                                          ) : (
+                                            <span className="px-1.5 py-0.5 text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                              No Portal Credentials
+                                            </span>
+                                          )}
                                         </div>
                                         {sub.description && (
                                           <p className="text-slate-500 italic max-w-lg leading-relaxed">{sub.description}</p>
@@ -2993,7 +3198,7 @@ export default function AdminDashboard({
                                         </div>
                                       </div>
 
-                                      <div className="flex items-center gap-1.5 flex-shrink-0">
+                                      <div className="flex items-center gap-1.5 flex-shrink-0 flex-wrap justify-end">
                                         <button
                                           type="button"
                                           onClick={() => handleToggleSubDeptStatus(sub)}
@@ -3011,6 +3216,19 @@ export default function AdminDashboard({
                                           className="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold uppercase tracking-wider hover:bg-blue-100 cursor-pointer"
                                         >
                                           Edit
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setResettingSubDept(sub);
+                                            setSubDeptResetUsername(sub.username || suggestAdminSubUsername(sub.departmentKey || dept.key, sub.name));
+                                            setSubDeptResetPass(generateStrongSubDeptPass());
+                                            setSubDeptResetShowPass(true);
+                                          }}
+                                          className="px-2 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9px] font-bold uppercase tracking-wider hover:bg-indigo-100 cursor-pointer flex items-center gap-1"
+                                        >
+                                          <Key className="w-3 h-3" />
+                                          {sub.hasCredentials ? 'Reset Pass' : 'Set Login'}
                                         </button>
                                         <button
                                           type="button"
@@ -3308,10 +3526,15 @@ export default function AdminDashboard({
                                 <div>{staff.email}</div>
                                 {staff.phone && <div className="text-[10px] text-slate-500 font-mono">{staff.phone}</div>}
                               </td>
-                              <td className="py-3 pr-2">
-                                <span className="bg-blue-50 text-blue-900 border border-blue-200 font-bold px-1.5 py-0.5 text-[9.5px] uppercase font-mono">
+                              <td className="py-3 pr-2 space-y-1">
+                                <span className="bg-blue-50 text-blue-900 border border-blue-200 font-bold px-1.5 py-0.5 text-[9.5px] uppercase font-mono inline-block">
                                   {filteredDept ? filteredDept.name : staff.departmentKey}
                                 </span>
+                                {staff.subDepartmentName && (
+                                  <div className="text-[10px] font-semibold text-indigo-700">
+                                    Unit: {staff.subDepartmentName}
+                                  </div>
+                                )}
                               </td>
                               <td className="py-3 pr-2">
                                 <span className={`px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase border rounded-xs ${
@@ -3423,7 +3646,10 @@ export default function AdminDashboard({
                     <select
                       required
                       value={newStaffDept}
-                      onChange={(e) => setNewStaffDept(e.target.value)}
+                      onChange={(e) => {
+                        setNewStaffDept(e.target.value);
+                        setNewStaffSubDeptId('');
+                      }}
                       className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none cursor-pointer text-slate-900"
                     >
                       <option value="" disabled>-- Select Department --</option>
@@ -3434,6 +3660,28 @@ export default function AdminDashboard({
                       ))}
                     </select>
                   </div>
+
+                  {newStaffDept && subDepartments.filter(s => s.departmentKey === newStaffDept && s.status !== 'inactive').length > 0 && (
+                    <div>
+                      <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">
+                        Sub-Department Unit Scope (Optional)
+                      </label>
+                      <select
+                        value={newStaffSubDeptId}
+                        onChange={(e) => setNewStaffSubDeptId(e.target.value)}
+                        className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none cursor-pointer text-slate-900"
+                      >
+                        <option value="">All Sub-Departments (Main Dept Access)</option>
+                        {subDepartments
+                          .filter(s => s.departmentKey === newStaffDept && s.status !== 'inactive')
+                          .map((sub) => (
+                            <option key={sub.id} value={sub.id}>
+                              {sub.name} (Head: {sub.headName})
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                  )}
 
                   <div>
                     <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Designation / Role Description</label>
@@ -5781,6 +6029,193 @@ export default function AdminDashboard({
         )}
 
       </main>
+
+      {/* Reset Sub-Department Password Modal */}
+      {resettingSubDept && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <form
+            onSubmit={handleResetSubDeptPassword}
+            className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl p-6 space-y-4 text-slate-900"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold flex items-center gap-2">
+                  <Key className="w-4 h-4 text-indigo-600" />
+                  Reset Sub-Department Portal Password
+                </h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  {resettingSubDept.name} ({resettingSubDept.username || 'No username set'})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResettingSubDept(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {!resettingSubDept.username && (
+              <div className="space-y-1.5 text-xs">
+                <label className="block text-[10px] uppercase font-bold text-slate-500">
+                  Department Portal Login Username *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={subDeptResetUsername}
+                  onChange={(e) => setSubDeptResetUsername(e.target.value.toLowerCase())}
+                  placeholder="E.g. academic_cse_aiml"
+                  className="w-full p-2 border border-slate-200 font-mono text-slate-900"
+                />
+                <p className="text-[10px] text-slate-400">
+                  This unit had no login username yet. Assign one below along with its portal password.
+                </p>
+              </div>
+            )}
+
+            <div className="text-xs">
+              <div className="flex justify-between items-center mb-1">
+                <label className="text-[10px] uppercase font-bold text-slate-500">New Portal Password</label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubDeptResetPass(generateStrongSubDeptPass());
+                    setSubDeptResetShowPass(true);
+                  }}
+                  className="text-[10px] font-bold text-indigo-600 hover:underline uppercase cursor-pointer"
+                >
+                  Generate
+                </button>
+              </div>
+              <div className="relative">
+                <input
+                  type={subDeptResetShowPass ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={subDeptResetPass}
+                  onChange={(e) => setSubDeptResetPass(e.target.value)}
+                  className="w-full p-2 pr-8 border border-slate-200 font-mono text-slate-900"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSubDeptResetShowPass(!subDeptResetShowPass)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  {subDeptResetShowPass ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setResettingSubDept(null)}
+                className="py-1.5 px-4 border border-slate-200 text-xs font-semibold text-slate-600 rounded-lg cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isResettingSubDeptPass || (!resettingSubDept.username && !subDeptResetUsername.trim())}
+                className="py-1.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
+              >
+                {isResettingSubDeptPass ? 'Saving...' : (resettingSubDept.username ? 'Reset Password' : 'Save Login Credentials')}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* One-Time Sub-Department Credential Receipt Modal */}
+      {subDeptCredentialReceipt && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl p-6 space-y-4 text-slate-900">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="text-[10px] uppercase font-bold text-emerald-600 tracking-wider">
+                  {subDeptCredentialReceipt.action}
+                </span>
+                <h3 className="text-base font-bold mt-0.5">Sub-Department Portal Credentials</h3>
+                <p className="text-xs text-slate-500 mt-1">
+                  Share this one-time credential card with the sub-department head.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSubDeptCredentialReceipt(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Portal</span>
+                <strong>Department Portal</strong>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Institution ID</span>
+                <code className="font-mono font-bold">{user?.institutionId || 'default'}</code>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Sub-Department</span>
+                <strong>{subDeptCredentialReceipt.unitName}</strong>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Head</span>
+                <strong>{subDeptCredentialReceipt.headName}</strong>
+              </div>
+              <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
+                <span className="text-slate-500">Username</span>
+                <div className="flex items-center gap-1.5">
+                  <code className="font-mono font-bold text-indigo-700">{subDeptCredentialReceipt.username}</code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(subDeptCredentialReceipt.username);
+                      setCopiedSubDeptField('u');
+                      setTimeout(() => setCopiedSubDeptField(null), 1500);
+                    }}
+                    className="text-slate-400 hover:text-indigo-600 cursor-pointer"
+                  >
+                    {copiedSubDeptField === 'u' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-slate-500">Password</span>
+                <div className="flex items-center gap-1.5">
+                  <code className="font-mono font-bold text-emerald-700">{subDeptCredentialReceipt.password}</code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(subDeptCredentialReceipt.password);
+                      setCopiedSubDeptField('p');
+                      setTimeout(() => setCopiedSubDeptField(null), 1500);
+                    }}
+                    className="text-slate-400 hover:text-emerald-600 cursor-pointer"
+                  >
+                    {copiedSubDeptField === 'p' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSubDeptCredentialReceipt(null)}
+                className="py-2 px-5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <ImageViewer src={activeViewerImage} onClose={() => setActiveViewerImage(null)} />
     </div>

@@ -375,6 +375,20 @@ export default function StudentDashboard({
     return '';
   };
 
+  const resolveAutoSubDeptId = (deptKeyVal: string) => {
+    const activeSubs = subDepartments.filter((s) => s.departmentKey === deptKeyVal && s.status !== 'inactive');
+    if (activeSubs.length === 0) return '';
+    const profileHint = `${user?.departmentName || ''} ${user?.course || ''}`.toLowerCase().trim();
+    if (profileHint) {
+      const matchedSub = activeSubs.find((s) => {
+        const subName = String(s.name || '').toLowerCase().trim();
+        return subName && (profileHint.includes(subName) || subName.includes(profileHint));
+      });
+      if (matchedSub) return matchedSub.id;
+    }
+    return '';
+  };
+
   const handleTextChangeAndRoute = (subjVal: string, descVal: string) => {
     if (hasManuallySelected) {
       // Do not override user's explicit manual department/category choice
@@ -384,7 +398,10 @@ export default function StudentDashboard({
     if (suggestedKey) {
       const match = localDepartments.find(d => d.key === suggestedKey);
       if (match) {
-        setSelectedDept(suggestedKey);
+        if (selectedDept !== suggestedKey) {
+          setSelectedDept(suggestedKey);
+          setSelectedSubDeptId(resolveAutoSubDeptId(suggestedKey));
+        }
         setSuggestedDeptName(match.name);
       }
     } else {
@@ -399,6 +416,14 @@ export default function StudentDashboard({
 
     if (!selectedDept || !subject || !description || !studentName || !enrollmentNumber || !mobileNumber) {
       setFormError('Please fill in all requested fields (including student identifiers).');
+      return;
+    }
+
+    const activeDeptSubs = subDepartments.filter(
+      (s) => s.departmentKey === selectedDept && s.status !== 'inactive'
+    );
+    if (activeDeptSubs.length > 0 && !selectedSubDeptId) {
+      setFormError('Please select the target Sub-Department / Branch Unit for this department so your request reaches the right head without mixing.');
       return;
     }
 
@@ -1166,9 +1191,11 @@ export default function StudentDashboard({
                   required
                   value={selectedDept}
                   onChange={(e) => {
-                    setSelectedDept(e.target.value);
+                    const nextDept = e.target.value;
+                    setSelectedDept(nextDept);
+                    setSelectedSubDeptId(resolveAutoSubDeptId(nextDept));
                     setHasManuallySelected(true);
-                    const match = localDepartments.find(d => d.key === e.target.value);
+                    const match = localDepartments.find(d => d.key === nextDept);
                     if (match) {
                       setSuggestedDeptName(match.name);
                     } else {
@@ -1199,32 +1226,43 @@ export default function StudentDashboard({
                 )}
               </div>
 
-              {/* Conditional Sub-Department Selection */}
-              {selectedDept && subDepartments.filter(s => s.departmentKey === selectedDept && s.status !== 'inactive').length > 0 && (
-                <div className="animate-fade-in">
-                  <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase font-mono tracking-wider">
-                    Select Sub-Department Unit (Optional)
-                  </label>
-                  <select
-                    value={selectedSubDeptId}
-                    onChange={(e) => setSelectedSubDeptId(e.target.value)}
-                    className={`w-full text-xs py-2.5 px-3 rounded-lg border outline-none cursor-pointer font-medium transition-all focus-visible:ring-2 focus-visible:ring-gold-400 ${
-                      isDarkMode 
-                        ? 'bg-charcoal-950 border-charcoal-800 text-gold-300 focus:border-gold-500' 
-                        : 'bg-white border-paper-300 text-navy-950 focus:border-navy-900'
-                    }`}
-                  >
-                    <option value="">-- Choose Sub-Department (Optional) --</option>
-                    {subDepartments
-                      .filter(s => s.departmentKey === selectedDept && s.status !== 'inactive')
-                      .map((sub: any) => (
+              {/* Conditional Sub-Department Selection (Required when active units exist) */}
+              {(() => {
+                const activeDeptSubs = selectedDept
+                  ? subDepartments.filter(s => s.departmentKey === selectedDept && s.status !== 'inactive')
+                  : [];
+                if (activeDeptSubs.length === 0) return null;
+                const chosenSub = activeDeptSubs.find((s: any) => s.id === selectedSubDeptId);
+                return (
+                  <div className="animate-fade-in">
+                    <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase font-mono tracking-wider">
+                      Target Sub-Department / Branch Unit <span className="text-rose-500">*</span>
+                    </label>
+                    <select
+                      required
+                      value={selectedSubDeptId}
+                      onChange={(e) => setSelectedSubDeptId(e.target.value)}
+                      className={`w-full text-xs py-2.5 px-3 rounded-lg border outline-none cursor-pointer font-medium transition-all focus-visible:ring-2 focus-visible:ring-gold-400 ${
+                        isDarkMode 
+                          ? 'bg-charcoal-950 border-charcoal-800 text-gold-300 focus:border-gold-500' 
+                          : 'bg-white border-paper-300 text-navy-950 focus:border-navy-900'
+                      }`}
+                    >
+                      <option value="">-- Select Target Sub-Department / Branch Unit --</option>
+                      {activeDeptSubs.map((sub: any) => (
                         <option key={sub.id} value={sub.id}>
-                          {sub.name} (HOD: {sub.headName})
+                          {sub.name} (Head: {sub.headName})
                         </option>
                       ))}
-                  </select>
-                </div>
-              )}
+                    </select>
+                    {chosenSub && (
+                      <p className={`mt-1.5 text-[11px] ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                        Isolated delivery to <strong>{chosenSub.name}</strong> • In-charge: {chosenSub.headName}{chosenSub.officeLocation ? ` (${chosenSub.officeLocation})` : ''}
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div>
                 <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5 uppercase font-mono tracking-wider">

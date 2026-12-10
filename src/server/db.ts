@@ -158,6 +158,8 @@ const StaffSchema = new mongoose.Schema({
   employeeId: { type: String },
   phone: { type: String },
   designation: { type: String },
+  subDepartmentId: { type: String },
+  subDepartmentName: { type: String },
   status: { type: String, enum: ['active', 'inactive'], default: 'active' },
 });
 
@@ -218,6 +220,7 @@ const RequestSchema = new mongoose.Schema({
 RequestSchema.index({ institutionId: 1, status: 1, createdAt: -1 });
 RequestSchema.index({ institutionId: 1, studentId: 1, createdAt: -1 });
 RequestSchema.index({ institutionId: 1, departmentKey: 1, status: 1 });
+RequestSchema.index({ institutionId: 1, departmentKey: 1, subDepartmentId: 1, status: 1 });
 
 const NotificationSchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true },
@@ -291,11 +294,14 @@ const SubDepartmentSchema = new mongoose.Schema({
   status: { type: String, enum: ['active', 'inactive'], default: 'active' },
   departmentKey: { type: String, required: true },
   institutionId: { type: String, required: true },
+  username: { type: String },
+  password: { type: String },
   createdAt: { type: String, required: true },
   updatedAt: { type: String },
 });
 
 SubDepartmentSchema.index({ name: 1, departmentKey: 1, institutionId: 1 }, { unique: true });
+SubDepartmentSchema.index({ institutionId: 1, username: 1 });
 
 // Declare Mongoose models
 let StudentModel: mongoose.Model<any>;
@@ -1184,6 +1190,64 @@ export const db = {
       } else {
         const list = localDb.read<SubDepartment>('subdepartments') || [];
         return list.find(s => s.id === id) || null;
+      }
+    },
+    findByUsername: async (username: string, institutionId?: string): Promise<SubDepartment | null> => {
+      const cleanUser = username.toLowerCase().trim();
+      if (!cleanUser) return null;
+      const escapedUser = cleanUser.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const userRegex = new RegExp(`^${escapedUser}$`, 'i');
+      if (institutionId) {
+        if (getStorageMode() === 'atlas') {
+          const instScope = institutionId === 'default'
+            ? { $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }] }
+            : { institutionId };
+          return (
+            await SubDepartmentModel.findOne({ username: cleanUser, ...instScope }).lean() ||
+            await SubDepartmentModel.findOne({ username: userRegex, ...instScope }).lean()
+          );
+        } else {
+          const list = localDb.read<SubDepartment>('subdepartments') || [];
+          return list.find(s => s.username && s.username.toLowerCase().trim() === cleanUser && (s.institutionId || 'default') === institutionId) || null;
+        }
+      }
+      if (getStorageMode() === 'atlas') {
+        return (
+          await SubDepartmentModel.findOne({ username: cleanUser }).lean() ||
+          await SubDepartmentModel.findOne({ username: userRegex }).lean()
+        );
+      } else {
+        const list = localDb.read<SubDepartment>('subdepartments') || [];
+        return list.find(s => s.username && s.username.toLowerCase().trim() === cleanUser) || null;
+      }
+    },
+    findByEmail: async (email: string, institutionId?: string): Promise<SubDepartment | null> => {
+      const cleanEmail = email.toLowerCase().trim();
+      if (!cleanEmail) return null;
+      const escapedEmail = cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const emailRegex = new RegExp(`^${escapedEmail}$`, 'i');
+      if (institutionId) {
+        if (getStorageMode() === 'atlas') {
+          const instScope = institutionId === 'default'
+            ? { $or: [{ institutionId: 'default' }, { institutionId: { $exists: false } }, { institutionId: null }, { institutionId: '' }] }
+            : { institutionId };
+          return (
+            await SubDepartmentModel.findOne({ officialEmail: cleanEmail, ...instScope }).lean() ||
+            await SubDepartmentModel.findOne({ officialEmail: emailRegex, ...instScope }).lean()
+          );
+        } else {
+          const list = localDb.read<SubDepartment>('subdepartments') || [];
+          return list.find(s => s.officialEmail && s.officialEmail.toLowerCase().trim() === cleanEmail && (s.institutionId || 'default') === institutionId) || null;
+        }
+      }
+      if (getStorageMode() === 'atlas') {
+        return (
+          await SubDepartmentModel.findOne({ officialEmail: cleanEmail }).lean() ||
+          await SubDepartmentModel.findOne({ officialEmail: emailRegex }).lean()
+        );
+      } else {
+        const list = localDb.read<SubDepartment>('subdepartments') || [];
+        return list.find(s => s.officialEmail && s.officialEmail.toLowerCase().trim() === cleanEmail) || null;
       }
     },
     create: async (subData: Omit<SubDepartment, 'id' | 'createdAt'>): Promise<SubDepartment> => {

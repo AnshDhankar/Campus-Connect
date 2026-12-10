@@ -318,6 +318,26 @@ export default function UserProfileModal({
                       <strong className="font-mono text-xs">{user.departmentKey?.toUpperCase() || 'ACAD'}</strong>
                     </div>
 
+                    {user.subDepartmentName && (
+                      <div className="py-2 flex items-center justify-between gap-3">
+                        <span className="text-slate-400 flex items-center gap-1.5 shrink-0">
+                          <Building2 className="w-3.5 h-3.5" />
+                          Sub-Department Unit
+                        </span>
+                        <strong className="font-semibold text-indigo-400 text-right">{user.subDepartmentName}</strong>
+                      </div>
+                    )}
+
+                    <div className="py-2 flex items-center justify-between gap-3">
+                      <span className="text-slate-400 flex items-center gap-1.5 shrink-0">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        Access Scope
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-emerald-500 text-right">
+                        {user.subDepartmentId ? 'Isolated Sub-Dept Queue' : 'Full Main Dept + Units'}
+                      </span>
+                    </div>
+
                     {user.employeeId && (
                       <div className="py-2 flex items-center justify-between">
                         <span className="text-slate-400 flex items-center gap-1.5">

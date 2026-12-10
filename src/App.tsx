@@ -87,7 +87,10 @@ export default function App() {
     if (user?.role === 'superadmin') {
       setActiveNav((prev) => (['analytics', 'departments', 'staff', 'students', 'tickets', 'settings', 'profile', 'announcements'].includes(prev) ? prev : 'analytics'));
     } else if (user?.role === 'staff') {
-      setActiveNav((prev) => (['complaints', 'help', 'announcements', 'department-info', 'export-report'].includes(prev) ? prev : 'complaints'));
+      const allowedStaffNavs = user?.subDepartmentId
+        ? ['complaints', 'help', 'announcements', 'department-info', 'export-report']
+        : ['complaints', 'help', 'subdepartments', 'announcements', 'department-info', 'export-report'];
+      setActiveNav((prev) => (allowedStaffNavs.includes(prev) ? prev : 'complaints'));
     } else if (user?.role === 'student') {
       setActiveNav((prev) => (['overview', 'file-grievance', 'my-tickets', 'notices', 'directory'].includes(prev) ? prev : 'overview'));
     }
@@ -389,7 +392,11 @@ export default function App() {
                           ? 'bg-sky-950/40 text-sky-300 border-sky-850' 
                           : 'bg-gold-950/40 text-gold-300 border-gold-850'
                     }`}>
-                      {user.role === 'superadmin' ? 'Admin' : user.role === 'staff' ? 'Department' : 'Student'} Portal
+                      {user.role === 'superadmin'
+                        ? 'Admin'
+                        : user.role === 'staff'
+                          ? (user.subDepartmentName ? `Department › ${user.subDepartmentName}` : 'Department')
+                          : 'Student'} Portal
                     </span>
                   </div>
                 </div>

@@ -4,7 +4,8 @@ import {
   UserCheck, Phone, Mail, Clock, CheckCircle2, HelpCircle, 
   AlertTriangle, Eye, ShieldAlert, Check, RefreshCw, Paperclip, 
   User, Activity, ArrowRight, ShieldCheck, Download, AlertCircle,
-  XCircle, CheckSquare, X, Megaphone, Pin, Archive, EyeOff, Trash2, Plus
+  XCircle, CheckSquare, X, Megaphone, Pin, Archive, EyeOff, Trash2, Plus,
+  Layers, Key, Copy, Building2, MapPin, Pencil, Lock
 } from 'lucide-react';
 import { Department, HelpComplaintRequest, Institution } from '../types';
 import { ImageViewer } from './ImageViewer';
@@ -40,12 +41,56 @@ export default function StaffDashboard({
   const [statusFilter, setStatusFilter] = useState('');
   const [subDepartments, setSubDepartments] = useState<any[]>([]);
   const [subDeptFilter, setSubDeptFilter] = useState('');
-  const [activeTab, setActiveTab] = useState<'complaints' | 'help' | 'announcements'>('complaints');
+  const isSubDeptUser = Boolean(user?.subDepartmentId);
+  const [activeTab, setActiveTab] = useState<'complaints' | 'help' | 'subdepartments' | 'announcements'>('complaints');
+
+  // Sub-department credential & management state (Main Department Head only)
+  const [subDeptSearch, setSubDeptSearch] = useState('');
+  const [isSubFormOpen, setIsSubFormOpen] = useState(false);
+  const [editingSubDept, setEditingSubDept] = useState<any | null>(null);
+  const [subName, setSubName] = useState('');
+  const [subHeadName, setSubHeadName] = useState('');
+  const [subEmail, setSubEmail] = useState('');
+  const [subPhone, setSubPhone] = useState('');
+  const [subLocation, setSubLocation] = useState('');
+  const [subDesc, setSubDesc] = useState('');
+  const [subStatus, setSubStatus] = useState<'active' | 'inactive'>('active');
+  const [subUsername, setSubUsername] = useState('');
+  const [subUsernameTouched, setSubUsernameTouched] = useState(false);
+  const [subPassword, setSubPassword] = useState('');
+  const [subShowPassword, setSubShowPassword] = useState(false);
+  const [subSaving, setSubSaving] = useState(false);
+  const [subBannerSuccess, setSubBannerSuccess] = useState('');
+  const [subBannerError, setSubBannerError] = useState('');
+
+  // Reset password, delete confirm & one-time credential receipt modals
+  const [resetTargetSubDept, setResetTargetSubDept] = useState<any | null>(null);
+  const [resetUsername, setResetUsername] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetShowPassword, setResetShowPassword] = useState(false);
+  const [resetSubmitting, setResetSubmitting] = useState(false);
+  const [deleteTargetSubDept, setDeleteTargetSubDept] = useState<any | null>(null);
+  const [deletingSubDept, setDeletingSubDept] = useState(false);
+  const [credentialReceipt, setCredentialReceipt] = useState<{
+    unitName: string;
+    headName: string;
+    username: string;
+    password: string;
+    action: string;
+  } | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Ticket sub-department re-routing (Main Department Head only)
+  const [routeSubDeptId, setRouteSubDeptId] = useState('');
+  const [routingSubDept, setRoutingSubDept] = useState(false);
 
   // Synchronize sidebar navigation changes
   useEffect(() => {
     if (!externalActiveTab) return;
-    if (externalActiveTab === 'complaints' || externalActiveTab === 'help' || externalActiveTab === 'announcements') {
+    if (externalActiveTab === 'subdepartments') {
+      setActiveTab(isSubDeptUser ? 'complaints' : 'subdepartments');
+      setSelectedTicket(null);
+    } else if (externalActiveTab === 'complaints' || externalActiveTab === 'help' || externalActiveTab === 'announcements') {
       setActiveTab(externalActiveTab);
       setSelectedTicket(null);
     } else if (externalActiveTab === 'department-info') {
@@ -57,7 +102,7 @@ export default function StaffDashboard({
     } else if (externalActiveTab === 'my-profile') {
       onOpenProfileModal?.();
     }
-  }, [externalActiveTab, onOpenProfileModal]);
+  }, [externalActiveTab, onOpenProfileModal, isSubDeptUser]);
 
   const fetchSubDepartments = async () => {
     try {
@@ -125,6 +170,286 @@ export default function StaffDashboard({
 
   const deptKey = user?.departmentKey || 'academic';
   const deptProfile = localDepartments.find(d => d.key === deptKey);
+  const ownSubDept = isSubDeptUser
+    ? subDepartments.find((s) => s.id === user?.subDepartmentId) || null
+    : null;
+
+  const generateStrongPass = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#&!';
+    return Array.from({ length: 10 }, () => chars.charAt(Math.floor(Math.random() * chars.length))).join('');
+  };
+
+  const suggestSubUsername = (nameVal: string) => {
+    const slug = nameVal
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 18);
+    return slug ? `${deptKey}_${slug}` : '';
+  };
+
+  const resetSubDeptForm = () => {
+    setEditingSubDept(null);
+    setSubName('');
+    setSubHeadName('');
+    setSubEmail('');
+    setSubPhone('');
+    setSubLocation('');
+    setSubDesc('');
+    setSubStatus('active');
+    setSubUsername('');
+    setSubUsernameTouched(false);
+    setSubPassword('');
+    setSubShowPassword(false);
+    setIsSubFormOpen(false);
+  };
+
+  const openCreateSubDeptForm = () => {
+    resetSubDeptForm();
+    setSubBannerError('');
+    setSubBannerSuccess('');
+    setSubPassword(generateStrongPass());
+    setSubShowPassword(true);
+    setIsSubFormOpen(true);
+  };
+
+  const openEditSubDeptForm = (sub: any) => {
+    setSubBannerError('');
+    setSubBannerSuccess('');
+    setEditingSubDept(sub);
+    setSubName(sub.name || '');
+    setSubHeadName(sub.headName || '');
+    setSubEmail(sub.officialEmail || '');
+    setSubPhone(sub.contactNumber || '');
+    setSubLocation(sub.officeLocation || '');
+    setSubDesc(sub.description || '');
+    setSubStatus(sub.status === 'inactive' ? 'inactive' : 'active');
+    setSubUsername(sub.username || suggestSubUsername(sub.name || ''));
+    setSubUsernameTouched(Boolean(sub.username));
+    setSubPassword('');
+    setSubShowPassword(false);
+    setIsSubFormOpen(true);
+  };
+
+  const handleSaveSubDept = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubBannerError('');
+    setSubBannerSuccess('');
+
+    if (!subName.trim() || !subHeadName.trim() || !subEmail.trim() || !subPhone.trim()) {
+      setSubBannerError('Unit name, head name, official email, and contact number are required.');
+      return;
+    }
+    if (!editingSubDept && (!subUsername.trim() || subPassword.length < 6)) {
+      setSubBannerError('Login username and a password of at least 6 characters are required.');
+      return;
+    }
+    if (editingSubDept && subPassword.trim() && subPassword.trim().length < 6) {
+      setSubBannerError('New password must be at least 6 characters long.');
+      return;
+    }
+
+    try {
+      setSubSaving(true);
+      const isEditing = Boolean(editingSubDept?.id);
+      const url = isEditing
+        ? `/api/department/subdepartments/${editingSubDept.id}`
+        : '/api/department/subdepartments';
+      const method = isEditing ? 'PATCH' : 'POST';
+
+      const payload: any = {
+        name: subName.trim(),
+        headName: subHeadName.trim(),
+        officialEmail: subEmail.trim(),
+        contactNumber: subPhone.trim(),
+        officeLocation: subLocation.trim(),
+        description: subDesc.trim(),
+        status: subStatus,
+      };
+      if (subUsername.trim()) {
+        payload.username = subUsername.trim().toLowerCase();
+      }
+      if (subPassword.trim()) {
+        payload.password = subPassword.trim();
+      }
+
+      const res = await apiFetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await parseJsonSafe(res, 'Failed to save sub-department');
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to save sub-department.');
+      }
+
+      const issuedPass = subPassword.trim();
+      const savedUnitName = data.name || subName.trim();
+      const savedHeadName = data.headName || subHeadName.trim();
+      const savedUsername = data.username || subUsername.trim().toLowerCase();
+
+      resetSubDeptForm();
+      await fetchSubDepartments();
+      setSubBannerSuccess(
+        isEditing
+          ? `Sub-department "${savedUnitName}" updated successfully.`
+          : `Sub-department "${savedUnitName}" created with isolated portal credentials.`
+      );
+
+      if (issuedPass && savedUsername) {
+        setCredentialReceipt({
+          unitName: savedUnitName,
+          headName: savedHeadName,
+          username: savedUsername,
+          password: issuedPass,
+          action: isEditing ? 'Credentials Updated' : 'Sub-Department Created',
+        });
+      }
+    } catch (err: any) {
+      setSubBannerError(err.message || 'Error saving sub-department.');
+    } finally {
+      setSubSaving(false);
+    }
+  };
+
+  const handleToggleSubDeptStatus = async (sub: any) => {
+    try {
+      setSubBannerError('');
+      setSubBannerSuccess('');
+      const nextStatus = sub.status === 'inactive' ? 'active' : 'inactive';
+      const res = await apiFetch(`/api/department/subdepartments/${sub.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      const data = await parseJsonSafe(res, 'Failed to update status');
+      if (!res.ok) throw new Error(data.error || 'Failed to update sub-department status.');
+      await fetchSubDepartments();
+      setSubBannerSuccess(`"${sub.name}" is now ${nextStatus}.`);
+    } catch (err: any) {
+      setSubBannerError(err.message || 'Could not update unit status.');
+    }
+  };
+
+  const handleConfirmResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetTargetSubDept) return;
+    const effectiveUsername = (resetTargetSubDept.username || resetUsername || '').trim().toLowerCase();
+    if (!effectiveUsername) {
+      setSubBannerError('A login username is required before setting a password.');
+      return;
+    }
+    if (resetNewPassword.trim().length < 6) {
+      setSubBannerError('Password must be at least 6 characters.');
+      return;
+    }
+    try {
+      setResetSubmitting(true);
+      setSubBannerError('');
+      setSubBannerSuccess('');
+      const payload: Record<string, string> = { password: resetNewPassword.trim() };
+      if (!resetTargetSubDept.username && effectiveUsername) {
+        payload.username = effectiveUsername;
+      }
+      const res = await apiFetch(`/api/department/subdepartments/${resetTargetSubDept.id}/reset-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await parseJsonSafe(res, 'Failed to reset password');
+      if (!res.ok) throw new Error(data.error || 'Failed to reset password.');
+
+      const targetUnit = resetTargetSubDept;
+      const newPass = resetNewPassword.trim();
+      const finalUsername = data?.subDepartment?.username || effectiveUsername;
+      setResetTargetSubDept(null);
+      setResetUsername('');
+      setResetNewPassword('');
+      setResetShowPassword(false);
+      await fetchSubDepartments();
+      setSubBannerSuccess(`Password updated for "${targetUnit.name}".`);
+      if (finalUsername) {
+        setCredentialReceipt({
+          unitName: targetUnit.name,
+          headName: targetUnit.headName,
+          username: finalUsername,
+          password: newPass,
+          action: targetUnit.username ? 'Password Reset' : 'Portal Credentials Issued',
+        });
+      }
+    } catch (err: any) {
+      setSubBannerError(err.message || 'Error resetting password.');
+    } finally {
+      setResetSubmitting(false);
+    }
+  };
+
+  const handleConfirmDeleteSubDept = async () => {
+    if (!deleteTargetSubDept) return;
+    try {
+      setDeletingSubDept(true);
+      setSubBannerError('');
+      setSubBannerSuccess('');
+      const res = await apiFetch(`/api/department/subdepartments/${deleteTargetSubDept.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await parseJsonSafe(res, 'Failed to delete sub-department');
+      if (!res.ok) throw new Error(data.error || 'Failed to delete sub-department.');
+      const deletedName = deleteTargetSubDept.name;
+      setDeleteTargetSubDept(null);
+      await fetchSubDepartments();
+      setSubBannerSuccess(`Sub-department "${deletedName}" removed.`);
+    } catch (err: any) {
+      setSubBannerError(err.message || 'Error deleting sub-department.');
+      setDeleteTargetSubDept(null);
+    } finally {
+      setDeletingSubDept(false);
+    }
+  };
+
+  const handleRouteTicketSubDept = async () => {
+    if (!selectedTicket || !routeSubDeptId) return;
+    try {
+      setRoutingSubDept(true);
+      setStatusError('');
+      setStatusSuccess('');
+      const res = await apiFetch(`/api/requests/${selectedTicket.id}/subdepartment`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ subDepartmentId: routeSubDeptId })
+      });
+      const data = await parseJsonSafe(res, 'Failed to route ticket');
+      if (!res.ok) throw new Error(data.error || 'Failed to re-route ticket.');
+      setSelectedTicket(data);
+      setStatusSuccess(`Ticket [${selectedTicket.id}] routed to ${data.subDepartmentName}.`);
+      fetchDepartmentTickets(true);
+    } catch (err: any) {
+      setStatusError(err.message || 'Error re-routing ticket.');
+    } finally {
+      setRoutingSubDept(false);
+    }
+  };
+
+  const copyTextValue = async (key: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1800);
+    } catch {}
+  };
 
   const fetchAnnouncements = async () => {
     try {
@@ -415,6 +740,7 @@ export default function StaffDashboard({
   const loadTicketDetails = (ticket: HelpComplaintRequest) => {
     setSelectedTicket(ticket);
     setRemarks(ticket.remarks || '');
+    setRouteSubDeptId(ticket.subDepartmentId || '');
     setStatusError('');
     setStatusSuccess('');
   };
@@ -486,16 +812,25 @@ export default function StaffDashboard({
                 </span>
                 <span className="text-slate-300 dark:text-slate-700">•</span>
                 <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[10px] font-semibold py-0.5 px-2 rounded-md uppercase font-mono border border-blue-200 dark:border-blue-900">
-                  {deptKey.toUpperCase()} DESK
+                  {isSubDeptUser ? `${deptKey.toUpperCase()} › UNIT DESK` : `${deptKey.toUpperCase()} DESK`}
                 </span>
               </div>
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">
-                {deptProfile?.name || `${deptKey.toUpperCase()} Department`} Portal
+                {isSubDeptUser
+                  ? `${user?.subDepartmentName || ownSubDept?.name || 'Sub-Department'} Portal`
+                  : `${deptProfile?.name || `${deptKey.toUpperCase()} Department`} Portal`}
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1.5 flex-wrap">
-                <span>Active Coordinator: <strong className="text-slate-800 dark:text-slate-200 font-semibold">{user?.name}</strong></span>
+                <span>
+                  {isSubDeptUser ? 'Unit Head:' : 'Active Coordinator:'}{' '}
+                  <strong className="text-slate-800 dark:text-slate-200 font-semibold">{user?.name}</strong>
+                </span>
                 <span>•</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Department Verified</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                  {isSubDeptUser
+                    ? `Isolated under ${deptProfile?.name || deptKey.toUpperCase()}`
+                    : 'Full Department Oversight'}
+                </span>
               </p>
             </div>
           </div>
@@ -503,15 +838,38 @@ export default function StaffDashboard({
           {/* Department Information Card */}
           <div className={`p-4 border rounded-xl max-w-sm w-full lg:w-80 shadow-xs transition-colors ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-50/80 border-slate-200'}`}>
             <div className="border-b pb-2 mb-2 border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className={`text-[11px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-blue-400' : 'text-blue-900'}`}>Department Contact</span>
-              <span className="text-[10px] px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-200 dark:border-emerald-800 rounded-md font-mono uppercase">ONLINE</span>
+              <span className={`text-[11px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-blue-400' : 'text-blue-900'}`}>
+                {isSubDeptUser ? 'Unit Contact & Scope' : 'Department Contact'}
+              </span>
+              <span className="text-[10px] px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-200 dark:border-emerald-800 rounded-md font-mono uppercase">
+                {isSubDeptUser ? 'ISOLATED' : 'ONLINE'}
+              </span>
             </div>
             <div className="space-y-1 text-xs">
-              <div className={`font-semibold ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>{deptProfile?.name || `${deptKey.toUpperCase()} Department`}</div>
+              <div className={`font-semibold ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                {isSubDeptUser
+                  ? (ownSubDept?.name || user?.subDepartmentName)
+                  : (deptProfile?.name || `${deptKey.toUpperCase()} Department`)}
+              </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400 space-y-1 font-mono">
-                <div className="flex justify-between"><span className="text-slate-400">Head:</span> <strong className={`font-sans font-medium ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>{deptProfile?.head || 'N/A'}</strong></div>
-                <div className="flex justify-between"><span className="text-slate-400">Email:</span> <strong className={`font-medium ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>{deptProfile?.officialEmail || 'N/A'}</strong></div>
-                <div className="flex justify-between"><span className="text-slate-400">Phone:</span> <strong className={`font-medium ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>{deptProfile?.officialPhone || 'N/A'}</strong></div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-400">Head:</span>
+                  <strong className={`font-sans font-medium truncate ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>
+                    {isSubDeptUser ? (ownSubDept?.headName || user?.name || 'N/A') : (deptProfile?.head || 'N/A')}
+                  </strong>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-400">Email:</span>
+                  <strong className={`font-medium truncate ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>
+                    {isSubDeptUser ? (ownSubDept?.officialEmail || user?.email || 'N/A') : (deptProfile?.officialEmail || 'N/A')}
+                  </strong>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-slate-400">Phone:</span>
+                  <strong className={`font-medium truncate ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>
+                    {isSubDeptUser ? (ownSubDept?.contactNumber || 'N/A') : (deptProfile?.officialPhone || 'N/A')}
+                  </strong>
+                </div>
               </div>
             </div>
           </div>
@@ -535,37 +893,69 @@ export default function StaffDashboard({
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b pb-4 mb-5 border-slate-100 dark:border-slate-800 gap-2">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900 inline-block">
-                Department Dossier Profile
+                {isSubDeptUser ? 'Isolated Sub-Department Dossier' : 'Department Dossier Profile'}
               </span>
               <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white mt-1.5">
-                {deptProfile?.name || `${deptKey.toUpperCase()} Department`}
+                {isSubDeptUser
+                  ? `${user?.subDepartmentName || ownSubDept?.name} (${deptProfile?.name || deptKey.toUpperCase()})`
+                  : (deptProfile?.name || `${deptKey.toUpperCase()} Department`)}
               </h2>
             </div>
-            <div className="text-xs font-mono text-slate-400">
-              Department Code: <span className="font-bold text-blue-600 dark:text-blue-400">{deptKey.toUpperCase()}</span>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-400">
+              <span>
+                Code: <span className="font-bold text-blue-600 dark:text-blue-400">{deptKey.toUpperCase()}</span>
+              </span>
+              {!isSubDeptUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('subdepartments');
+                    onTabChange?.('subdepartments');
+                    setSelectedTicket(null);
+                  }}
+                  className={`py-1.5 px-3 rounded-lg border font-sans text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap ${
+                    isDarkMode
+                      ? 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  Manage Sub-Departments ({subDepartments.length})
+                </button>
+              )}
             </div>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="space-y-1">
-              <span className="text-[11px] uppercase text-slate-400 dark:text-slate-500 font-bold block">Department Head</span>
+              <span className="text-[11px] uppercase text-slate-400 dark:text-slate-500 font-bold block">
+                {isSubDeptUser ? 'Sub-Department Head' : 'Department Head'}
+              </span>
               <div className="flex items-center gap-2 text-xs">
                 <User className="w-4 h-4 text-slate-400" />
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{deptProfile?.head || 'N/A'}</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                  {isSubDeptUser ? (ownSubDept?.headName || user?.name || 'N/A') : (deptProfile?.head || 'N/A')}
+                </span>
               </div>
             </div>
             <div className="space-y-1">
               <span className="text-[11px] uppercase text-slate-400 dark:text-slate-500 font-bold block">Official Email</span>
               <div className="flex items-center gap-2 text-xs font-mono">
                 <Mail className="w-4 h-4 text-slate-400" />
-                <span className="select-all text-slate-800 dark:text-slate-200">{deptProfile?.officialEmail || 'N/A'}</span>
+                <span className="select-all text-slate-800 dark:text-slate-200 truncate">
+                  {isSubDeptUser ? (ownSubDept?.officialEmail || user?.email || 'N/A') : (deptProfile?.officialEmail || 'N/A')}
+                </span>
               </div>
             </div>
             <div className="space-y-1">
-              <span className="text-[11px] uppercase text-slate-400 dark:text-slate-500 font-bold block">Official Contact</span>
+              <span className="text-[11px] uppercase text-slate-400 dark:text-slate-500 font-bold block">
+                {isSubDeptUser && user?.username ? 'Portal Username' : 'Official Contact'}
+              </span>
               <div className="flex items-center gap-2 text-xs font-mono">
-                <Phone className="w-4 h-4 text-slate-400" />
-                <span className="text-slate-800 dark:text-slate-200">{deptProfile?.officialPhone || 'N/A'}</span>
+                {isSubDeptUser && user?.username ? <Key className="w-4 h-4 text-slate-400" /> : <Phone className="w-4 h-4 text-slate-400" />}
+                <span className="text-slate-800 dark:text-slate-200">
+                  {isSubDeptUser && user?.username ? user.username : (deptProfile?.officialPhone || 'N/A')}
+                </span>
               </div>
             </div>
             <div className="space-y-1">
@@ -585,20 +975,20 @@ export default function StaffDashboard({
           </div>
         </div>
 
-        {/* Professional Sub-Department Filter Control */}
-        {subDepartments.length > 0 && (
+        {/* Professional Sub-Department Filter Control (Main Department Head Only) */}
+        {!isSubDeptUser && subDepartments.length > 0 && activeTab !== 'subdepartments' && (
           <div className={`p-5 border rounded-xl shadow-xs transition-colors ${isDarkMode ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-800'}`}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
                 <Filter className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <span className="text-xs uppercase font-bold tracking-wider text-slate-700 dark:text-slate-300">
-                  Sub-Department Scope
+                  Sub-Department Scope Filter
                 </span>
               </div>
               {subDeptFilter && (
                 <button
                   onClick={() => setSubDeptFilter('')}
-                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                 >
                   Clear Scope (Show All)
                 </button>
@@ -609,7 +999,7 @@ export default function StaffDashboard({
               <button
                 type="button"
                 onClick={() => setSubDeptFilter('')}
-                className={`py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                className={`py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer tabular-nums ${
                   subDeptFilter === ''
                     ? 'bg-blue-600 text-white shadow-xs'
                     : isDarkMode
@@ -617,7 +1007,7 @@ export default function StaffDashboard({
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                All Scope ({tickets.length})
+                All Units ({tickets.length})
               </button>
               {subDepartments.map((sub) => {
                 const count = tickets.filter(t => t.subDepartmentId === sub.id).length;
@@ -626,7 +1016,7 @@ export default function StaffDashboard({
                     key={sub.id}
                     type="button"
                     onClick={() => setSubDeptFilter(sub.id)}
-                    className={`py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                    className={`py-2 px-3.5 text-xs font-semibold rounded-lg transition-all cursor-pointer tabular-nums ${
                       subDeptFilter === sub.id
                         ? 'bg-blue-600 text-white shadow-xs'
                         : isDarkMode
@@ -907,8 +1297,8 @@ export default function StaffDashboard({
                 </span>
               </button>
               <button
-                onClick={() => { setActiveTab('help'); setSelectedTicket(null); }}
-                className={`py-2 px-3.5 rounded-lg font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                onClick={() => { setActiveTab('help'); onTabChange?.('help'); setSelectedTicket(null); }}
+                className={`py-2 px-3.5 rounded-lg font-semibold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
                   activeTab === 'help'
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -920,9 +1310,25 @@ export default function StaffDashboard({
                   {totalHelpRequests.length}
                 </span>
               </button>
+              {!isSubDeptUser && (
+                <button
+                  onClick={() => { setActiveTab('subdepartments'); onTabChange?.('subdepartments'); setSelectedTicket(null); }}
+                  className={`py-2 px-3.5 rounded-lg font-semibold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
+                    activeTab === 'subdepartments'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <Layers className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <span>Sub-Departments</span>
+                  <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-slate-200/70 dark:bg-slate-700 tabular-nums">
+                    {subDepartments.length}
+                  </span>
+                </button>
+              )}
               <button
-                onClick={() => { setActiveTab('announcements'); setSelectedTicket(null); }}
-                className={`py-2 px-3.5 rounded-lg font-semibold transition-all flex items-center gap-2 cursor-pointer ${
+                onClick={() => { setActiveTab('announcements'); onTabChange?.('announcements'); setSelectedTicket(null); }}
+                className={`py-2 px-3.5 rounded-lg font-semibold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${
                   activeTab === 'announcements'
                     ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -937,7 +1343,7 @@ export default function StaffDashboard({
             </div>
 
             {/* In-table filters */}
-            {activeTab !== 'announcements' && (
+            {(activeTab === 'complaints' || activeTab === 'help') && (
               <div className="flex items-center gap-2 w-full md:w-auto flex-wrap sm:flex-nowrap">
                 <div className="relative flex-1 md:w-64">
                   <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
@@ -973,7 +1379,7 @@ export default function StaffDashboard({
                   <option value="rejected">Rejected</option>
                 </select>
 
-                {subDepartments.length > 0 && (
+                {!isSubDeptUser && subDepartments.length > 0 && (
                   <select
                     value={subDeptFilter}
                     onChange={(e) => setSubDeptFilter(e.target.value)}
@@ -996,7 +1402,7 @@ export default function StaffDashboard({
           </div>
 
           {/* Master Queue Layout grid */}
-          {activeTab !== 'announcements' ? (
+          {(activeTab === 'complaints' || activeTab === 'help') ? (
             <div className="grid lg:grid-cols-12 gap-8 items-start">
             
             {/* Table View Component */}
@@ -1185,6 +1591,45 @@ export default function StaffDashboard({
                       </div>
                     )}
 
+                    {/* Sub-Department Re-Routing (Main Department Head Only) */}
+                    {!isSubDeptUser && subDepartments.filter(s => s.status !== 'inactive').length > 0 && (
+                      <div className={`p-3 rounded-lg border space-y-2 ${
+                        isDarkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'
+                      }`}>
+                        <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                          Route to Sub-Department Unit
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={routeSubDeptId}
+                            onChange={(e) => setRouteSubDeptId(e.target.value)}
+                            className={`flex-1 text-xs py-2 px-2.5 border rounded-lg outline-none cursor-pointer ${
+                              isDarkMode
+                                ? 'bg-slate-900 border-slate-700 text-slate-200'
+                                : 'bg-white border-slate-200 text-slate-800'
+                            }`}
+                          >
+                            <option value="">-- Select Target Unit --</option>
+                            {subDepartments
+                              .filter(s => s.status !== 'inactive')
+                              .map(s => (
+                                <option key={s.id} value={s.id}>
+                                  {s.name} ({s.headName})
+                                </option>
+                              ))}
+                          </select>
+                          <button
+                            type="button"
+                            disabled={routingSubDept || !routeSubDeptId || routeSubDeptId === selectedTicket.subDepartmentId}
+                            onClick={handleRouteTicketSubDept}
+                            className="py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg disabled:opacity-40 cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            {routingSubDept ? 'Routing...' : 'Route Unit'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Officer Text Remarks Area */}
                     <div>
                       <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Action Remarks</label>
@@ -1269,6 +1714,474 @@ export default function StaffDashboard({
             </div>
 
           </div>
+          ) : activeTab === 'subdepartments' && !isSubDeptUser ? (
+            <div className="space-y-6 animate-fade-in">
+              {/* Clean Header Bar */}
+              <div className={`p-5 border rounded-xl shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+              }`}>
+                <div>
+                  <h3 className="text-base font-bold tracking-tight">
+                    Sub-Departments & Portal Access
+                  </h3>
+                  <p className={`text-xs mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                    Each sub-department logs in through the <strong>Department Portal</strong> using its own username and password and only sees tickets routed to that unit.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      placeholder="Filter unit, head, username..."
+                      value={subDeptSearch}
+                      onChange={(e) => setSubDeptSearch(e.target.value)}
+                      className={`text-xs py-2 pl-8 pr-3 border rounded-lg outline-none w-52 ${
+                        isDarkMode
+                          ? 'bg-slate-950 border-slate-800 text-white placeholder-slate-500'
+                          : 'bg-slate-50 border-slate-200 text-slate-800 placeholder-slate-400'
+                      }`}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={openCreateSubDeptForm}
+                    className="py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Sub-Department
+                  </button>
+                </div>
+              </div>
+
+              {subBannerError && (
+                <div className="p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-medium rounded-xl flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2"><AlertCircle className="w-4 h-4 shrink-0" /> {subBannerError}</span>
+                  <button type="button" onClick={() => setSubBannerError('')} className="p-1 hover:opacity-75 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                </div>
+              )}
+
+              {subBannerSuccess && (
+                <div className="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300 text-xs font-semibold rounded-xl flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 shrink-0" /> {subBannerSuccess}</span>
+                  <button type="button" onClick={() => setSubBannerSuccess('')} className="p-1 hover:opacity-75 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
+                </div>
+              )}
+
+              {/* 3-Metric Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className={`p-4 border rounded-xl shadow-xs ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                  <span className="text-[11px] uppercase font-bold tracking-wider text-slate-400 block">Registered Units</span>
+                  <span className="text-2xl font-bold font-mono tabular-nums mt-1 block">{subDepartments.length}</span>
+                </div>
+                <div className={`p-4 border rounded-xl shadow-xs ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                  <span className="text-[11px] uppercase font-bold tracking-wider text-emerald-600 dark:text-emerald-400 block">Credentials Configured</span>
+                  <span className="text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1 block">
+                    {subDepartments.filter((s) => s.hasCredentials).length}
+                  </span>
+                </div>
+                <div className={`p-4 border rounded-xl shadow-xs ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                  <span className="text-[11px] uppercase font-bold tracking-wider text-blue-600 dark:text-blue-400 block">Active Receiving Units</span>
+                  <span className="text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400 mt-1 block">
+                    {subDepartments.filter((s) => s.status !== 'inactive').length}
+                  </span>
+                </div>
+              </div>
+
+              {/* Create / Edit Sub-Department Panel */}
+              {isSubFormOpen && (
+                <form
+                  onSubmit={handleSaveSubDept}
+                  className={`p-6 border rounded-xl shadow-xs space-y-5 ${
+                    isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                      <h4 className="text-sm font-bold">
+                        {editingSubDept ? `Edit Sub-Department: ${editingSubDept.name}` : `Create New Unit under ${deptProfile?.name || deptKey.toUpperCase()}`}
+                      </h4>
+                      <p className={`text-xs mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                        Assign unit leadership contact details and isolated Department Portal login credentials.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={resetSubDeptForm}
+                      className={`p-1.5 rounded-lg border cursor-pointer ${
+                        isDarkMode ? 'border-slate-700 hover:bg-slate-800 text-slate-400' : 'border-slate-200 hover:bg-slate-100 text-slate-500'
+                      }`}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                        Sub-Department / Branch Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Computer Science & Engg"
+                        value={subName}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSubName(val);
+                          if (!editingSubDept && !subUsernameTouched) {
+                            setSubUsername(suggestSubUsername(val));
+                          }
+                        }}
+                        className={`w-full py-2 px-3 border rounded-lg outline-none ${
+                          isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                        Head / In-Charge Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Dr. Anjali Verma"
+                        value={subHeadName}
+                        onChange={(e) => setSubHeadName(e.target.value)}
+                        className={`w-full py-2 px-3 border rounded-lg outline-none ${
+                          isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                        Official Unit Email *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        placeholder="e.g. hod.cse@miet.ac.in"
+                        value={subEmail}
+                        onChange={(e) => setSubEmail(e.target.value)}
+                        className={`w-full py-2 px-3 border rounded-lg outline-none font-mono ${
+                          isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                        Contact Number *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. +91 9876543210"
+                        value={subPhone}
+                        onChange={(e) => setSubPhone(e.target.value)}
+                        className={`w-full py-2 px-3 border rounded-lg outline-none font-mono ${
+                          isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                        Office Location
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Block B, 2nd Floor"
+                        value={subLocation}
+                        onChange={(e) => setSubLocation(e.target.value)}
+                        className={`w-full py-2 px-3 border rounded-lg outline-none ${
+                          isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                        Unit Status
+                      </label>
+                      <select
+                        value={subStatus}
+                        onChange={(e) => setSubStatus(e.target.value as 'active' | 'inactive')}
+                        className={`w-full py-2 px-3 border rounded-lg outline-none cursor-pointer ${
+                          isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                        }`}
+                      >
+                        <option value="active">Active (Login & Routing Enabled)</option>
+                        <option value="inactive">Inactive (Login Disabled)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Credentials Row */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                        Department Portal Login Username {!editingSubDept && '*'}
+                      </label>
+                      <input
+                        type="text"
+                        required={!editingSubDept}
+                        placeholder={`e.g. ${deptKey}_cse`}
+                        value={subUsername}
+                        onChange={(e) => {
+                          setSubUsernameTouched(true);
+                          setSubUsername(e.target.value.toLowerCase());
+                        }}
+                        className={`w-full py-2 px-3 border rounded-lg outline-none font-mono ${
+                          isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                        }`}
+                      />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                          {editingSubDept ? 'New Password (optional)' : 'Initial Portal Password *'}
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSubPassword(generateStrongPass());
+                            setSubShowPassword(true);
+                          }}
+                          className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                        >
+                          Generate Strong Password
+                        </button>
+                      </div>
+                      <div className="relative">
+                        <input
+                          type={subShowPassword ? 'text' : 'password'}
+                          required={!editingSubDept}
+                          minLength={editingSubDept && !subPassword ? undefined : 6}
+                          placeholder={editingSubDept ? 'Leave blank to keep existing password' : 'Minimum 6 characters'}
+                          value={subPassword}
+                          onChange={(e) => setSubPassword(e.target.value)}
+                          className={`w-full py-2 pl-3 pr-9 border rounded-lg outline-none font-mono ${
+                            isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                          }`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setSubShowPassword(!subShowPassword)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                          title={subShowPassword ? 'Hide password' : 'Show password'}
+                        >
+                          {subShowPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-xs">
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                      Responsibilities / Notes
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Brief scope of student complaints and requests handled by this unit..."
+                      value={subDesc}
+                      onChange={(e) => setSubDesc(e.target.value)}
+                      className={`w-full py-2 px-3 border rounded-lg outline-none ${
+                        isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                      }`}
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-2.5 pt-2">
+                    <button
+                      type="button"
+                      onClick={resetSubDeptForm}
+                      className={`py-2 px-4 rounded-lg border text-xs font-semibold cursor-pointer ${
+                        isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={subSaving}
+                      className="py-2 px-5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
+                    >
+                      {subSaving ? 'Saving...' : (editingSubDept ? 'Save Sub-Department' : 'Create & Issue Credentials')}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* Sub-Departments Directory Table */}
+              <div className={`border rounded-xl overflow-hidden shadow-xs ${
+                isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+              }`}>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className={`border-b text-[11px] font-semibold uppercase tracking-wider ${
+                        isDarkMode ? 'bg-slate-950/60 text-slate-400 border-slate-800' : 'bg-slate-50 text-slate-600 border-slate-200'
+                      }`}>
+                        <th className="py-3 px-4">Unit & Office</th>
+                        <th className="py-3 px-4">Unit Head & Contact</th>
+                        <th className="py-3 px-4">Department Portal Login</th>
+                        <th className="py-3 px-4">Cases</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className={`divide-y ${isDarkMode ? 'divide-slate-800/80 text-slate-300' : 'divide-slate-100 text-slate-800'}`}>
+                      {(() => {
+                        const q = subDeptSearch.toLowerCase().trim();
+                        const filteredSubs = subDepartments.filter((s) =>
+                          !q ||
+                          (s.name || '').toLowerCase().includes(q) ||
+                          (s.headName || '').toLowerCase().includes(q) ||
+                          (s.username || '').toLowerCase().includes(q) ||
+                          (s.officialEmail || '').toLowerCase().includes(q)
+                        );
+                        if (filteredSubs.length === 0) {
+                          return (
+                            <tr>
+                              <td colSpan={6} className="py-14 text-center text-slate-400">
+                                <Layers className="w-9 h-9 mx-auto mb-2 text-slate-300 dark:text-slate-700" />
+                                <p className="font-semibold text-slate-700 dark:text-slate-300">
+                                  {subDepartments.length === 0 ? 'No sub-departments configured yet' : 'No matching sub-departments'}
+                                </p>
+                                <p className="text-xs mt-1">
+                                  {subDepartments.length === 0
+                                    ? 'Create sub-departments with isolated portal credentials so branches and units never see each other’s tickets.'
+                                    : 'Try adjusting your search query.'}
+                                </p>
+                              </td>
+                            </tr>
+                          );
+                        }
+                        return filteredSubs.map((sub) => {
+                          const unitTickets = tickets.filter((t) => t.subDepartmentId === sub.id);
+                          const unitOpen = unitTickets.filter((t) => !['resolved', 'closed', 'rejected'].includes(t.status)).length;
+                          return (
+                            <tr key={sub.id} className={isDarkMode ? 'hover:bg-slate-800/40' : 'hover:bg-slate-50/70'}>
+                              <td className="py-3.5 px-4 align-top">
+                                <div className="font-semibold text-slate-900 dark:text-white">{sub.name}</div>
+                                {sub.officeLocation && (
+                                  <div className="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                                    <MapPin className="w-3 h-3 shrink-0" />
+                                    <span>{sub.officeLocation}</span>
+                                  </div>
+                                )}
+                              </td>
+                              <td className="py-3.5 px-4 align-top">
+                                <div className="font-medium text-slate-800 dark:text-slate-200">{sub.headName}</div>
+                                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">{sub.officialEmail}</div>
+                                <div className="text-[11px] font-mono text-slate-400">{sub.contactNumber}</div>
+                              </td>
+                              <td className="py-3.5 px-4 align-top">
+                                {sub.username ? (
+                                  <div className="space-y-1">
+                                    <div className="flex items-center gap-1.5">
+                                      <code className={`px-2 py-0.5 rounded font-mono text-[11px] font-semibold ${
+                                        isDarkMode ? 'bg-slate-800 text-blue-300' : 'bg-blue-50 text-blue-800'
+                                      }`}>
+                                        {sub.username}
+                                      </code>
+                                      <button
+                                        type="button"
+                                        onClick={() => copyTextValue(`u-${sub.id}`, sub.username)}
+                                        className="text-slate-400 hover:text-blue-600 cursor-pointer"
+                                        title="Copy username"
+                                      >
+                                        {copiedKey === `u-${sub.id}` ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                                      </button>
+                                    </div>
+                                    <span className={`inline-block text-[10px] font-semibold ${
+                                      sub.hasCredentials ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                                    }`}>
+                                      {sub.hasCredentials ? 'Password Set' : 'No Password Set'}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                                    No credentials set
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-3.5 px-4 align-top font-mono tabular-nums">
+                                <div className="font-semibold text-slate-900 dark:text-white">{unitTickets.length} total</div>
+                                <div className="text-[11px] text-amber-600 dark:text-amber-400">{unitOpen} open</div>
+                              </td>
+                              <td className="py-3.5 px-4 align-top">
+                                <span className={`px-2 py-0.5 text-[10px] font-semibold uppercase rounded-md border ${
+                                  sub.status === 'inactive'
+                                    ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-900'
+                                    : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900'
+                                }`}>
+                                  {sub.status === 'inactive' ? 'Inactive' : 'Active'}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 align-top text-right">
+                                <div className="inline-flex items-center justify-end gap-1.5 flex-wrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSubDeptFilter(sub.id);
+                                      setActiveTab('complaints');
+                                      onTabChange?.('complaints');
+                                    }}
+                                    className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                                      isDarkMode ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                                    }`}
+                                  >
+                                    Queue
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditSubDeptForm(sub)}
+                                    className="px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 text-[11px] font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap"
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setResetTargetSubDept(sub);
+                                      setResetUsername(sub.username || suggestSubUsername(sub.name || ''));
+                                      setResetNewPassword(generateStrongPass());
+                                      setResetShowPassword(true);
+                                    }}
+                                    className="px-2.5 py-1 rounded-md border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap flex items-center gap-1"
+                                  >
+                                    <Key className="w-3 h-3" />
+                                    {sub.hasCredentials ? 'Reset Pass' : 'Set Login'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleSubDeptStatus(sub)}
+                                    className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                                      sub.status === 'inactive'
+                                        ? 'border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
+                                        : 'border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
+                                    }`}
+                                  >
+                                    {sub.status === 'inactive' ? 'Enable' : 'Disable'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setDeleteTargetSubDept(sub)}
+                                    className="p-1.5 rounded-md border border-transparent hover:border-rose-200 dark:hover:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"
+                                    title="Delete Sub-Department"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        });
+                      })()}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
           ) : (
             <div className="space-y-6 animate-fade-in text-xs">
               {/* Statistics Row */}
@@ -1650,6 +2563,258 @@ export default function StaffDashboard({
         </div>
 
       </main>
+
+      {/* Reset Sub-Department Password Modal */}
+      {resetTargetSubDept && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <form
+            onSubmit={handleConfirmResetPassword}
+            className={`w-full max-w-md p-6 border rounded-xl shadow-2xl space-y-4 ${
+              isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+            }`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold flex items-center gap-2">
+                  <Key className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  Reset Unit Portal Password
+                </h3>
+                <p className={`text-xs mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  {resetTargetSubDept.name} ({resetTargetSubDept.username || 'No username set'})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setResetTargetSubDept(null)}
+                className="p-1 rounded-md text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {!resetTargetSubDept.username && (
+              <div className="space-y-1.5 text-xs">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Department Portal Login Username *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={resetUsername}
+                  onChange={(e) => setResetUsername(e.target.value.toLowerCase())}
+                  placeholder={`e.g. ${deptKey}_cse`}
+                  className={`w-full py-2 px-3 border rounded-lg outline-none font-mono ${
+                    isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                  }`}
+                />
+                <p className={`text-[11px] ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  This unit had no login username yet. Assign one below along with its portal password.
+                </p>
+              </div>
+            )}
+
+            <div className="text-xs">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  New Portal Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetNewPassword(generateStrongPass());
+                    setResetShowPassword(true);
+                  }}
+                  className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                >
+                  Generate Strong
+                </button>
+              </div>
+              <div className="relative">
+                <input
+                  type={resetShowPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={resetNewPassword}
+                  onChange={(e) => setResetNewPassword(e.target.value)}
+                  className={`w-full py-2 pl-3 pr-9 border rounded-lg outline-none font-mono ${
+                    isDarkMode ? 'bg-slate-950 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-900'
+                  }`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setResetShowPassword(!resetShowPassword)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  {resetShowPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setResetTargetSubDept(null)}
+                className={`py-2 px-4 rounded-lg border text-xs font-semibold cursor-pointer ${
+                  isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={resetSubmitting || (!resetTargetSubDept.username && !resetUsername.trim())}
+                className="py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
+              >
+                {resetSubmitting ? 'Saving...' : (resetTargetSubDept.username ? 'Confirm Password Reset' : 'Save Login Credentials')}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Delete Sub-Department Confirmation Modal */}
+      {deleteTargetSubDept && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className={`w-full max-w-md p-6 border rounded-xl shadow-2xl space-y-4 ${
+            isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+          }`}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold text-rose-600 dark:text-rose-400">Remove Sub-Department</h3>
+                <p className={`text-xs mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  Confirm deleting <strong>{deleteTargetSubDept.name}</strong>? Deletion is blocked automatically if unresolved cases exist.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteTargetSubDept(null)}
+                className="p-1 rounded-md text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTargetSubDept(null)}
+                className={`py-2 px-4 rounded-lg border text-xs font-semibold cursor-pointer ${
+                  isDarkMode ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingSubDept}
+                onClick={handleConfirmDeleteSubDept}
+                className="py-2 px-4 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
+              >
+                {deletingSubDept ? 'Removing...' : 'Delete Unit'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* One-Time Access Credentials Handoff Modal */}
+      {credentialReceipt && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className={`w-full max-w-md p-6 border rounded-xl shadow-2xl space-y-4 ${
+            isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
+          }`}>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                  {credentialReceipt.action}
+                </span>
+                <h3 className="text-base font-bold mt-0.5">Portal Access Credentials</h3>
+                <p className={`text-xs mt-1 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                  Share these credentials securely with the unit head. For security, this password will not be shown again.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCredentialReceipt(null)}
+                className="p-1 rounded-md text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className={`p-4 border rounded-lg space-y-2.5 text-xs ${
+              isDarkMode ? 'bg-slate-950/70 border-slate-800' : 'bg-slate-50 border-slate-200'
+            }`}>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-400">Sign-In Portal</span>
+                <strong className="font-semibold">Department Portal</strong>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-400">Institution ID</span>
+                <strong className="font-mono">{user?.institutionId || 'default'}</strong>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-400">Sub-Department</span>
+                <strong className="font-semibold text-right">{credentialReceipt.unitName}</strong>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-400">Unit Head</span>
+                <strong className="font-semibold text-right">{credentialReceipt.headName}</strong>
+              </div>
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <span className="text-slate-400">Username</span>
+                <div className="flex items-center gap-1.5">
+                  <code className="font-mono font-bold text-blue-600 dark:text-blue-400">{credentialReceipt.username}</code>
+                  <button
+                    type="button"
+                    onClick={() => copyTextValue('rec-user', credentialReceipt.username)}
+                    className="text-slate-400 hover:text-blue-600 cursor-pointer"
+                  >
+                    {copiedKey === 'rec-user' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">Password</span>
+                <div className="flex items-center gap-1.5">
+                  <code className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{credentialReceipt.password}</code>
+                  <button
+                    type="button"
+                    onClick={() => copyTextValue('rec-pass', credentialReceipt.password)}
+                    className="text-slate-400 hover:text-emerald-600 cursor-pointer"
+                  >
+                    {copiedKey === 'rec-pass' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() =>
+                  copyTextValue(
+                    'rec-all',
+                    `Portal: Department Portal\nInstitution ID: ${user?.institutionId || 'default'}\nUnit: ${credentialReceipt.unitName}\nUsername: ${credentialReceipt.username}\nPassword: ${credentialReceipt.password}`
+                  )
+                }
+                className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
+                  isDarkMode ? 'border-slate-700 text-slate-200 hover:bg-slate-800' : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {copiedKey === 'rec-all' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'rec-all' ? 'Copied Handoff Summary' : 'Copy Full Summary'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCredentialReceipt(null)}
+                className="py-2 px-5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg cursor-pointer"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <ImageViewer src={activeViewerImage} onClose={() => setActiveViewerImage(null)} />
     </div>

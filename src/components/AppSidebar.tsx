@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Send, ClipboardList, Building2, Megaphone, 
   User, UserCheck, Users, BarChart4, Landmark, FileSearch, Settings, 
   LogOut, Key, ChevronLeft, ChevronRight, X, 
-  HelpCircle, ClipboardCheck, Download, ChevronDown
+  HelpCircle, ClipboardCheck, Download, ChevronDown, Layers
 } from 'lucide-react';
 import { Department, Institution } from '../types';
 import InstitutionLogo from './InstitutionLogo';
@@ -202,6 +202,11 @@ export default function AppSidebar({
       label: 'Help Requests',
       icon: <HelpCircle className="w-4 h-4 shrink-0" />
     },
+    ...(!user?.subDepartmentId ? [{
+      id: 'subdepartments',
+      label: 'Sub-Departments',
+      icon: <Layers className="w-4 h-4 shrink-0" />
+    }] : []),
     {
       id: 'announcements',
       label: 'Department Noticeboard',
@@ -278,7 +283,11 @@ export default function AppSidebar({
                       ? 'text-sky-500' 
                       : 'text-gold-600 dark:text-gold-400'
                 }`}>
-                  {isAdmin ? 'Admin Console' : isStaff ? 'Staff Portal' : 'Student Portal'}
+                  {isAdmin
+                    ? 'Admin Console'
+                    : isStaff
+                      ? (user?.subDepartmentName ? `Unit: ${user.subDepartmentName}` : 'Main Dept Console')
+                      : 'Student Portal'}
                 </span>
               </div>
             )}

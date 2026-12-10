@@ -35,7 +35,10 @@ export interface Staff {
   id: string;
   name: string;
   email: string;
+  username?: string;
   departmentKey: string;
+  subDepartmentId?: string;
+  subDepartmentName?: string;
   role: 'staff' | 'superadmin';
   disabled?: boolean;
   createdAt: string;
@@ -174,6 +177,9 @@ export interface SubDepartment {
   status: 'active' | 'inactive';
   departmentKey: string; // The main department's key/id
   institutionId: string;
+  username?: string;
+  password?: string;
+  hasCredentials?: boolean;
   createdAt: string;
   updatedAt?: string;
 }
