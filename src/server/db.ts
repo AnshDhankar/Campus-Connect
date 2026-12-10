@@ -1695,6 +1695,7 @@ export const db = {
         await InstitutionModel.deleteOne({ id });
         await StudentModel.deleteMany({ institutionId: id });
         await DepartmentModel.deleteMany({ institutionId: id });
+        await SubDepartmentModel.deleteMany({ institutionId: id });
         await StaffModel.deleteMany({ institutionId: id });
         await RequestModel.deleteMany({ institutionId: id });
         await NotificationModel.deleteMany({ institutionId: id });
@@ -1712,6 +1713,7 @@ export const db = {
         const keysToDelete: (keyof typeof FILE_PATHS)[] = [
           'students',
           'departments',
+          'subdepartments',
           'staff',
           'requests',
           'notifications',

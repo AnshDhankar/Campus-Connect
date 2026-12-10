@@ -579,6 +579,44 @@ async function runSuite() {
       assert.strictEqual(legacyLogin.data.user.subDepartmentId, legacyUnit.id);
     });
 
+    await test('Deleting an institution removes all associated records including sub-departments cleanly', async () => {
+      await db.institutions.create({
+        id: 'inst-other-keep',
+        name: 'Keep Institute',
+        type: 'College',
+        status: 'active',
+        createdAt: new Date().toISOString(),
+      });
+      await db.subdepartments.create({
+        name: 'Keep Unit',
+        headName: 'Keep Head',
+        officialEmail: 'keep@keep.edu',
+        contactNumber: '+91 9000000099',
+        departmentKey: 'academic',
+        institutionId: 'inst-other-keep',
+        status: 'active',
+      });
+
+      const adminLogin = await apiJson(baseUrl, '/api/auth/login', {
+        method: 'POST',
+        body: { role: 'superadmin', institutionId: instId, username: 'admin@miet-test.edu', password: 'AdminRoot@2026' },
+      });
+      assert.strictEqual(adminLogin.status, 200);
+
+      const deleteInstRes = await apiJson(baseUrl, `/api/institutions/${instId}`, {
+        method: 'DELETE',
+        token: adminLogin.data.token,
+      });
+      assert.strictEqual(deleteInstRes.status, 200);
+
+      assert.strictEqual(await db.institutions.findById(instId), null);
+      assert.strictEqual((await db.subdepartments.findMany({ institutionId: instId })).length, 0);
+      assert.strictEqual((await db.requests.findMany({ institutionId: instId })).length, 0);
+      assert.strictEqual((await db.students.findMany({ institutionId: instId })).length, 0);
+      assert.ok(await db.institutions.findById('inst-other-keep'));
+      assert.strictEqual((await db.subdepartments.findMany({ institutionId: 'inst-other-keep' })).length, 1);
+    });
+
     console.log(`\nSummary: ${passed}/${total} tests passed.`);
     if (passed !== total) {
       process.exitCode = 1;
