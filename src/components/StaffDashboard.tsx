@@ -776,14 +776,38 @@ export default function StaffDashboard({
 
   const getStatusStyle = (status: string) => {
     switch (status) {
-      case 'pending': return 'bg-yellow-50 text-yellow-800 border-yellow-250';
-      case 'assigned': return 'bg-indigo-50 text-indigo-800 border-indigo-250';
-      case 'under_review': return 'bg-sky-50 text-sky-805 text-sky-800 border-sky-200';
-      case 'in_progress': return 'bg-blue-50 text-blue-800 border-blue-250';
-      case 'resolved': return 'bg-emerald-50 text-emerald-800 border-emerald-250';
-      case 'rejected': return 'bg-rose-50 text-rose-800 border-rose-250';
-      case 'closed': return 'bg-slate-100 text-slate-800 border-slate-350';
-      default: return 'bg-slate-100 text-slate-800 border-slate-200';
+      case 'pending':
+        return isDarkMode
+          ? 'bg-yellow-950/50 text-yellow-300 border-yellow-800'
+          : 'bg-yellow-50 text-yellow-800 border-yellow-200';
+      case 'assigned':
+        return isDarkMode
+          ? 'bg-indigo-950/50 text-indigo-300 border-indigo-800'
+          : 'bg-indigo-50 text-indigo-800 border-indigo-200';
+      case 'under_review':
+        return isDarkMode
+          ? 'bg-sky-950/50 text-sky-300 border-sky-800'
+          : 'bg-sky-50 text-sky-800 border-sky-200';
+      case 'in_progress':
+        return isDarkMode
+          ? 'bg-blue-950/50 text-blue-300 border-blue-800'
+          : 'bg-blue-50 text-blue-800 border-blue-200';
+      case 'resolved':
+        return isDarkMode
+          ? 'bg-emerald-950/50 text-emerald-300 border-emerald-800'
+          : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      case 'rejected':
+        return isDarkMode
+          ? 'bg-rose-950/50 text-rose-300 border-rose-800'
+          : 'bg-rose-50 text-rose-800 border-rose-200';
+      case 'closed':
+        return isDarkMode
+          ? 'bg-slate-800 text-slate-200 border-slate-700'
+          : 'bg-slate-100 text-slate-800 border-slate-300';
+      default:
+        return isDarkMode
+          ? 'bg-slate-800 text-slate-200 border-slate-700'
+          : 'bg-slate-100 text-slate-800 border-slate-200';
     }
   };
 
@@ -1151,8 +1175,8 @@ export default function StaffDashboard({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Chart 1: Status Distribution Bar Chart (Custom SVG) */}
-            <div className="bg-slate-50 p-4 border border-slate-200">
-              <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider mb-3">Status Breakdown</span>
+            <div className={`p-4 border rounded-lg ${isDarkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <span className={`text-[10px] uppercase font-bold block tracking-wider mb-3 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>Status Breakdown</span>
               {(() => {
                 const maxVal = Math.max(pendingCount, assignedCount, progressCount, resolvedCount, rejectedCount, 1);
                 const stats = [
@@ -1168,11 +1192,11 @@ export default function StaffDashboard({
                       const pct = (s.count / maxVal) * 100;
                       return (
                         <div key={s.label} className="text-xs">
-                          <div className="flex justify-between items-center mb-1 text-slate-600">
+                          <div className={`flex justify-between items-center mb-1 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                             <span className="font-semibold">{s.label}</span>
                             <span className="font-mono font-bold">{s.count}</span>
                           </div>
-                          <div className="w-full h-2 bg-slate-200 rounded-none overflow-hidden">
+                          <div className={`w-full h-2 rounded-none overflow-hidden ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`}>
                             <div className={`h-full ${s.color}`} style={{ width: `${pct}%` }}></div>
                           </div>
                         </div>
@@ -1184,8 +1208,8 @@ export default function StaffDashboard({
             </div>
 
             {/* Chart 2: Grievance vs Help Request ratio */}
-            <div className="bg-slate-50 p-4 border border-slate-200 flex flex-col justify-between">
-              <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider mb-2">Category Ratio</span>
+            <div className={`p-4 border rounded-lg flex flex-col justify-between ${isDarkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <span className={`text-[10px] uppercase font-bold block tracking-wider mb-2 ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>Category Ratio</span>
               <div className="flex justify-center items-center py-4">
                 {(() => {
                   const total = subDeptFilteredTickets.length || 1;
@@ -1202,7 +1226,7 @@ export default function StaffDashboard({
                         <circle cx="30" cy="30" r={radius} fill="none" stroke="#dc2626" strokeWidth="8"
                           strokeDasharray={`${strokeDash} ${circ}`} />
                       </svg>
-                      <div className="space-y-1 font-mono text-[9px] text-slate-600">
+                      <div className={`space-y-1 font-mono text-[9px] ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                         <div className="flex items-center gap-1">
                           <span className="w-2 h-2 bg-rose-600 inline-block"></span>
                           <span>Grievance ({complaintsPct}%)</span>
@@ -1220,20 +1244,20 @@ export default function StaffDashboard({
             </div>
 
             {/* Analytics: Resolution & Quality Indicators */}
-            <div className="bg-slate-50 p-4 border border-slate-200 space-y-4">
-              <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider">Quality KPIs</span>
+            <div className={`p-4 border rounded-lg space-y-4 ${isDarkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+              <span className={`text-[10px] uppercase font-bold block tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-slate-600'}`}>Quality KPIs</span>
               <div className="grid grid-cols-2 gap-4 text-xs">
-                <div className="bg-white p-3 border border-slate-150">
+                <div className={`p-3 border rounded-md ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                   <span className="text-slate-400 text-[9px] block uppercase font-bold">Clearance Rate</span>
-                  <span className="text-xl font-black text-slate-800">
+                  <span className={`text-xl font-black ${isDarkMode ? 'text-white' : 'text-slate-800'}`}>
                     {subDeptFilteredTickets.length > 0 
                       ? `${Math.round((resolvedCount / subDeptFilteredTickets.length) * 100)}%` 
                       : '100%'}
                   </span>
                 </div>
-                <div className="bg-white p-3 border border-slate-150">
+                <div className={`p-3 border rounded-md ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                   <span className="text-slate-400 text-[9px] block uppercase font-bold">Response Index</span>
-                  <span className="text-xl font-black text-blue-900">
+                  <span className={`text-xl font-black ${isDarkMode ? 'text-blue-400' : 'text-blue-900'}`}>
                     {subDeptFilteredTickets.length > 0 
                       ? (pendingCount === 0 ? 'Optimal' : 'Active') 
                       : 'Optimal'}
@@ -1539,26 +1563,26 @@ export default function StaffDashboard({
                   <div className={`p-4 border rounded-lg space-y-2.5 ${
                     isDarkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200/80'
                   }`}>
-                    <h4 className="text-[10px] uppercase font-bold text-slate-500 tracking-wider flex items-center gap-1.5">
+                    <h4 className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400 tracking-wider flex items-center gap-1.5">
                       <User className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       Student Profile
                     </h4>
                     <div className="grid grid-cols-2 gap-y-2 gap-x-2 text-xs">
                       <div>
-                        <span className="text-[10px] text-slate-400 block uppercase font-medium">Full Name</span>
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block uppercase font-medium">Full Name</span>
                         <strong className="text-slate-800 dark:text-slate-200 font-semibold">{selectedTicket.studentName}</strong>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 block uppercase font-medium">Enrollment ID</span>
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block uppercase font-medium">Enrollment ID</span>
                         <strong className="text-slate-800 dark:text-slate-200 font-mono text-xs uppercase font-semibold">{selectedTicket.enrollmentNumber}</strong>
                       </div>
                       <div className="col-span-2 pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-1">
-                        <span className="text-[10px] text-slate-400 block uppercase font-medium">Contact Details</span>
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block uppercase font-medium">Contact Details</span>
                         <div className="flex justify-between items-center text-[11px] flex-wrap gap-1">
                           <a href={`tel:${selectedTicket.contactNumber}`} className="text-blue-600 dark:text-blue-400 font-semibold font-mono hover:underline flex items-center gap-1">
                             <Phone className="w-3 h-3" /> {selectedTicket.contactNumber}
                           </a>
-                          <span className="text-slate-500 font-mono text-[10.5px] truncate max-w-[150px]" title={`${selectedTicket.studentId}@campusconnect.edu`}>
+                          <span className="text-slate-600 dark:text-slate-300 font-mono text-[10.5px] truncate max-w-[150px]" title={`${selectedTicket.studentId}@campusconnect.edu`}>
                             {selectedTicket.studentId}@campusconnect.edu
                           </span>
                         </div>
@@ -1994,7 +2018,7 @@ export default function StaffDashboard({
                         <button
                           type="button"
                           onClick={() => setSubShowPassword(!subShowPassword)}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                           title={subShowPassword ? 'Hide password' : 'Show password'}
                         >
                           {subShowPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -2232,8 +2256,8 @@ export default function StaffDashboard({
                   </span>
                 </div>
                 <div className={`p-4 border rounded-xl shadow-xs transition-colors ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
-                  <span className="text-[11px] uppercase font-bold text-slate-400 block tracking-wider">Archived Notices</span>
-                  <span className="text-2xl font-bold font-mono tracking-tight text-slate-500 tabular-nums mt-1 block">
+                  <span className="text-[11px] uppercase font-bold text-slate-500 dark:text-slate-400 block tracking-wider">Archived Notices</span>
+                  <span className={`text-2xl font-bold font-mono tracking-tight tabular-nums mt-1 block ${isDarkMode ? 'text-slate-200' : 'text-slate-700'}`}>
                     {announcements.filter(a => a.isArchived).length}
                   </span>
                 </div>
@@ -2241,48 +2265,50 @@ export default function StaffDashboard({
 
               {/* If in Create or Edit view */}
               {isEditingAnnouncement ? (
-                <form onSubmit={handleSaveAnnouncement} className={`border p-6 space-y-6 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                <form onSubmit={handleSaveAnnouncement} className={`border rounded-xl p-6 space-y-6 ${isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-800'}`}>
                   <div className={`border-b pb-3 flex justify-between items-center ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                     <div>
                       <h3 className={`font-extrabold text-sm uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                         {isEditingAnnouncement.id ? 'Modify Announcement Parameters' : 'Publish Departmental Announcement'}
                       </h3>
-                      <p className="text-[10px] text-slate-500 mt-0.5">Publish notice for your department: <span className="uppercase font-bold text-blue-900">{deptKey}</span>.</p>
+                      <p className={`text-[10px] mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                        Publish notice for your department: <span className={`uppercase font-bold ${isDarkMode ? 'text-blue-400' : 'text-blue-900'}`}>{deptKey}</span>.
+                      </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsEditingAnnouncement(null)}
-                      className={`py-1.5 px-3 font-bold uppercase tracking-wider cursor-pointer text-[10px] ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-150 hover:bg-slate-200 text-slate-700'}`}
+                      className={`py-1.5 px-3 font-bold uppercase tracking-wider cursor-pointer text-[10px] rounded-md ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
                     >
                       Back to Registry
                     </button>
                   </div>
 
                   {annError && (
-                    <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+                    <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300 text-xs font-semibold rounded-lg">
                       {annError}
                     </div>
                   )}
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Announcement Title</label>
+                      <label className={`block text-[10px] uppercase font-extrabold mb-1 tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Announcement Title</label>
                       <input
                         type="text"
                         required
                         value={annFormTitle}
                         onChange={(e) => setAnnFormTitle(e.target.value)}
                         placeholder="e.g. End Semester Exam Timetable - Fall 2026"
-                        className={`w-full text-xs py-2 px-3 border outline-none font-bold ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
+                        className={`w-full text-xs py-2 px-3 border outline-none font-bold rounded-lg ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white placeholder-slate-500' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Category</label>
+                        <label className={`block text-[10px] uppercase font-extrabold mb-1 tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Category</label>
                         <select
                           value={annFormCat}
                           onChange={(e) => setAnnFormCat(e.target.value)}
-                          className={`w-full text-xs py-2 px-3 border outline-none cursor-pointer font-bold ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
+                          className={`w-full text-xs py-2 px-3 border outline-none cursor-pointer font-bold rounded-lg ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
                         >
                           <option value="Academic">Academic</option>
                           <option value="Administrative">Administrative</option>
@@ -2292,11 +2318,11 @@ export default function StaffDashboard({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Priority Level</label>
+                        <label className={`block text-[10px] uppercase font-extrabold mb-1 tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Priority Level</label>
                         <select
                           value={annFormPri}
                           onChange={(e) => setAnnFormPri(e.target.value)}
-                          className={`w-full text-xs py-2 px-3 border outline-none cursor-pointer font-bold ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
+                          className={`w-full text-xs py-2 px-3 border outline-none cursor-pointer font-bold rounded-lg ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
                         >
                           <option value="Low">Low</option>
                           <option value="Medium">Medium</option>
@@ -2308,35 +2334,35 @@ export default function StaffDashboard({
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Notice Description</label>
+                    <label className={`block text-[10px] uppercase font-extrabold mb-1 tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Notice Description</label>
                     <textarea
                       required
                       rows={4}
                       value={annFormDesc}
                       onChange={(e) => setAnnFormDesc(e.target.value)}
                       placeholder="Enter the complete detailed notice content here..."
-                      className={`w-full text-xs py-2 px-3 border outline-none font-medium leading-relaxed ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
+                      className={`w-full text-xs py-2 px-3 border outline-none font-medium leading-relaxed rounded-lg ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white placeholder-slate-500' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
                     />
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Publish Date</label>
+                      <label className={`block text-[10px] uppercase font-extrabold mb-1 tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Publish Date</label>
                       <input
                         type="date"
                         required
                         value={annFormPubDate}
                         onChange={(e) => setAnnFormPubDate(e.target.value)}
-                        className={`w-full text-xs py-2 px-3 border outline-none font-mono ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
+                        className={`w-full text-xs py-2 px-3 border outline-none font-mono rounded-lg ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Expiry Date (Optional)</label>
+                      <label className={`block text-[10px] uppercase font-extrabold mb-1 tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Expiry Date (Optional)</label>
                       <input
                         type="date"
                         value={annFormExpDate}
                         onChange={(e) => setAnnFormExpDate(e.target.value)}
-                        className={`w-full text-xs py-2 px-3 border outline-none font-mono ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
+                        className={`w-full text-xs py-2 px-3 border outline-none font-mono rounded-lg ${isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'}`}
                       />
                     </div>
                   </div>
@@ -2364,9 +2390,9 @@ export default function StaffDashboard({
                   />
 
                   {/* Broadcast Channels */}
-                  <div className={`border p-4 grid sm:grid-cols-2 gap-4 ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-blue-50/50 border-blue-100'}`}>
+                  <div className={`border rounded-lg p-4 grid sm:grid-cols-2 gap-4 ${isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-blue-50/50 border-blue-100'}`}>
                     <div>
-                      <span className="font-extrabold text-[10px] text-indigo-900 uppercase tracking-wider block mb-2">Automated Alert Dispatch</span>
+                      <span className={`font-extrabold text-[10px] uppercase tracking-wider block mb-2 ${isDarkMode ? 'text-indigo-300' : 'text-indigo-900'}`}>Automated Alert Dispatch</span>
                       <div className="space-y-2">
                         <label className="flex items-center gap-2 font-bold cursor-pointer">
                           <input
@@ -2375,7 +2401,7 @@ export default function StaffDashboard({
                             onChange={(e) => setAnnFormNotifyStud(e.target.checked)}
                             className="cursor-pointer"
                           />
-                          <span className={isDarkMode ? 'text-slate-300' : 'text-slate-850'}>Notify All Enrolled Students (In-App + Email Alert)</span>
+                          <span className={isDarkMode ? 'text-slate-200' : 'text-slate-800'}>Notify All Enrolled Students (In-App + Email Alert)</span>
                         </label>
                         <label className="flex items-center gap-2 font-bold cursor-pointer">
                           <input
@@ -2384,12 +2410,12 @@ export default function StaffDashboard({
                             onChange={(e) => setAnnFormNotifyStaff(e.target.checked)}
                             className="cursor-pointer"
                           />
-                          <span className={isDarkMode ? 'text-slate-300' : 'text-slate-850'}>Notify Departmental Staff (In-App + Email Alert)</span>
+                          <span className={isDarkMode ? 'text-slate-200' : 'text-slate-800'}>Notify Departmental Staff (In-App + Email Alert)</span>
                         </label>
                       </div>
                     </div>
 
-                    <div className="sm:border-l sm:pl-4 flex flex-col justify-center space-y-2 border-slate-800">
+                    <div className={`sm:border-l sm:pl-4 flex flex-col justify-center space-y-2 ${isDarkMode ? 'border-slate-800' : 'border-blue-200'}`}>
                       <label className="flex items-center gap-2 font-bold cursor-pointer">
                         <input
                           type="checkbox"
@@ -2397,7 +2423,7 @@ export default function StaffDashboard({
                           onChange={(e) => setAnnFormPublished(e.target.checked)}
                           className="cursor-pointer"
                         />
-                        <span className={isDarkMode ? 'text-slate-300' : 'text-slate-850'}>Immediately Published & Live</span>
+                        <span className={isDarkMode ? 'text-slate-200' : 'text-slate-800'}>Immediately Published & Live</span>
                       </label>
                       <label className="flex items-center gap-2 font-bold cursor-pointer">
                         <input
@@ -2406,7 +2432,7 @@ export default function StaffDashboard({
                           onChange={(e) => setAnnFormPinned(e.target.checked)}
                           className="cursor-pointer"
                         />
-                        <span className="text-amber-800">Pin Notice to Top of Board</span>
+                        <span className={isDarkMode ? 'text-amber-300' : 'text-amber-800'}>Pin Notice to Top of Board</span>
                       </label>
                     </div>
                   </div>
@@ -2415,13 +2441,13 @@ export default function StaffDashboard({
                     <button
                       type="button"
                       onClick={() => setIsEditingAnnouncement(null)}
-                      className={`py-2 px-4 font-extrabold uppercase tracking-wider cursor-pointer text-[10px] ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-slate-150 hover:bg-slate-200 text-slate-700'}`}
+                      className={`py-2 px-4 font-extrabold uppercase tracking-wider cursor-pointer text-[10px] rounded-lg ${isDarkMode ? 'bg-slate-800 hover:bg-slate-700 text-slate-200' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="py-2 px-5 bg-blue-900 hover:bg-blue-800 text-white font-extrabold uppercase tracking-wider cursor-pointer shadow-md text-[10px]"
+                      className="py-2 px-5 bg-blue-900 hover:bg-blue-800 text-white font-extrabold uppercase tracking-wider cursor-pointer shadow-md text-[10px] rounded-lg"
                     >
                       {isEditingAnnouncement.id ? 'Save Changes' : 'Broadcast Announcement'}
                     </button>
@@ -2429,14 +2455,16 @@ export default function StaffDashboard({
                 </form>
               ) : (
                 <div className="space-y-4">
-                  <div className={`flex justify-between items-center p-4 border ${isDarkMode ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200'}`}>
+                  <div className={`flex justify-between items-center p-4 border rounded-xl ${isDarkMode ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200'}`}>
                     <div>
-                      <h3 className="font-black text-sm uppercase text-slate-900">Department Noticeboard Registry</h3>
-                      <p className="text-[10px] text-slate-500 mt-0.5">Broadcast and coordinate administrative directives for the <span className="uppercase font-bold text-blue-900">{deptKey}</span> department.</p>
+                      <h3 className={`font-black text-sm uppercase ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>Department Noticeboard Registry</h3>
+                      <p className={`text-[10px] mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                        Broadcast and coordinate administrative directives for the <span className={`uppercase font-bold ${isDarkMode ? 'text-blue-400' : 'text-blue-900'}`}>{deptKey}</span> department.
+                      </p>
                     </div>
                     <button
                       onClick={handleStartCreateAnnouncement}
-                      className="py-1.5 px-3 bg-blue-900 hover:bg-blue-800 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-sm cursor-pointer"
+                      className="py-1.5 px-3 bg-blue-900 hover:bg-blue-800 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-sm cursor-pointer rounded-lg"
                     >
                       <Plus className="w-4 h-4" />
                       New Announcement
@@ -2444,7 +2472,7 @@ export default function StaffDashboard({
                   </div>
 
                   {annSuccess && (
-                    <div className="p-3 bg-emerald-50 border border-emerald-250 text-emerald-800 text-xs font-bold">
+                    <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-bold rounded-lg">
                       {annSuccess}
                     </div>
                   )}
@@ -2454,15 +2482,15 @@ export default function StaffDashboard({
                       Loading notice logs...
                     </div>
                   ) : announcements.length === 0 ? (
-                    <div className="text-center py-16 text-slate-400 space-y-2 border border-slate-200 border-dashed rounded-none">
-                      <Megaphone className="w-8 h-8 text-slate-300 mx-auto" />
+                    <div className={`text-center py-16 space-y-2 border border-dashed rounded-xl ${isDarkMode ? 'border-slate-800 text-slate-400 bg-slate-900/40' : 'border-slate-200 text-slate-500'}`}>
+                      <Megaphone className="w-8 h-8 text-slate-400 dark:text-slate-600 mx-auto" />
                       <p>No department announcements or notices broadcasted yet.</p>
                     </div>
                   ) : (
-                    <div className={`border overflow-x-auto ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                    <div className={`border rounded-xl overflow-x-auto ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className={`text-[10px] font-black uppercase border-b ${isDarkMode ? 'bg-slate-950 text-slate-400 border-slate-800' : 'bg-slate-50 text-slate-550 border-slate-200'}`}>
+                          <tr className={`text-[10px] font-black uppercase border-b ${isDarkMode ? 'bg-slate-950 text-slate-400 border-slate-800' : 'bg-slate-50 text-slate-600 border-slate-200'}`}>
                             <th className="p-3">Title & Category</th>
                             <th className="p-3 font-mono">Date Published</th>
                             <th className="p-3">Priority</th>
@@ -2478,17 +2506,17 @@ export default function StaffDashboard({
                                 <td className="p-3 space-y-1">
                                   <div className="flex items-center gap-1.5">
                                     {ann.isPinned && (
-                                      <span className="bg-amber-50 text-amber-700 px-1 border border-amber-200 text-[8px] font-black uppercase flex items-center gap-0.5">
+                                      <span className="bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 border border-amber-200 dark:border-amber-800 text-[8px] font-black uppercase flex items-center gap-0.5 rounded-sm">
                                         <Pin className="w-2.5 h-2.5 fill-amber-500 animate-pulse" /> PINNED
                                       </span>
                                     )}
                                     <span className={`font-extrabold ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{ann.title}</span>
                                   </div>
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 bg-slate-100 border text-slate-650">
+                                    <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 border rounded-sm ${isDarkMode ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'}`}>
                                       {ann.category}
                                     </span>
-                                    <span className="text-[10px] text-slate-400">
+                                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
                                       By {ann.createdBy} ({ann.creatorRole.toUpperCase()})
                                     </span>
                                     {ann.attachmentUrl && (
@@ -2508,18 +2536,18 @@ export default function StaffDashboard({
                                     )}
                                   </div>
                                 </td>
-                                <td className={`p-3 font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-850'}`}>
+                                <td className={`p-3 font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-800'}`}>
                                   {new Date(ann.publishDate).toLocaleDateString()}
                                 </td>
                                 <td className="p-3">
-                                  <span className={`px-1.5 py-0.5 text-[9px] font-black uppercase border ${
+                                  <span className={`px-1.5 py-0.5 text-[9px] font-black uppercase border rounded-sm ${
                                     ann.priority === 'urgent'
-                                      ? 'bg-rose-50 border-rose-200 text-rose-700 font-bold'
+                                      ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold'
                                       : ann.priority === 'high'
-                                        ? 'bg-orange-50 border-orange-200 text-orange-700 font-bold'
+                                        ? 'bg-orange-50 dark:bg-orange-950/50 border-orange-200 dark:border-orange-800 text-orange-700 dark:text-orange-300 font-bold'
                                         : ann.priority === 'medium'
-                                          ? 'bg-blue-50 border-blue-200 text-blue-700 font-bold'
-                                          : 'bg-slate-50 border-slate-200 text-slate-650 font-bold'
+                                          ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold'
+                                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold'
                                   }`}>
                                     {ann.priority}
                                   </span>
@@ -2527,15 +2555,15 @@ export default function StaffDashboard({
                                 <td className="p-3">
                                   <div className="flex flex-wrap gap-1.5">
                                     {ann.isPublished ? (
-                                      <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-1 text-[9px] font-bold uppercase">LIVE</span>
+                                      <span className="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-1.5 py-0.5 text-[9px] font-bold uppercase rounded-sm">LIVE</span>
                                     ) : (
-                                      <span className="bg-slate-100 text-slate-500 border px-1 text-[9px] font-bold uppercase">DRAFT</span>
+                                      <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 text-[9px] font-bold uppercase rounded-sm">DRAFT</span>
                                     )}
                                     {ann.isArchived && (
-                                      <span className="bg-slate-200 text-slate-700 border px-1 text-[9px] font-bold uppercase">ARCHIVED</span>
+                                      <span className="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 px-1.5 py-0.5 text-[9px] font-bold uppercase rounded-sm">ARCHIVED</span>
                                     )}
                                     {isExpired && (
-                                      <span className="bg-rose-100 text-rose-700 border px-1 text-[9px] font-bold uppercase">EXPIRED</span>
+                                      <span className="bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 px-1.5 py-0.5 text-[9px] font-bold uppercase rounded-sm">EXPIRED</span>
                                     )}
                                   </div>
                                 </td>
@@ -2543,34 +2571,34 @@ export default function StaffDashboard({
                                   <div className="flex items-center justify-end gap-1.5">
                                     <button
                                       onClick={() => handleToggleAnnouncementState(ann.id, 'isPublished')}
-                                      className={`p-1 border cursor-pointer ${ann.isPublished ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200' : 'bg-slate-50 hover:bg-slate-100'}`}
+                                      className={`p-1.5 border rounded-md cursor-pointer ${ann.isPublished ? 'bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700'}`}
                                       title={ann.isPublished ? "Unpublish Announcement" : "Publish Announcement"}
                                     >
-                                      {ann.isPublished ? <Eye className="w-3.5 h-3.5 text-emerald-700" /> : <EyeOff className="w-3.5 h-3.5 text-slate-500" />}
+                                      {ann.isPublished ? <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-300" /> : <EyeOff className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />}
                                     </button>
                                     <button
                                       onClick={() => handleToggleAnnouncementState(ann.id, 'isPinned')}
-                                      className={`p-1 border cursor-pointer ${ann.isPinned ? 'bg-amber-50 hover:bg-amber-100 border-amber-200' : 'bg-slate-50 hover:bg-slate-100'}`}
+                                      className={`p-1.5 border rounded-md cursor-pointer ${ann.isPinned ? 'bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 border-amber-200 dark:border-amber-800' : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700'}`}
                                       title={ann.isPinned ? "Unpin Notice" : "Pin Notice"}
                                     >
-                                      <Pin className={`w-3.5 h-3.5 ${ann.isPinned ? 'text-amber-650 fill-amber-500' : 'text-slate-500'}`} />
+                                      <Pin className={`w-3.5 h-3.5 ${ann.isPinned ? 'text-amber-600 dark:text-amber-400 fill-amber-500' : 'text-slate-500 dark:text-slate-400'}`} />
                                     </button>
                                     <button
                                       onClick={() => handleToggleAnnouncementState(ann.id, 'isArchived')}
-                                      className={`p-1 border cursor-pointer ${ann.isArchived ? 'bg-slate-200 border-slate-300' : 'bg-slate-50 hover:bg-slate-100'}`}
+                                      className={`p-1.5 border rounded-md cursor-pointer ${ann.isArchived ? 'bg-slate-200 dark:bg-slate-700 border-slate-300 dark:border-slate-600' : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700'}`}
                                       title={ann.isArchived ? "Unarchive Notice" : "Archive Notice"}
                                     >
-                                      <Archive className={`w-3.5 h-3.5 ${ann.isArchived ? 'text-slate-800' : 'text-slate-500'}`} />
+                                      <Archive className={`w-3.5 h-3.5 ${ann.isArchived ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} />
                                     </button>
                                     <button
                                       onClick={() => handleStartEditAnnouncement(ann)}
-                                      className="p-1 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer text-[10px] font-bold uppercase tracking-wider"
+                                      className={`px-2 py-1 border rounded-md cursor-pointer text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'bg-slate-800 border-slate-700 hover:bg-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-700'}`}
                                     >
                                       Edit
                                     </button>
                                     <button
                                       onClick={() => handleDeleteAnnouncement(ann.id)}
-                                      className="p-1 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 cursor-pointer"
+                                      className="p-1.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 rounded-md cursor-pointer"
                                       title="Delete Notice"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
@@ -2672,7 +2700,7 @@ export default function StaffDashboard({
                 <button
                   type="button"
                   onClick={() => setResetShowPassword(!resetShowPassword)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                 >
                   {resetShowPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>

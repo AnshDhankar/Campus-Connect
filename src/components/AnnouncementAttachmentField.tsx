@@ -60,10 +60,10 @@ export function AnnouncementAttachmentField({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <label className="block text-[10px] uppercase font-extrabold text-slate-550 tracking-wider">
+        <label className={`block text-[10px] uppercase font-extrabold tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
           Document / Attachment Upload (Optional)
         </label>
-        <span className="text-[10px] font-mono text-slate-400">
+        <span className={`text-[10px] font-mono ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
           PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, TXT, CSV, Images, ZIP · Max 3MB
         </span>
       </div>
@@ -116,7 +116,7 @@ export function AnnouncementAttachmentField({
               <p className={`text-xs font-bold ${isDarkMode ? 'text-slate-200' : 'text-slate-800'}`}>
                 {isProcessing ? 'Processing attachment...' : 'Upload document or circular from file manager'}
               </p>
-              <p className="text-[10px] text-slate-400 truncate">
+              <p className={`text-[10px] truncate ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                 Drag and drop a file here or click Browse Files to choose from your computer or phone.
               </p>
             </div>
@@ -209,7 +209,7 @@ export function AnnouncementAttachmentField({
               onChange={(e) => onChangeUrl(e.target.value)}
               placeholder="Or paste an external document URL (e.g. https://campusconnect.edu/docs/timetable.pdf)"
               className={`w-full text-xs py-2 pl-8 pr-3 border outline-none font-mono ${
-                isDarkMode ? 'border-slate-800 bg-slate-950 text-white' : 'border-slate-200 bg-slate-50 text-slate-800'
+                isDarkMode ? 'border-slate-700 bg-slate-950 text-white placeholder-slate-400' : 'border-slate-200 bg-slate-50 text-slate-800 placeholder-slate-400'
               }`}
             />
           </div>

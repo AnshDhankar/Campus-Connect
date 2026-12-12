@@ -528,7 +528,7 @@ export default function StudentDashboard({
       case 'resolved': 
         return isDarkMode 
           ? 'bg-emerald-950/40 text-emerald-300 border-emerald-900/60' 
-          : 'bg-emerald-50 text-emerald-850 text-emerald-800 border-emerald-200';
+          : 'bg-emerald-50 text-emerald-800 border-emerald-200';
       case 'rejected': 
         return isDarkMode 
           ? 'bg-red-950/40 text-red-300 border-red-900/60' 
@@ -645,7 +645,7 @@ export default function StudentDashboard({
                       <button 
                         id="clear-notifications-btn"
                         onClick={clearNotifications}
-                        className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:underline cursor-pointer"
                       >
                         Clear All
                       </button>
@@ -706,12 +706,12 @@ export default function StudentDashboard({
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className={`text-[10px] font-semibold uppercase tracking-wider font-mono px-2 py-0.5 rounded ${
                   isDarkMode 
-                    ? 'bg-navy-950/50 text-navy-300 border border-navy-800' 
-                    : 'bg-navy-50 text-navy-800 border border-navy-150'
+                    ? 'bg-navy-950/50 text-sky-300 border border-navy-800' 
+                    : 'bg-navy-50 text-navy-800 border border-navy-200'
                 }`}>
                   Verified Student
                 </span>
-                <span className="text-[11px] font-mono text-slate-400 tabular-nums">
+                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                   {user?.enrollmentNumber || 'N/A'}
                 </span>
               </div>
@@ -722,28 +722,28 @@ export default function StudentDashboard({
               </h3>
               <div className="space-y-2 text-xs">
                 <div className={`flex justify-between items-center border-b pb-1.5 ${isDarkMode ? 'border-charcoal-800' : 'border-paper-200'}`}>
-                  <span className="text-slate-400">Enrollment ID:</span>
-                  <strong className="font-mono font-semibold text-slate-700 dark:text-slate-200">{user?.enrollmentNumber || 'N/A'}</strong>
+                  <span className="text-slate-600 dark:text-slate-400">Enrollment ID:</span>
+                  <strong className="font-mono font-semibold text-slate-800 dark:text-slate-200">{user?.enrollmentNumber || 'N/A'}</strong>
                 </div>
                 <div className={`flex justify-between items-center border-b pb-1.5 ${isDarkMode ? 'border-charcoal-800' : 'border-paper-200'}`}>
-                  <span className="text-slate-400">Course / Program:</span>
-                  <strong className="font-semibold text-slate-700 dark:text-slate-200 truncate max-w-[170px]">
+                  <span className="text-slate-600 dark:text-slate-400">Course / Program:</span>
+                  <strong className="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[170px]">
                     {user?.course || 'Not Specified'}
                   </strong>
                 </div>
                 <div className={`flex justify-between items-center border-b pb-1.5 ${isDarkMode ? 'border-charcoal-800' : 'border-paper-200'}`}>
-                  <span className="text-slate-400">Department:</span>
-                  <strong className="font-semibold text-slate-700 dark:text-slate-200 truncate max-w-[170px]">
+                  <span className="text-slate-600 dark:text-slate-400">Department:</span>
+                  <strong className="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[170px]">
                     {user?.departmentName || localDepartments.find(d => d.key === user?.departmentKey)?.name || (user?.departmentKey ? user.departmentKey.toUpperCase() : 'General')}
                   </strong>
                 </div>
                 <div className={`flex justify-between items-center border-b pb-1.5 ${isDarkMode ? 'border-charcoal-800' : 'border-paper-200'}`}>
-                  <span className="text-slate-400">Contact Number:</span>
-                  <strong className="font-mono font-semibold text-slate-700 dark:text-slate-200">{user?.contactNumber || 'N/A'}</strong>
+                  <span className="text-slate-600 dark:text-slate-400">Contact Number:</span>
+                  <strong className="font-mono font-semibold text-slate-800 dark:text-slate-200">{user?.contactNumber || 'N/A'}</strong>
                 </div>
                 <div className={`flex justify-between items-center border-b pb-1.5 ${isDarkMode ? 'border-charcoal-800' : 'border-paper-200'}`}>
-                  <span className="text-slate-400">Official Email:</span>
-                  <strong className="truncate max-w-[170px] font-medium text-slate-700 dark:text-slate-200">
+                  <span className="text-slate-600 dark:text-slate-400">Official Email:</span>
+                  <strong className="truncate max-w-[170px] font-medium text-slate-800 dark:text-slate-200">
                     {user?.email || `${user?.studentId || 'student'}@campusconnect.edu`}
                   </strong>
                 </div>
@@ -756,7 +756,7 @@ export default function StudentDashboard({
               <div className={`p-2.5 rounded-lg border ${
                 isDarkMode ? 'bg-charcoal-950/50 border-charcoal-800' : 'bg-paper-50 border-paper-200'
               }`}>
-                <span className="text-[10px] uppercase text-slate-400 block font-semibold">Active Cases</span>
+                <span className="text-[10px] uppercase text-slate-600 dark:text-slate-400 block font-semibold">Active Cases</span>
                 <strong className={`text-xl font-bold font-mono tabular-nums ${isDarkMode ? 'text-gold-400' : 'text-navy-950'}`}>
                   {tickets.filter(t => t.status !== 'resolved' && t.status !== 'closed' && t.status !== 'rejected').length}
                 </strong>
@@ -764,8 +764,8 @@ export default function StudentDashboard({
               <div className={`p-2.5 rounded-lg border ${
                 isDarkMode ? 'bg-charcoal-950/50 border-charcoal-800' : 'bg-paper-50 border-paper-200'
               }`}>
-                <span className="text-[10px] uppercase text-slate-400 block font-semibold">Total Filed</span>
-                <strong className="text-xl font-bold font-mono tabular-nums text-slate-700 dark:text-slate-200">
+                <span className="text-[10px] uppercase text-slate-600 dark:text-slate-400 block font-semibold">Total Filed</span>
+                <strong className="text-xl font-bold font-mono tabular-nums text-slate-800 dark:text-slate-200">
                   {tickets.length}
                 </strong>
               </div>
@@ -915,8 +915,8 @@ export default function StudentDashboard({
                 onClick={() => setViewAllAnnouncements(!viewAllAnnouncements)}
                 className={`w-full mt-2 py-2 text-center rounded-lg border text-[11px] font-semibold uppercase tracking-wider cursor-pointer transition-all ${
                   isDarkMode 
-                    ? 'bg-charcoal-800 border-charcoal-700 text-slate-300 hover:bg-charcoal-750' 
-                    : 'bg-paper-50 border-paper-250 text-slate-700 hover:bg-paper-100'
+                    ? 'bg-charcoal-800 border-charcoal-700 text-slate-200 hover:bg-charcoal-700' 
+                    : 'bg-paper-50 border-paper-300 text-slate-700 hover:bg-paper-100'
                 }`}
               >
                 {viewAllAnnouncements ? 'Show Recent Only' : `View All (${announcements.length})`}
@@ -950,7 +950,7 @@ export default function StudentDashboard({
                   <div 
                     key={dept.key} 
                     className={`flex items-center justify-between text-xs border-b pb-2 ${
-                      isDarkMode ? 'border-charcoal-800' : 'border-paper-150'
+                      isDarkMode ? 'border-charcoal-800' : 'border-paper-200'
                     }`}
                   >
                     <span className="font-medium text-slate-700 dark:text-slate-200 truncate max-w-[170px]">{dept.name}</span>
@@ -987,9 +987,9 @@ export default function StudentDashboard({
               <span className="text-3xl font-extrabold font-mono tabular-nums text-amber-600 dark:text-amber-400">
                 {pendingCount}
               </span>
-              <span className="text-xs text-slate-400">cases</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">cases</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Awaiting initial departmental intake</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Awaiting initial departmental intake</p>
           </div>
 
           <div className={`rounded-xl border p-5 shadow-xs transition-all ${
@@ -1011,9 +1011,9 @@ export default function StudentDashboard({
               }`}>
                 {inProgressCount}
               </span>
-              <span className="text-xs text-slate-400">cases</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">cases</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Under formal investigation or resolution</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Under formal investigation or resolution</p>
           </div>
 
           <div className={`rounded-xl border p-5 shadow-xs transition-all ${
@@ -1033,9 +1033,9 @@ export default function StudentDashboard({
               <span className="text-3xl font-extrabold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                 {resolvedCount}
               </span>
-              <span className="text-xs text-slate-400">cases</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">cases</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Closed with documented feedback</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Closed with documented feedback</p>
           </div>
         </div>
 
@@ -1083,7 +1083,7 @@ export default function StudentDashboard({
                   Request Classification
                 </label>
                 <div className={`grid grid-cols-2 gap-1.5 p-1 rounded-lg border ${
-                  isDarkMode ? 'bg-charcoal-950 border-charcoal-800' : 'bg-paper-100 border-paper-250'
+                  isDarkMode ? 'bg-charcoal-950 border-charcoal-800' : 'bg-paper-100 border-paper-300'
                 }`}>
                   <button
                     type="button"
@@ -1093,7 +1093,7 @@ export default function StudentDashboard({
                         ? isDarkMode 
                           ? 'bg-charcoal-800 text-white shadow-xs' 
                           : 'bg-white text-navy-950 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     Complaint File
@@ -1106,7 +1106,7 @@ export default function StudentDashboard({
                         ? isDarkMode 
                           ? 'bg-charcoal-800 text-white shadow-xs' 
                           : 'bg-white text-navy-950 shadow-xs'
-                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
                     Help Request
@@ -1247,8 +1247,8 @@ export default function StudentDashboard({
                 {suggestedDeptName && (
                   <div className={`mt-2 p-2.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 ${
                     isDarkMode 
-                      ? 'bg-navy-950/40 border-navy-800 text-navy-200' 
-                      : 'bg-blue-50 border-blue-150 text-blue-900'
+                      ? 'bg-blue-950/40 border-blue-800 text-blue-200' 
+                      : 'bg-blue-50 border-blue-200 text-blue-900'
                   }`}>
                     <span>⚡ Category Auto-Route: <strong>{suggestedDeptName}</strong> matched.</span>
                   </div>
@@ -1365,7 +1365,7 @@ export default function StudentDashboard({
                   </label>
                   {fileName && (
                     <div className={`mt-3 p-2 rounded-lg border flex items-center justify-between text-xs font-mono ${
-                      isDarkMode ? 'bg-charcoal-900 border-charcoal-800' : 'bg-paper-100 border-paper-250'
+                      isDarkMode ? 'bg-charcoal-900 border-charcoal-800 text-slate-200' : 'bg-paper-100 border-paper-300 text-slate-800'
                     }`}>
                       <span className="truncate flex items-center gap-1.5 font-medium">
                         <Paperclip className="w-3.5 h-3.5" /> {fileName}
@@ -1373,7 +1373,7 @@ export default function StudentDashboard({
                       <button
                         type="button"
                         onClick={() => { setBase64File(''); setFileName(''); }}
-                        className="text-rose-600 font-bold px-2 hover:underline cursor-pointer"
+                        className="text-rose-600 dark:text-rose-400 font-bold px-2 hover:underline cursor-pointer"
                       >
                         ✕
                       </button>
@@ -1423,7 +1423,7 @@ export default function StudentDashboard({
                   className={`text-xs py-1.5 px-3 rounded-lg border outline-none cursor-pointer transition-all focus-visible:ring-2 focus-visible:ring-gold-400 ${
                     isDarkMode 
                       ? 'bg-charcoal-950 border-charcoal-800 text-slate-200' 
-                      : 'bg-paper-50 border-paper-250 text-slate-700'
+                      : 'bg-paper-50 border-paper-300 text-slate-700'
                   }`}
                 >
                   <option value="">All Statuses</option>
@@ -1440,7 +1440,7 @@ export default function StudentDashboard({
                   className={`text-xs py-1.5 px-3 rounded-lg border outline-none cursor-pointer transition-all focus-visible:ring-2 focus-visible:ring-gold-400 ${
                     isDarkMode 
                       ? 'bg-charcoal-950 border-charcoal-800 text-slate-200' 
-                      : 'bg-paper-50 border-paper-250 text-slate-700'
+                      : 'bg-paper-50 border-paper-300 text-slate-700'
                   }`}
                 >
                   <option value="">All Types</option>
@@ -1451,7 +1451,7 @@ export default function StudentDashboard({
                 {(statusFilter || typeFilter) && (
                   <button
                     onClick={handleResetFilters}
-                    className="text-xs text-rose-600 hover:underline font-semibold px-1 cursor-pointer"
+                    className="text-xs text-rose-600 dark:text-rose-400 hover:underline font-semibold px-1 cursor-pointer"
                   >
                     Reset
                   </button>
@@ -1625,7 +1625,7 @@ export default function StudentDashboard({
                       Attached Artifacts
                     </span>
                     <div className={`p-2 rounded-lg border max-w-xs ${
-                      isDarkMode ? 'bg-charcoal-950/60 border-charcoal-800' : 'bg-paper-50 border-paper-250'
+                      isDarkMode ? 'bg-charcoal-950/60 border-charcoal-800' : 'bg-paper-50 border-paper-300'
                     }`}>
                       <img 
                         src={selectedTicket.attachments[0]} 
@@ -1645,17 +1645,17 @@ export default function StudentDashboard({
                     : 'bg-blue-50/70 border-blue-200'
                 }`}>
                   <span className={`font-semibold uppercase text-[10px] tracking-wider font-mono block ${
-                    isDarkMode ? 'text-navy-300' : 'text-navy-900'
+                    isDarkMode ? 'text-sky-300' : 'text-navy-900'
                   }`}>
                     Academic Administration Remarks
                   </span>
                   {selectedTicket.remarks ? (
                     <p className="italic font-medium text-slate-800 dark:text-slate-200">"{selectedTicket.remarks}"</p>
                   ) : (
-                    <p className="text-slate-400 italic">No administrative feedback has been appended to this ticket yet.</p>
+                    <p className="text-slate-500 dark:text-slate-400 italic">No administrative feedback has been appended to this ticket yet.</p>
                   )}
                   {selectedTicket.resolvedAt && (
-                    <span className="text-[10px] text-slate-400 block pt-1 font-mono tabular-nums">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 block pt-1 font-mono tabular-nums">
                       Cleared: {new Date(selectedTicket.resolvedAt).toLocaleString()}
                     </span>
                   )}
@@ -1676,10 +1676,10 @@ export default function StudentDashboard({
                     </p>
                     
                     {reopenError && (
-                      <div className="text-[11px] text-rose-600 font-medium">{reopenError}</div>
+                      <div className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{reopenError}</div>
                     )}
                     {reopenSuccess && (
-                      <div className="text-[11px] text-emerald-600 font-medium">{reopenSuccess}</div>
+                      <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">{reopenSuccess}</div>
                     )}
 
                     <div className="space-y-2">
@@ -1816,7 +1816,7 @@ export default function StudentDashboard({
                   className={`p-5 rounded-xl border transition-all space-y-3 flex flex-col justify-between ${
                     isDarkMode 
                       ? 'bg-charcoal-950/60 border-charcoal-800 hover:border-charcoal-700' 
-                      : 'bg-paper-50 border-paper-250 hover:border-paper-300'
+                      : 'bg-paper-50 border-paper-300 hover:border-paper-400'
                   }`}
                 >
                   <div className="space-y-3">
@@ -1882,7 +1882,7 @@ export default function StudentDashboard({
 
                       {isExpanded && (
                         <div className={`space-y-2 mt-3 pt-3 border-t border-dashed ${
-                          isDarkMode ? 'border-charcoal-800' : 'border-paper-250'
+                          isDarkMode ? 'border-charcoal-800' : 'border-paper-300'
                         }`}>
                           <span className="text-[10px] uppercase font-bold tracking-wider font-mono text-slate-400 block mb-1">
                             Units Under {dept.name}

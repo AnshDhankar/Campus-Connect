@@ -144,7 +144,7 @@ export default function ChangePassword({
           </div>
         )}
 
-        <div className="flex items-center gap-2 text-xs text-slate-400 font-mono">
+        <div className={`flex items-center gap-2 text-xs font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
           <span>Security</span>
           <span>/</span>
           <span className="text-gold-500 font-semibold">{forced ? 'Update Temporary Password' : 'Change Password'}</span>
@@ -168,14 +168,14 @@ export default function ChangePassword({
             <div className="flex items-center gap-2 flex-wrap">
               <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
                 user?.role === 'superadmin'
-                  ? 'bg-rose-950/40 text-rose-300 border-rose-800'
+                  ? isDarkMode ? 'bg-rose-950/40 text-rose-300 border-rose-800' : 'bg-rose-50 text-rose-800 border-rose-200'
                   : user?.role === 'staff'
-                    ? 'bg-sky-950/40 text-sky-300 border-sky-800'
-                    : 'bg-gold-950/40 text-gold-300 border-gold-800'
+                    ? isDarkMode ? 'bg-sky-950/40 text-sky-300 border-sky-800' : 'bg-sky-50 text-sky-800 border-sky-200'
+                    : isDarkMode ? 'bg-gold-950/40 text-gold-300 border-gold-800' : 'bg-amber-50 text-amber-900 border-amber-200'
               }`}>
                 {user?.role === 'superadmin' ? 'Administrator' : user?.role === 'staff' ? 'Staff Coordinator' : 'Student Account'}
               </span>
-              <span className="text-[11px] font-mono text-slate-400">
+              <span className={`text-[11px] font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                 Verified Session
               </span>
             </div>
@@ -185,7 +185,7 @@ export default function ChangePassword({
             }`}>
               {forced ? 'Set Your Permanent Admin Password' : 'Change Security Password'}
             </h1>
-            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+            <p className={`text-xs mt-1 leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
               {forced
                 ? 'You signed in with an initial temporary password. Please replace it with a permanent password to unlock your institution console.'
                 : 'Update your account credentials. You must provide your current password for verification before a new password can be stored.'}
@@ -241,7 +241,7 @@ export default function ChangePassword({
             <div className="space-y-1.5">
               <label 
                 htmlFor="current-password-input"
-                className="block text-xs font-bold uppercase tracking-wider font-mono text-slate-400"
+                className={`block text-xs font-bold uppercase tracking-wider font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}
               >
                 Current Password <span className="text-rose-500">*</span>
               </label>
@@ -259,14 +259,16 @@ export default function ChangePassword({
                   autoComplete="current-password"
                   className={`w-full text-xs py-2.5 pl-3.5 pr-10 rounded-xl border outline-none font-mono transition-all focus-visible:ring-2 focus-visible:ring-gold-400 ${
                     isDarkMode 
-                      ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-500 focus:border-gold-400' 
+                      ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-400 focus:border-gold-400' 
                       : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-gold-500'
                   }`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer p-1"
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer p-1 ${
+                    isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-800'
+                  }`}
                   aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
                 >
                   {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -278,7 +280,7 @@ export default function ChangePassword({
             <div className="space-y-1.5">
               <label 
                 htmlFor="new-password-input"
-                className="block text-xs font-bold uppercase tracking-wider font-mono text-slate-400"
+                className={`block text-xs font-bold uppercase tracking-wider font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}
               >
                 New Password <span className="text-rose-500">*</span>
               </label>
@@ -296,14 +298,16 @@ export default function ChangePassword({
                   autoComplete="new-password"
                   className={`w-full text-xs py-2.5 pl-3.5 pr-10 rounded-xl border outline-none font-mono transition-all focus-visible:ring-2 focus-visible:ring-gold-400 ${
                     isDarkMode 
-                      ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-500 focus:border-gold-400' 
+                      ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-400 focus:border-gold-400' 
                       : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-gold-500'
                   }`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer p-1"
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer p-1 ${
+                    isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-800'
+                  }`}
                   aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
                 >
                   {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -314,28 +318,28 @@ export default function ChangePassword({
               <div className={`p-4 rounded-xl border text-xs space-y-2 mt-2 ${
                 isDarkMode ? 'bg-charcoal-950/70 border-charcoal-800' : 'bg-paper-50 border-paper-200'
               }`}>
-                <span className="text-[10px] uppercase font-bold tracking-wider font-mono text-slate-400 block">
+                <span className={`text-[10px] uppercase font-bold tracking-wider font-mono block ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                   Password Complexity Criteria
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono">
-                  <div className={`flex items-center gap-1.5 ${requirements.length ? 'text-emerald-500 font-semibold' : 'text-slate-400'}`}>
-                    {requirements.length ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-500" />}
+                  <div className={`flex items-center gap-1.5 ${requirements.length ? 'text-emerald-500 font-semibold' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}`}>
+                    {requirements.length ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-400" />}
                     <span>At least 6 characters</span>
                   </div>
-                  <div className={`flex items-center gap-1.5 ${requirements.uppercase ? 'text-emerald-500 font-semibold' : 'text-slate-400'}`}>
-                    {requirements.uppercase ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-500" />}
+                  <div className={`flex items-center gap-1.5 ${requirements.uppercase ? 'text-emerald-500 font-semibold' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}`}>
+                    {requirements.uppercase ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-400" />}
                     <span>One uppercase letter (A-Z)</span>
                   </div>
-                  <div className={`flex items-center gap-1.5 ${requirements.lowercase ? 'text-emerald-500 font-semibold' : 'text-slate-400'}`}>
-                    {requirements.lowercase ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-500" />}
+                  <div className={`flex items-center gap-1.5 ${requirements.lowercase ? 'text-emerald-500 font-semibold' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}`}>
+                    {requirements.lowercase ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-400" />}
                     <span>One lowercase letter (a-z)</span>
                   </div>
-                  <div className={`flex items-center gap-1.5 ${requirements.number ? 'text-emerald-500 font-semibold' : 'text-slate-400'}`}>
-                    {requirements.number ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-500" />}
+                  <div className={`flex items-center gap-1.5 ${requirements.number ? 'text-emerald-500 font-semibold' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}`}>
+                    {requirements.number ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-400" />}
                     <span>At least one number (0-9)</span>
                   </div>
-                  <div className={`flex items-center gap-1.5 sm:col-span-2 ${requirements.special ? 'text-emerald-500 font-semibold' : 'text-slate-400'}`}>
-                    {requirements.special ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-500" />}
+                  <div className={`flex items-center gap-1.5 sm:col-span-2 ${requirements.special ? 'text-emerald-500 font-semibold' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}`}>
+                    {requirements.special ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <X className="w-3.5 h-3.5 text-slate-400" />}
                     <span>One special character (!, @, #, $, %, etc.)</span>
                   </div>
                 </div>
@@ -346,7 +350,7 @@ export default function ChangePassword({
             <div className="space-y-1.5">
               <label 
                 htmlFor="confirm-password-input"
-                className="block text-xs font-bold uppercase tracking-wider font-mono text-slate-400"
+                className={`block text-xs font-bold uppercase tracking-wider font-mono ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}
               >
                 Confirm New Password <span className="text-rose-500">*</span>
               </label>
@@ -371,7 +375,9 @@ export default function ChangePassword({
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer p-1"
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer p-1 ${
+                    isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-800'
+                  }`}
                   aria-label={showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'}
                 >
                   {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

@@ -342,7 +342,11 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                 navigate('/');
               }
             }} 
-            className="flex items-center gap-1.5 py-1.5 px-3 border border-slate-300 bg-white hover:bg-slate-100 hover:text-blue-900 transition-colors text-xs font-bold uppercase tracking-wider text-slate-700 cursor-pointer shadow-xs shrink-0"
+            className={`flex items-center gap-1.5 py-1.5 px-3 border rounded-lg transition-colors text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs shrink-0 ${
+              isDarkMode
+                ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white'
+                : 'border-slate-300 bg-white hover:bg-slate-100 hover:text-blue-900 text-slate-700'
+            }`}
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{isForgotMode ? 'Back to Sign In' : 'Back to Home'}</span>
@@ -384,7 +388,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
 
               {forgotError && (
                 <div className={`p-3 rounded-lg mb-4 flex items-start gap-2.5 text-xs ${
-                  isDarkMode ? 'bg-rose-950/40 border border-rose-900 text-rose-300' : 'bg-rose-50 border border-rose-200 text-rose-850'
+                  isDarkMode ? 'bg-rose-950/40 border border-rose-900 text-rose-300' : 'bg-rose-50 border border-rose-200 text-rose-800'
                 }`}>
                   <AlertCircle className="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" />
                   <span>{forgotError}</span>
@@ -528,7 +532,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                           <button
                             type="button"
                             onClick={handleForgotSubmit}
-                            className="text-[10px] font-bold text-indigo-600 hover:text-indigo-500 hover:underline uppercase tracking-wider cursor-pointer"
+                            className={`text-[10px] font-bold hover:underline uppercase tracking-wider cursor-pointer ${
+                              isDarkMode ? 'text-indigo-400 hover:text-indigo-300' : 'text-indigo-600 hover:text-indigo-500'
+                            }`}
                           >
                             Resend security code
                           </button>
@@ -623,14 +629,16 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                 <label className={`block text-xs font-bold uppercase tracking-widest ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
                   Secured Gateway Selector
                 </label>
-                <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-lg border border-slate-250">
+                <div className={`grid grid-cols-3 gap-1 p-1 rounded-lg border ${
+                  isDarkMode ? 'bg-slate-950 border-slate-800' : 'bg-slate-100 border-slate-200'
+                }`}>
                   <button
                     type="button"
                     onClick={() => handleRoleTabChange('student')}
                     className={`py-1.5 px-1 text-xs font-bold rounded flex flex-col items-center gap-1 transition-all cursor-pointer ${
                       selectedRoleTab === 'student'
                         ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-950'
+                        : isDarkMode ? 'text-slate-300 hover:text-white hover:bg-slate-900/60' : 'text-slate-600 hover:text-slate-950'
                     }`}
                   >
                     <GraduationCap className="w-4 h-4" />
@@ -642,7 +650,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                     className={`py-1.5 px-1 text-xs font-bold rounded flex flex-col items-center gap-1 transition-all cursor-pointer ${
                       selectedRoleTab === 'department'
                         ? 'bg-indigo-700 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-950'
+                        : isDarkMode ? 'text-slate-300 hover:text-white hover:bg-slate-900/60' : 'text-slate-600 hover:text-slate-950'
                     }`}
                   >
                     <Landmark className="w-4 h-4" />
@@ -654,7 +662,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                     className={`py-1.5 px-1 text-xs font-bold rounded flex flex-col items-center gap-1 transition-all cursor-pointer ${
                       selectedRoleTab === 'admin'
                         ? 'bg-slate-800 text-white shadow-sm'
-                        : 'text-slate-600 hover:text-slate-950'
+                        : isDarkMode ? 'text-slate-300 hover:text-white hover:bg-slate-900/60' : 'text-slate-600 hover:text-slate-950'
                     }`}
                   >
                     <Users className="w-4 h-4" />
@@ -802,7 +810,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer text-slate-400 hover:text-slate-600"
+                        className={`absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer ${
+                          isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-800'
+                        }`}
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -827,7 +837,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                         setForgotError('');
                         setForgotSuccess(false);
                       }}
-                      className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-500 hover:underline cursor-pointer"
+                      className={`text-[11px] font-semibold hover:underline cursor-pointer ${
+                        isDarkMode ? 'text-indigo-400 hover:text-indigo-300' : 'text-indigo-600 hover:text-indigo-500'
+                      }`}
                     >
                       Forgot Password?
                     </button>
@@ -850,7 +862,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, isDarkMode, init
                     </button>
                   </div>
 
-                  <div className="text-center pt-2 text-xs text-slate-500 leading-normal">
+                  <div className={`text-center pt-2 text-xs leading-normal ${isDarkMode ? 'text-slate-300' : 'text-slate-500'}`}>
                     {selectedRoleTab === 'student' ? (
                       <span>Sign in with the Enrollment ID or email assigned by your Institution Admin.</span>
                     ) : selectedRoleTab === 'department' ? (

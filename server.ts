@@ -777,7 +777,7 @@ export async function createApp(): Promise<express.Express> {
         if (userRole === 'superadmin') {
           const currentFailures = (matchedUser.failedLoginAttempts || 0) + 1;
           await db.staff.update(matchedUser.id, { failedLoginAttempts: currentFailures });
-          console.log(`[AUTH LOGIN] Failed login for superadmin ${matchedUser.id}. Total failures: ${currentFailures}`);
+          console.info(`[AUTH AUDIT] Password mismatch for superadmin ${matchedUser.id} (attempt ${currentFailures}/5)`);
           if (currentFailures >= 5) {
             return res.status(403).json({
               error: 'This account has been locked due to consecutive failed login attempts. Please contact your Institution Admin or reset your password using OTP.'

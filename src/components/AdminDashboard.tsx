@@ -1881,14 +1881,14 @@ export default function AdminDashboard({
 
   const getStatusStyle = (status: string) => {
     switch (status) {
-      case 'pending': return 'bg-yellow-50 text-yellow-800 border-yellow-200';
-      case 'assigned': return 'bg-indigo-50 text-indigo-800 border-indigo-200';
-      case 'under_review': return 'bg-sky-50 text-sky-800 border-sky-200';
-      case 'in_progress': return 'bg-blue-50 text-blue-800 border-blue-200';
-      case 'resolved': return 'bg-emerald-50 text-emerald-800 border-emerald-250';
-      case 'rejected': return 'bg-rose-50 text-rose-800 border-rose-200';
-      case 'closed': return 'bg-slate-50 text-slate-800 border-slate-200';
-      default: return 'bg-slate-100 text-slate-800 border-slate-200';
+      case 'pending': return 'bg-yellow-50 dark:bg-amber-950/60 text-yellow-800 dark:text-amber-300 border-yellow-200 dark:border-amber-800';
+      case 'assigned': return 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+      case 'under_review': return 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800';
+      case 'in_progress': return 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+      case 'resolved': return 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+      case 'rejected': return 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800';
+      case 'closed': return 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+      default: return 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700';
     }
   };
 
@@ -2014,7 +2014,7 @@ export default function AdminDashboard({
 
         {/* ----------------- TAB: ANALYTICS HUB ----------------- */}
         {activeTab === 'analytics' && (
-          <div className="space-y-8 animate-fade-in text-xs text-slate-800">
+          <div className="space-y-8 animate-fade-in text-xs text-slate-800 dark:text-slate-100">
             
             {/* Top Operational Executive Counters */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
@@ -2155,39 +2155,39 @@ export default function AdminDashboard({
 
                             <span className={`px-2 py-0.5 text-[9px] font-mono uppercase tracking-wider font-extrabold border ${
                               ticket.status === 'pending'
-                                ? 'bg-yellow-100 text-yellow-800 border-yellow-200'
+                                ? 'bg-yellow-100 dark:bg-amber-950/60 text-yellow-800 dark:text-amber-300 border-yellow-200 dark:border-amber-800'
                                 : ticket.status === 'in_progress' || ticket.status === 'assigned'
-                                  ? 'bg-blue-900 text-white border-blue-950'
+                                  ? 'bg-blue-900 dark:bg-blue-700 text-white border-blue-950 dark:border-blue-600'
                                   : ticket.status === 'resolved'
-                                    ? 'bg-emerald-100 text-emerald-800 border-emerald-250'
-                                    : 'bg-slate-200 text-slate-700 border-slate-300'
+                                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                    : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                             }`}>
                               {ticket.status.replace('_', ' ')}
                             </span>
                           </div>
 
-                          <p className="text-slate-600 leading-normal text-xs line-clamp-2">
+                          <p className="text-slate-600 dark:text-slate-300 leading-normal text-xs line-clamp-2">
                             {ticket.description}
                           </p>
 
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-2 border-t border-slate-150 text-[10.5px] text-slate-500 font-mono">
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-[10.5px] text-slate-500 dark:text-slate-400 font-mono">
                             <div>
                               <span className="text-slate-400 block text-[9px] uppercase">Student Submitter</span>
-                              <strong className="text-slate-800 font-sans">{ticket.studentName}</strong>
+                              <strong className="text-slate-800 dark:text-slate-200 font-sans">{ticket.studentName}</strong>
                               <span className="block text-[9.5px]">{ticket.enrollmentNumber || 'N/A'}</span>
                             </div>
                             <div>
                               <span className="text-slate-400 block text-[9px] uppercase">Destination</span>
-                              <strong className="text-blue-900 font-sans">{getDepartmentName(ticket.departmentKey)}</strong>
+                              <strong className="text-blue-900 dark:text-blue-400 font-sans">{getDepartmentName(ticket.departmentKey)}</strong>
                               <span className="block uppercase">[{ticket.departmentKey}]</span>
                             </div>
                             <div>
                               <span className="text-slate-400 block text-[9px] uppercase">Assigned Officer</span>
-                              <strong className="text-slate-800 font-sans">{ticket.officerName || 'Unassigned Queue'}</strong>
+                              <strong className="text-slate-800 dark:text-slate-200 font-sans">{ticket.officerName || 'Unassigned Queue'}</strong>
                             </div>
                             <div>
                               <span className="text-slate-400 block text-[9px] uppercase">Expected Resolution</span>
-                              <span className="text-slate-700 font-sans font-bold">{expectedResolution}</span>
+                              <span className="text-slate-700 dark:text-slate-300 font-sans font-bold">{expectedResolution}</span>
                             </div>
                           </div>
 
@@ -2203,14 +2203,14 @@ export default function AdminDashboard({
               </div>
 
               {/* Section 2: Live System Notifications Feed (4 columns) */}
-              <div className="lg:col-span-4 bg-white border border-slate-200 p-6 flex flex-col justify-between">
+              <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 flex flex-col justify-between rounded-xl">
                 <div>
-                  <div className="border-b pb-3 mb-4">
-                    <h3 className="font-extrabold text-sm uppercase text-slate-900 tracking-wider flex items-center gap-2">
-                      <Activity className="w-4.5 h-4.5 text-slate-500" />
+                  <div className="border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+                    <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white tracking-wider flex items-center gap-2">
+                      <Activity className="w-4.5 h-4.5 text-slate-500 dark:text-slate-400" />
                       Operations System Log
                     </h3>
-                    <p className="text-[10px] text-slate-400 font-mono mt-0.5 font-semibold">Consolidated timeline activities audit feed</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5 font-semibold">Consolidated timeline activities audit feed</p>
                   </div>
 
                   <div className="space-y-4 overflow-y-auto max-h-[380px] pr-1">
@@ -2234,7 +2234,7 @@ export default function AdminDashboard({
 
                       if (allLogs.length === 0) {
                         return (
-                          <div className="text-center py-12 text-slate-405 italic">
+                          <div className="text-center py-12 text-slate-500 dark:text-slate-400 italic">
                             No operations logs compiled yet.
                           </div>
                         );
@@ -2243,9 +2243,9 @@ export default function AdminDashboard({
                       return allLogs.slice(0, 6).map((log, index) => {
                         const dateObj = new Date(log.timestamp);
                         return (
-                          <div key={index} className="relative pl-5 border-l border-slate-200 pb-3 last:pb-0 text-[11px]">
+                          <div key={index} className="relative pl-5 border-l border-slate-200 dark:border-slate-700 pb-3 last:pb-0 text-[11px]">
                             {/* Bullet dot */}
-                            <span className={`absolute -left-[5.5px] top-1.5 w-2.5 h-2.5 rounded-full border border-white ${
+                            <span className={`absolute -left-[5.5px] top-1.5 w-2.5 h-2.5 rounded-full border border-white dark:border-slate-900 ${
                               log.step === 'submitted'
                                 ? 'bg-sky-500'
                                 : log.step === 'assigned'
@@ -2255,14 +2255,14 @@ export default function AdminDashboard({
                                     : 'bg-slate-400'
                             }`} />
                             
-                            <div className="flex justify-between items-start font-semibold text-slate-800">
-                              <span className="font-bold text-slate-900">{log.title}</span>
+                            <div className="flex justify-between items-start font-semibold text-slate-800 dark:text-slate-200">
+                              <span className="font-bold text-slate-900 dark:text-white">{log.title}</span>
                               <span className="text-[9px] font-mono text-slate-400">{dateObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
                             </div>
-                            <p className="text-[10px] text-slate-550 italic mt-0.5">"{log.subtitle}"</p>
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 italic mt-0.5">"{log.subtitle}"</p>
                             
-                            <div className="flex justify-between items-center text-[9.5px] font-mono text-slate-400 mt-1">
-                              <span>Actor: <strong className="text-slate-650">{log.actor}</strong></span>
+                            <div className="flex justify-between items-center text-[9.5px] font-mono text-slate-500 dark:text-slate-400 mt-1">
+                              <span>Actor: <strong className="text-slate-700 dark:text-slate-200">{log.actor}</strong></span>
                               <span>Ref: #{log.ticketId.substring(0, 6)}</span>
                             </div>
                           </div>
@@ -2272,30 +2272,30 @@ export default function AdminDashboard({
                   </div>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 p-3 mt-4 text-[10px] text-slate-500 leading-normal">
-                  <strong>Network Reconcilation</strong>: System status metrics refresh silently in the background. Submit feedback loops to automatically finalize resolved tickets.
+                <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-3 mt-4 text-[10px] text-slate-600 dark:text-slate-400 leading-normal rounded-lg">
+                  <strong className="text-slate-800 dark:text-slate-200">Network Reconcilation</strong>: System status metrics refresh silently in the background. Submit feedback loops to automatically finalize resolved tickets.
                 </div>
               </div>
 
             </div>
 
             {/* Analytical Visualization Charts Section */}
-            <div className="bg-white border border-slate-200 p-6 space-y-6">
-              <div className="border-b pb-3 flex justify-between items-center">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-6 rounded-xl">
+              <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex justify-between items-center">
                 <div>
-                  <h3 className="font-extrabold text-sm uppercase text-slate-900 tracking-wider">Institution Analytical Indicators</h3>
-                  <p className="text-[10px] text-slate-400 font-mono mt-0.5">Custom SVG real-time visual trends</p>
+                  <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white tracking-wider">Institution Analytical Indicators</h3>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">Custom SVG real-time visual trends</p>
                 </div>
                 <div className="flex gap-2">
-                  <span className="flex items-center gap-1 text-[10px] font-mono text-slate-500"><Check className="w-3.5 h-3.5 text-emerald-600" /> Auto-Generated</span>
+                  <span className="flex items-center gap-1 text-[10px] font-mono text-slate-500 dark:text-slate-400"><Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Auto-Generated</span>
                 </div>
               </div>
 
               <div className="grid md:grid-cols-4 gap-6">
                 
                 {/* Chart 1: Daily Ticket Trend Area SVG */}
-                <div className="bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider mb-2">Daily Submission Trend</span>
+                <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between rounded-lg">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block tracking-wider mb-2">Daily Submission Trend</span>
                   
                   {(() => {
                     const days = Array.from({ length: 7 }).map((_, i) => {
@@ -2325,13 +2325,13 @@ export default function AdminDashboard({
                       <div className="space-y-2">
                         <svg className="w-full" viewBox={`0 0 ${width} ${height}`}>
                           {/* Grid line */}
-                          <line x1="10" y1="15" x2={width - 10} y2="15" stroke="#e2e8f0" strokeDasharray="2" />
-                          <line x1="10" y1={height - 15} x2={width - 10} y2={height - 15} stroke="#cbd5e1" />
+                          <line x1="10" y1="15" x2={width - 10} y2="15" stroke={isDarkMode ? '#334155' : '#e2e8f0'} strokeDasharray="2" />
+                          <line x1="10" y1={height - 15} x2={width - 10} y2={height - 15} stroke={isDarkMode ? '#475569' : '#cbd5e1'} />
                           
                           {/* Area Fill */}
-                          <polygon points={fillPoints} fill="#dbeafe" fillOpacity="0.6" />
+                          <polygon points={fillPoints} fill={isDarkMode ? '#1e3a8a' : '#dbeafe'} fillOpacity={isDarkMode ? '0.45' : '0.6'} />
                           {/* Polyline path */}
-                          <polyline points={points} fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          <polyline points={points} fill="none" stroke={isDarkMode ? '#60a5fa' : '#2563eb'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                           
                           {/* Dots */}
                           {trend.map((t, i) => {
@@ -2339,14 +2339,14 @@ export default function AdminDashboard({
                             const y = height - 15 - (t.count / maxCount) * (height - 30);
                             return (
                               <g key={i}>
-                                <circle cx={x} cy={y} r="3" fill="#1e3a8a" />
-                                <text x={x} y={y - 6} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#0f172a">{t.count}</text>
+                                <circle cx={x} cy={y} r="3" fill={isDarkMode ? '#93c5fd' : '#1e3a8a'} />
+                                <text x={x} y={y - 6} textAnchor="middle" fontSize="8" fontWeight="bold" fill={isDarkMode ? '#e2e8f0' : '#0f172a'}>{t.count}</text>
                               </g>
                             );
                           })}
                         </svg>
                         
-                        <div className="flex justify-between text-[9px] text-slate-400 font-mono">
+                        <div className="flex justify-between text-[9px] text-slate-500 dark:text-slate-400 font-mono">
                           {trend.map((t, i) => (
                             <span key={i}>{t.label}</span>
                           ))}
@@ -2354,12 +2354,12 @@ export default function AdminDashboard({
                       </div>
                     );
                   })()}
-                  <span className="text-[9.5px] text-slate-400 block mt-2 font-mono">7-day active load curves</span>
+                  <span className="text-[9.5px] text-slate-500 dark:text-slate-400 block mt-2 font-mono">7-day active load curves</span>
                 </div>
 
                 {/* Chart 2: Complaints vs Help Desk categories */}
-                <div className="bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider mb-2">Category Ratio</span>
+                <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between rounded-lg">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block tracking-wider mb-2">Category Ratio</span>
                   <div className="flex justify-center items-center py-2">
                     {/* SVG Donut */}
                     {(() => {
@@ -2379,7 +2379,7 @@ export default function AdminDashboard({
                             <circle cx="40" cy="40" r={radius} fill="none" stroke="#dc2626" strokeWidth="12"
                               strokeDasharray={`${strokeDash} ${circ}`} />
                           </svg>
-                          <div className="space-y-1 font-mono text-[9px]">
+                          <div className="space-y-1 font-mono text-[9px] text-slate-700 dark:text-slate-200">
                             <div className="flex items-center gap-1">
                               <span className="w-2 h-2 bg-rose-600 inline-block"></span>
                               <span>Grievance ({complaintsPct}%)</span>
@@ -2393,12 +2393,12 @@ export default function AdminDashboard({
                       );
                     })()}
                   </div>
-                  <span className="text-[9.5px] text-slate-400 block mt-2 font-mono">Distribution of logged types</span>
+                  <span className="text-[9.5px] text-slate-500 dark:text-slate-400 block mt-2 font-mono">Distribution of logged types</span>
                 </div>
 
                 {/* Chart 3: Satisfaction Gauge SVG Radial */}
-                <div className="bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider mb-2">Satisfaction Score</span>
+                <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between rounded-lg">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block tracking-wider mb-2">Satisfaction Score</span>
                   
                   {(() => {
                     // Compute global average satisfaction
@@ -2420,25 +2420,25 @@ export default function AdminDashboard({
                       <div className="flex items-center justify-around">
                         <div className="relative flex items-center justify-center">
                           <svg width="70" height="70" viewBox="0 0 80 80" className="transform -rotate-90">
-                            <circle cx="40" cy="40" r="30" fill="none" stroke="#cbd5e1" strokeWidth="6" />
+                            <circle cx="40" cy="40" r="30" fill="none" stroke={isDarkMode ? '#334155' : '#cbd5e1'} strokeWidth="6" />
                             <circle cx="40" cy="40" r="30" fill="none" stroke="#059669" strokeWidth="6"
                               strokeDasharray={`${strokeDash} ${circ}`} />
                           </svg>
-                          <span className="absolute text-sm font-black text-slate-800">{avgRating}★</span>
+                          <span className="absolute text-sm font-black text-slate-800 dark:text-white">{avgRating}★</span>
                         </div>
-                        <div className="text-[10px] font-sans text-slate-600">
-                          <strong className="block text-emerald-700">Excellent resolution</strong>
+                        <div className="text-[10px] font-sans text-slate-600 dark:text-slate-300">
+                          <strong className="block text-emerald-700 dark:text-emerald-400">Excellent resolution</strong>
                           <span>Based on {count} reviews</span>
                         </div>
                       </div>
                     );
                   })()}
-                  <span className="text-[9.5px] text-slate-400 block mt-2 font-mono">Students verified feedback index</span>
+                  <span className="text-[9.5px] text-slate-500 dark:text-slate-400 block mt-2 font-mono">Students verified feedback index</span>
                 </div>
 
                 {/* Chart 4: Department Case Load Distribution SVG Bar */}
-                <div className="bg-slate-50 border border-slate-200 p-4 flex flex-col justify-between">
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block tracking-wider mb-2">Top Active Channels</span>
+                <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between rounded-lg">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block tracking-wider mb-2">Top Active Channels</span>
                   
                   <div className="space-y-1.5">
                     {analytics?.departmentStats?.slice(0, 3).map((dept: any, i: number) => {
@@ -2446,34 +2446,34 @@ export default function AdminDashboard({
                       const pct = Math.round((dept.total / total) * 100);
                       return (
                         <div key={i} className="text-[9px]">
-                          <div className="flex justify-between font-mono text-slate-500">
+                          <div className="flex justify-between font-mono text-slate-600 dark:text-slate-300">
                             <span className="truncate max-w-[120px] font-sans font-bold">{dept.name}</span>
                             <span>{pct}%</span>
                           </div>
-                          <div className="w-full h-1.5 bg-slate-200 mt-0.5">
-                            <div className="h-full bg-blue-900" style={{ width: `${pct}%` }}></div>
+                          <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 mt-0.5">
+                            <div className="h-full bg-blue-900 dark:bg-blue-500" style={{ width: `${pct}%` }}></div>
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                  <span className="text-[9.5px] text-slate-400 block mt-2 font-mono">Workloads ranking representation</span>
+                  <span className="text-[9.5px] text-slate-500 dark:text-slate-400 block mt-2 font-mono">Workloads ranking representation</span>
                 </div>
 
               </div>
             </div>
 
             {/* Department Performance Dashboard Section */}
-            <div className="bg-white border border-slate-200 p-6 space-y-4">
-              <div className="border-b pb-3">
-                <h3 className="font-extrabold text-sm uppercase text-slate-900 tracking-wider">Department Performance Directory</h3>
-                <p className="text-[10px] text-slate-400 font-mono mt-0.5">Performance index and service response velocity of university blocks</p>
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 rounded-xl">
+              <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white tracking-wider">Department Performance Directory</h3>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">Performance index and service response velocity of university blocks</p>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-slate-100 text-slate-600 font-mono text-[10px] uppercase border-b border-slate-200">
+                    <tr className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[10px] uppercase border-b border-slate-200 dark:border-slate-700">
                       <th className="p-3">Department block</th>
                       <th className="p-3 text-center">Grievances</th>
                       <th className="p-3 text-center">Help request</th>
@@ -2486,48 +2486,48 @@ export default function AdminDashboard({
                       <th className="p-3 text-right">Last System Sync</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-150">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                     {analytics?.departmentStats ? (
                       analytics.departmentStats.map((dept: any) => {
                         const hasExcessivePending = dept.pending > 3;
                         return (
                           <tr 
                             key={dept.key} 
-                            className={`hover:bg-slate-50/50 transition-colors ${
-                              hasExcessivePending ? 'bg-amber-50/40 border-l-2 border-amber-500' : ''
+                            className={`hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors ${
+                              hasExcessivePending ? 'bg-amber-50/40 dark:bg-amber-950/20 border-l-2 border-amber-500' : ''
                             }`}
                           >
                             <td className="p-3">
-                              <span className="font-black text-slate-900 block">{dept.name}</span>
-                              <span className="text-[10px] font-mono text-slate-400 uppercase">Slug key: {dept.key}</span>
+                              <span className="font-black text-slate-900 dark:text-white block">{dept.name}</span>
+                              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase">Slug key: {dept.key}</span>
                             </td>
-                            <td className="p-3 text-center font-mono font-bold">{dept.totalComplaints || 0}</td>
-                            <td className="p-3 text-center font-mono font-bold text-slate-500">{dept.totalHelp || 0}</td>
+                            <td className="p-3 text-center font-mono font-bold text-slate-800 dark:text-slate-200">{dept.totalComplaints || 0}</td>
+                            <td className="p-3 text-center font-mono font-bold text-slate-500 dark:text-slate-400">{dept.totalHelp || 0}</td>
                             <td className="p-3 text-center font-mono">
                               <span className={`px-1.5 py-0.5 font-bold ${
                                 hasExcessivePending 
-                                  ? 'bg-rose-100 text-rose-800 animate-pulse font-black' 
+                                  ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 animate-pulse font-black' 
                                   : dept.pending > 0 
-                                    ? 'bg-yellow-100 text-yellow-800' 
-                                    : 'bg-slate-100 text-slate-400'
+                                    ? 'bg-yellow-100 dark:bg-amber-950/60 text-yellow-800 dark:text-amber-300' 
+                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                               }`}>
                                 {dept.pending} {hasExcessivePending && '⚠️ CRITICAL'}
                               </span>
                             </td>
-                            <td className="p-3 text-center font-mono font-bold text-blue-900">{dept.inProgress || 0}</td>
+                            <td className="p-3 text-center font-mono font-bold text-blue-900 dark:text-blue-400">{dept.inProgress || 0}</td>
                             <td className="p-3 text-center font-mono">
-                              <span className="bg-emerald-50 text-emerald-800 px-1.5 py-0.5 font-bold border border-emerald-100">
+                              <span className="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.5 font-bold border border-emerald-200 dark:border-emerald-800">
                                 {dept.resolved}
                               </span>
                             </td>
-                            <td className="p-3 text-right font-mono text-slate-600">{dept.avgResponseTime || '4.0'} hrs</td>
-                            <td className="p-3 text-right font-mono text-slate-600 font-bold">{dept.avgResolutionTime || '12.5'} hrs</td>
+                            <td className="p-3 text-right font-mono text-slate-600 dark:text-slate-300">{dept.avgResponseTime || '4.0'} hrs</td>
+                            <td className="p-3 text-right font-mono text-slate-600 dark:text-slate-200 font-bold">{dept.avgResolutionTime || '12.5'} hrs</td>
                             <td className="p-3 text-center">
                               <span className="text-amber-500 font-bold">
                                 {dept.satisfactionRating > 0 ? `★ ${dept.satisfactionRating}` : '★ 4.8'}
                               </span>
                             </td>
-                            <td className="p-3 text-right font-mono text-slate-400">
+                            <td className="p-3 text-right font-mono text-slate-500 dark:text-slate-400">
                               {dept.lastActivityTime ? new Date(dept.lastActivityTime).toLocaleDateString() : 'ActiveSync'}
                             </td>
                           </tr>
@@ -2546,11 +2546,11 @@ export default function AdminDashboard({
             </div>
 
             {/* Student Complaint Overview Searchable Table / Ledger */}
-            <div className="bg-white border-2 border-slate-900 p-6 space-y-4">
-              <div className="border-b pb-3 flex flex-wrap justify-between items-center gap-4">
+            <div className="bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-700 p-6 space-y-4 rounded-xl">
+              <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex flex-wrap justify-between items-center gap-4">
                 <div>
-                  <h3 className="font-extrabold text-sm uppercase text-slate-900 tracking-wider">Student Complaint & Help Ledger</h3>
-                  <p className="text-[10px] text-slate-400 font-mono mt-0.5">Audit master control directory representing every logged event</p>
+                  <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white tracking-wider">Student Complaint & Help Ledger</h3>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">Audit master control directory representing every logged event</p>
                 </div>
                 
                 {/* Advanced Quick Filters */}
@@ -2558,7 +2558,7 @@ export default function AdminDashboard({
                   <select 
                     value={opsStatusFilter}
                     onChange={(e) => setOpsStatusFilter(e.target.value)}
-                    className="border border-slate-300 bg-slate-50 px-2 py-1 outline-none font-sans font-bold"
+                    className="border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2 py-1 outline-none font-sans font-bold"
                   >
                     <option value="all">All Statuses</option>
                     <option value="pending">Pending</option>
@@ -2571,7 +2571,7 @@ export default function AdminDashboard({
                   <select 
                     value={opsPriorityFilter}
                     onChange={(e) => setOpsPriorityFilter(e.target.value)}
-                    className="border border-slate-300 bg-slate-50 px-2 py-1 outline-none font-sans font-bold"
+                    className="border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2 py-1 outline-none font-sans font-bold"
                   >
                     <option value="all">All Urgency Levels</option>
                     <option value="low">Low Urgency</option>
@@ -2583,7 +2583,7 @@ export default function AdminDashboard({
                   <select 
                     value={opsDeptFilter}
                     onChange={(e) => setOpsDeptFilter(e.target.value)}
-                    className="border border-slate-300 bg-slate-50 px-2 py-1 outline-none font-sans font-bold uppercase"
+                    className="border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2 py-1 outline-none font-sans font-bold uppercase"
                   >
                     <option value="all">All Departments</option>
                     {departments.map(d => (
@@ -2601,39 +2601,39 @@ export default function AdminDashboard({
                     placeholder="Search by Student Name, Subject, Ticket reference ID, assigned staff..."
                     value={opsSearchQuery}
                     onChange={(e) => setOpsSearchQuery(e.target.value)}
-                    className="w-full text-xs py-2 pl-3 pr-8 border border-slate-250 bg-slate-50 outline-none font-sans"
+                    className="w-full text-xs py-2 pl-3 pr-8 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none font-sans"
                   />
                   <FileSearch className="w-4 h-4 text-slate-400 absolute right-2.5 top-2.5" />
                 </div>
                 <div>
-                  <div className="flex items-center bg-slate-50 border border-slate-250 px-2">
-                    <span className="text-[9px] text-slate-400 uppercase mr-1.5">Start</span>
+                  <div className="flex items-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2">
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 uppercase mr-1.5">Start</span>
                     <input
                       type="date"
                       value={opsStartDate}
                       onChange={(e) => setOpsStartDate(e.target.value)}
-                      className="w-full text-[10px] py-1 bg-transparent outline-none font-mono"
+                      className="w-full text-[10px] py-1 bg-transparent text-slate-900 dark:text-slate-100 outline-none font-mono"
                     />
                   </div>
                 </div>
                 <div>
-                  <div className="flex items-center bg-slate-50 border border-slate-250 px-2">
-                    <span className="text-[9px] text-slate-400 uppercase mr-1.5">End</span>
+                  <div className="flex items-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2">
+                    <span className="text-[9px] text-slate-500 dark:text-slate-400 uppercase mr-1.5">End</span>
                     <input
                       type="date"
                       value={opsEndDate}
                       onChange={(e) => setOpsEndDate(e.target.value)}
-                      className="w-full text-[10px] py-1 bg-transparent outline-none font-mono"
+                      className="w-full text-[10px] py-1 bg-transparent text-slate-900 dark:text-slate-100 outline-none font-mono"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Ledger Table */}
-              <div className="overflow-x-auto border border-slate-200">
+              <div className="overflow-x-auto border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-slate-100 text-slate-600 font-mono text-[10px] uppercase border-b border-slate-200">
+                    <tr className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[10px] uppercase border-b border-slate-200 dark:border-slate-700">
                       <th className="p-3">Reference ID</th>
                       <th className="p-3">Student Submitter</th>
                       <th className="p-3">Grievance / Subject</th>
@@ -2645,7 +2645,7 @@ export default function AdminDashboard({
                       <th className="p-3 text-right">Actions Panel</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-150">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                     {(() => {
                       let filtered = [...allTickets];
 
@@ -2687,7 +2687,7 @@ export default function AdminDashboard({
                       if (filtered.length === 0) {
                         return (
                           <tr>
-                            <td colSpan={9} className="p-6 text-center text-slate-405 italic">
+                            <td colSpan={9} className="p-6 text-center text-slate-500 dark:text-slate-400 italic">
                               No tickets matched the search criteria or filters.
                             </td>
                           </tr>
@@ -2695,31 +2695,31 @@ export default function AdminDashboard({
                       }
 
                       return filtered.map(t => (
-                        <tr key={t.id} className="hover:bg-slate-50 transition-colors">
-                          <td className="p-3 font-mono font-bold text-slate-900">{t.id.substring(0, 8)}...</td>
+                        <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                          <td className="p-3 font-mono font-bold text-slate-900 dark:text-slate-100">{t.id.substring(0, 8)}...</td>
                           <td className="p-3">
-                            <span className="font-extrabold text-slate-900 block">{t.studentName}</span>
-                            <span className="text-[10px] font-mono text-slate-400">{t.studentId}@campusconnect.edu</span>
+                            <span className="font-extrabold text-slate-900 dark:text-white block">{t.studentName}</span>
+                            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">{t.studentId}@campusconnect.edu</span>
                           </td>
                           <td className="p-3 max-w-xs">
                             <div className="flex items-center gap-1.5">
                               <span className={`text-[8.5px] uppercase font-bold px-1 ${
-                                t.requestType === 'complaint' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'
+                                t.requestType === 'complaint' ? 'bg-red-50 dark:bg-rose-950/60 text-red-700 dark:text-rose-300' : 'bg-blue-50 dark:bg-sky-950/60 text-blue-700 dark:text-sky-300'
                               }`}>{t.requestType}</span>
-                              <strong className="text-slate-850 truncate block">{t.subject}</strong>
+                              <strong className="text-slate-800 dark:text-slate-100 truncate block">{t.subject}</strong>
                             </div>
-                            <span className="text-slate-500 line-clamp-1 mt-0.5">{t.description}</span>
+                            <span className="text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">{t.description}</span>
                           </td>
-                          <td className="p-3 font-mono uppercase font-bold text-blue-900">{t.departmentKey}</td>
+                          <td className="p-3 font-mono uppercase font-bold text-blue-900 dark:text-blue-400">{t.departmentKey}</td>
                           <td className="p-3 text-center">
                             <span className={`px-1.5 py-0.2 text-[9px] uppercase font-bold border ${
                               t.priority === 'urgent'
                                 ? 'bg-rose-600 text-white border-rose-700'
                                 : t.priority === 'high'
-                                  ? 'bg-amber-100 text-amber-800 border-amber-200'
+                                  ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800'
                                   : t.priority === 'low'
-                                    ? 'bg-slate-100 text-slate-600 border-slate-200'
-                                    : 'bg-blue-50 text-blue-700 border-blue-150'
+                                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+                                    : 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
                             }`}>
                               {t.priority || 'medium'}
                             </span>
@@ -2727,26 +2727,26 @@ export default function AdminDashboard({
                           <td className="p-3 text-center">
                             <span className={`px-1.5 py-0.2 text-[9px] uppercase tracking-wider font-extrabold border ${
                               t.status === 'pending'
-                                ? 'bg-yellow-100 text-yellow-800 border-yellow-250'
+                                ? 'bg-yellow-100 dark:bg-amber-950/60 text-yellow-800 dark:text-amber-300 border-yellow-200 dark:border-amber-800'
                                 : t.status === 'in_progress' || t.status === 'assigned'
-                                  ? 'bg-blue-900 text-white border-blue-950'
+                                  ? 'bg-blue-900 dark:bg-blue-700 text-white border-blue-950 dark:border-blue-600'
                                   : t.status === 'resolved'
-                                    ? 'bg-emerald-100 text-emerald-800 border-emerald-250'
-                                    : 'bg-slate-200 text-slate-650 border-slate-300'
+                                    ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                                    : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'
                             }`}>
                               {t.status.replace('_', ' ')}
                             </span>
                           </td>
-                          <td className="p-3 font-medium text-slate-700">
+                          <td className="p-3 font-medium text-slate-700 dark:text-slate-300">
                             {t.officerName ? (
                               <span className="flex items-center gap-1">
-                                <UserCheck className="w-3.5 h-3.5 text-blue-900" /> {t.officerName}
+                                <UserCheck className="w-3.5 h-3.5 text-blue-900 dark:text-blue-400" /> {t.officerName}
                               </span>
                             ) : (
                               <span className="text-slate-400 italic">Queue Pending</span>
                             )}
                           </td>
-                          <td className="p-3 font-mono text-slate-400">{new Date(t.createdAt).toLocaleDateString()}</td>
+                          <td className="p-3 font-mono text-slate-500 dark:text-slate-400">{new Date(t.createdAt).toLocaleDateString()}</td>
                           <td className="p-3 text-right">
                             <div className="flex justify-end gap-1.5">
                               <button
@@ -2754,7 +2754,7 @@ export default function AdminDashboard({
                                   setSelectedTicket(t);
                                   setIsDetailModalOpen(true);
                                 }}
-                                className="p-1 text-slate-800 hover:bg-slate-200 border border-slate-300"
+                                className="p-1 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 cursor-pointer"
                                 title="View Dossier Details"
                               >
                                 <Eye className="w-4 h-4" />
@@ -2775,7 +2775,7 @@ export default function AdminDashboard({
                                   }
                                   e.target.value = '';
                                 }}
-                                className="text-[10px] border border-slate-300 bg-white font-mono rounded-none outline-none max-w-[100px]"
+                                className="text-[10px] border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-mono rounded-none outline-none max-w-[100px]"
                               >
                                 <option value="">Actions</option>
                                 <optgroup label="Assign Officer">
@@ -2802,7 +2802,7 @@ export default function AdminDashboard({
 
                               <button
                                 onClick={() => handleExportTicket(t)}
-                                className="p-1 text-slate-600 hover:bg-blue-50 border border-slate-200"
+                                className="p-1 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer"
                                 title="Export Dossier Payload"
                               >
                                 <ArrowUpRight className="w-4 h-4" />
@@ -2810,7 +2810,7 @@ export default function AdminDashboard({
 
                               <button
                                 onClick={() => handlePrintTicket(t)}
-                                className="p-1 text-slate-600 hover:bg-blue-50 border border-slate-200"
+                                className="p-1 text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer"
                                 title="Print Document"
                               >
                                 <Landmark className="w-4 h-4" />
@@ -2826,54 +2826,54 @@ export default function AdminDashboard({
             </div>
 
             {/* Department Officer Activity Directory */}
-            <div className="bg-white border border-slate-200 p-6 space-y-4">
-              <div className="border-b pb-3">
-                <h3 className="font-extrabold text-sm uppercase text-slate-900 tracking-wider flex items-center gap-2">
-                  <UserCheck className="w-4.5 h-4.5 text-blue-900" />
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 rounded-xl">
+              <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
+                <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white tracking-wider flex items-center gap-2">
+                  <UserCheck className="w-4.5 h-4.5 text-blue-900 dark:text-blue-400" />
                   Department Officer Activity
                 </h3>
-                <p className="text-[10px] text-slate-405 font-mono mt-0.5">Assigned workloads and performance directory of individual department coordinators</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">Assigned workloads and performance directory of individual department coordinators</p>
               </div>
 
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {analytics?.officerStats && analytics.officerStats.length > 0 ? (
                   analytics.officerStats.map((officer: any) => (
-                    <div key={officer.id} className="bg-slate-50 border border-slate-200 p-4 space-y-3 relative">
-                      <div className="flex justify-between items-start border-b pb-2">
+                    <div key={officer.id} className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4 space-y-3 relative rounded-lg">
+                      <div className="flex justify-between items-start border-b border-slate-200 dark:border-slate-800 pb-2">
                         <div>
-                          <strong className="text-slate-900 font-extrabold text-xs block">{officer.name}</strong>
-                          <span className="text-[9.5px] font-mono uppercase text-slate-405 block mt-0.5">
+                          <strong className="text-slate-900 dark:text-white font-extrabold text-xs block">{officer.name}</strong>
+                          <span className="text-[9.5px] font-mono uppercase text-slate-500 dark:text-slate-400 block mt-0.5">
                             Dept: {officer.departmentKey.toUpperCase()} ({getDepartmentName(officer.departmentKey)})
                           </span>
                         </div>
-                        <span className="text-[9.5px] bg-blue-50 text-blue-900 px-1 border border-blue-200 font-mono font-bold">
+                        <span className="text-[9.5px] bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 px-1 border border-blue-200 dark:border-blue-800 font-mono font-bold">
                           {officer.assignedTicketsCount} Cases
                         </span>
                       </div>
 
                       <div className="grid grid-cols-3 gap-2 text-center text-[10.5px] font-mono">
-                        <div className="bg-white p-1.5 border border-slate-150">
-                          <span className="text-slate-400 block text-[8px] uppercase">Pending</span>
-                          <strong className="text-yellow-600">{officer.pendingTicketsCount}</strong>
+                        <div className="bg-white dark:bg-slate-900 p-1.5 border border-slate-200 dark:border-slate-800">
+                          <span className="text-slate-500 dark:text-slate-400 block text-[8px] uppercase">Pending</span>
+                          <strong className="text-yellow-600 dark:text-amber-400">{officer.pendingTicketsCount}</strong>
                         </div>
-                        <div className="bg-white p-1.5 border border-slate-150">
-                          <span className="text-slate-400 block text-[8px] uppercase">Resolved</span>
-                          <strong className="text-emerald-600">{officer.completedTicketsCount}</strong>
+                        <div className="bg-white dark:bg-slate-900 p-1.5 border border-slate-200 dark:border-slate-800">
+                          <span className="text-slate-500 dark:text-slate-400 block text-[8px] uppercase">Resolved</span>
+                          <strong className="text-emerald-600 dark:text-emerald-400">{officer.completedTicketsCount}</strong>
                         </div>
-                        <div className="bg-white p-1.5 border border-slate-150">
-                          <span className="text-slate-400 block text-[8px] uppercase">Avg Speed</span>
-                          <strong className="text-slate-700">{officer.avgResolutionTime || '8.5'}h</strong>
+                        <div className="bg-white dark:bg-slate-900 p-1.5 border border-slate-200 dark:border-slate-800">
+                          <span className="text-slate-500 dark:text-slate-400 block text-[8px] uppercase">Avg Speed</span>
+                          <strong className="text-slate-700 dark:text-slate-200">{officer.avgResolutionTime || '8.5'}h</strong>
                         </div>
                       </div>
 
-                      <div className="text-[9.5px] text-slate-405 font-mono pt-1 space-y-0.5">
+                      <div className="text-[9.5px] text-slate-500 dark:text-slate-400 font-mono pt-1 space-y-0.5">
                         <div className="flex justify-between">
                           <span>Last login:</span>
-                          <span className="text-slate-700">{officer.lastLogin ? new Date(officer.lastLogin).toLocaleString() : 'Recent Session'}</span>
+                          <span className="text-slate-700 dark:text-slate-300">{officer.lastLogin ? new Date(officer.lastLogin).toLocaleString() : 'Recent Session'}</span>
                         </div>
                         <div className="flex justify-between">
                           <span>Last Active:</span>
-                          <span className="text-slate-700">{officer.lastActivity ? new Date(officer.lastActivity).toLocaleString() : 'Syncing'}</span>
+                          <span className="text-slate-700 dark:text-slate-300">{officer.lastActivity ? new Date(officer.lastActivity).toLocaleString() : 'Syncing'}</span>
                         </div>
                       </div>
                     </div>
@@ -2891,13 +2891,13 @@ export default function AdminDashboard({
 
         {/* ----------------- TAB: DEPARTMENTS MANAGER ----------------- */}
         {activeTab === 'departments' && (
-          <div className="grid lg:grid-cols-12 gap-8 items-start animate-fade-in">
+          <div className="grid lg:grid-cols-12 gap-8 items-start animate-fade-in text-slate-800 dark:text-slate-100">
             
             {/* View List */}
-            <div className="lg:col-span-7 bg-white border border-slate-200 p-6 space-y-4">
-              <h3 className="font-extrabold text-sm uppercase text-slate-900 border-b pb-2">Active Channels (Departments)</h3>
+            <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 rounded-xl">
+              <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-2">Active Channels (Departments)</h3>
               
-              <div className="divide-y divide-slate-150">
+              <div className="divide-y divide-slate-200 dark:divide-slate-800">
                 {departments.map((dept) => (
                   <div key={dept.key} className="py-4 space-y-2">
                     <div className="flex justify-between items-start gap-4 text-xs">
@@ -2906,35 +2906,35 @@ export default function AdminDashboard({
                           {dept.logo && (
                             <img src={dept.logo} alt="" className="w-5 h-5 object-contain" referrerPolicy="no-referrer" />
                           )}
-                          <h4 className="font-black text-sm text-blue-900">{dept.name}</h4>
+                          <h4 className="font-black text-sm text-blue-900 dark:text-blue-400">{dept.name}</h4>
                           <span className={`px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
                             dept.status === 'inactive' 
-                              ? 'bg-amber-100 text-amber-800 border border-amber-200' 
-                              : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                              ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800' 
+                              : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                           }`}>
                             {dept.status || 'active'}
                           </span>
                         </div>
-                        <p className="text-slate-500 leading-normal">{dept.description}</p>
+                        <p className="text-slate-600 dark:text-slate-300 leading-normal">{dept.description}</p>
                         
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-slate-600 pt-1">
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-slate-600 dark:text-slate-300 pt-1">
                           <span className="flex items-center gap-1"><Phone className="w-3 h-3 text-slate-400" /> {dept.officialPhone}</span>
                           <span className="flex items-center gap-1"><Mail className="w-3 h-3 text-slate-400" /> {dept.officialEmail}</span>
                           {dept.additionalEmails && (
-                            <span className="flex items-center gap-1 text-[10.5px] text-slate-500 font-sans">
+                            <span className="flex items-center gap-1 text-[10.5px] text-slate-500 dark:text-slate-400 font-sans">
                               <strong>Additional CC:</strong> {dept.additionalEmails}
                             </span>
                           )}
                           {dept.head && (
-                            <span className="text-slate-500 font-sans font-semibold">Head: {dept.head}</span>
+                            <span className="text-slate-600 dark:text-slate-300 font-sans font-semibold">Head: {dept.head}</span>
                           )}
                         </div>
                         
-                        <div className="bg-slate-50 border border-slate-200 p-2 mt-2 space-y-0.5 max-w-sm rounded-none font-mono text-[10.5px]">
-                          <span className="block text-[8.5px] uppercase font-bold text-slate-400 tracking-wider">Department Credentials</span>
-                          <div className="flex gap-4">
-                            <span>Username: <strong className="text-slate-800">{dept.username || 'Not set'}</strong></span>
-                            <span>Password: <span className="text-emerald-700 font-bold italic">●●●●●●●● (Encrypted)</span></span>
+                        <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-2 mt-2 space-y-0.5 max-w-sm rounded-none font-mono text-[10.5px]">
+                          <span className="block text-[8.5px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">Department Credentials</span>
+                          <div className="flex gap-4 text-slate-600 dark:text-slate-300">
+                            <span>Username: <strong className="text-slate-800 dark:text-white">{dept.username || 'Not set'}</strong></span>
+                            <span>Password: <span className="text-emerald-700 dark:text-emerald-400 font-bold italic">●●●●●●●● (Encrypted)</span></span>
                           </div>
                         </div>
                       </div>
@@ -2942,13 +2942,13 @@ export default function AdminDashboard({
                       <div className="flex items-center gap-1.5 flex-shrink-0">
                         <button
                           onClick={() => startEditDepartment(dept)}
-                          className="py-1 px-2.5 text-blue-800 bg-blue-50 border border-blue-200 text-[10px] font-bold uppercase tracking-wider hover:bg-blue-100 transition-colors"
+                          className="py-1 px-2.5 text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-[10px] font-bold uppercase tracking-wider hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
                         >
                           Edit Details
                         </button>
                         <button
                           onClick={() => handleDeleteDepartment(dept.id || dept.key, dept.name)}
-                          className="p-1.5 text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-250 transition-colors"
+                          className="p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-transparent hover:border-rose-200 dark:hover:border-rose-800 transition-colors cursor-pointer"
                           title="De-configure Channel"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -2977,17 +2977,17 @@ export default function AdminDashboard({
                             setIsSubFormOpen(false);
                           }
                         }}
-                        className="py-1 px-2.5 text-indigo-850 bg-indigo-50 border border-indigo-200 text-[10px] font-bold uppercase tracking-wider hover:bg-indigo-100 transition-colors flex items-center gap-1 cursor-pointer"
+                        className="py-1 px-2.5 text-indigo-800 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 text-[10px] font-bold uppercase tracking-wider hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors flex items-center gap-1 cursor-pointer"
                       >
-                        <Settings className="w-3.5 h-3.5 text-indigo-650 animate-spin-slow" />
+                        <Settings className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 animate-spin-slow" />
                         {selectedDeptForSubDepts === dept.key ? 'Hide Sub-Departments' : 'Manage Sub-Departments'}
                       </button>
                     </div>
 
                     {selectedDeptForSubDepts === dept.key && (
-                      <div className="mt-3 p-4 bg-slate-50 border border-slate-200 space-y-4 animate-fade-in w-full">
-                        <div className="flex justify-between items-center border-b border-slate-200 pb-2">
-                          <h5 className="font-extrabold text-xs uppercase tracking-wider text-indigo-950">
+                      <div className="mt-3 p-4 bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4 animate-fade-in w-full rounded-lg">
+                        <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
+                          <h5 className="font-extrabold text-xs uppercase tracking-wider text-indigo-950 dark:text-indigo-300">
                             Sub-Departments of {dept.name}
                           </h5>
                           <button
@@ -3007,20 +3007,20 @@ export default function AdminDashboard({
                               setSubDeptPassword(nextOpen ? generateStrongSubDeptPass() : '');
                               setSubDeptShowPassword(nextOpen);
                             }}
-                            className="py-1 px-2 text-[10px] uppercase font-extrabold tracking-wider bg-indigo-600 text-white hover:bg-indigo-750 transition-colors cursor-pointer"
+                            className="py-1 px-2 text-[10px] uppercase font-extrabold tracking-wider bg-indigo-600 text-white hover:bg-indigo-700 transition-colors cursor-pointer"
                           >
                             {isSubFormOpen ? 'View List' : '+ Add Sub-Department'}
                           </button>
                         </div>
 
                         {isSubFormOpen ? (
-                          <form onSubmit={handleCreateOrUpdateSubDept} className="space-y-3 bg-white p-3 border border-slate-200">
-                            <h6 className="font-extrabold text-[11px] uppercase text-indigo-900">
+                          <form onSubmit={handleCreateOrUpdateSubDept} className="space-y-3 bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 rounded-md">
+                            <h6 className="font-extrabold text-[11px] uppercase text-indigo-900 dark:text-indigo-300">
                               {isEditingSubDept ? 'Edit Sub-Department' : 'Create Sub-Department'}
                             </h6>
                             <div className="grid grid-cols-2 gap-3 text-xs">
                               <div>
-                                <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">Name</label>
+                                <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">Name</label>
                                 <input
                                   type="text"
                                   required
@@ -3034,65 +3034,65 @@ export default function AdminDashboard({
                                       if (slug) setSubDeptUsername(`${dept.key}_${slug}`);
                                     }
                                   }}
-                                  className="w-full p-2 border border-slate-200 font-sans focus:outline-indigo-600 text-slate-800"
+                                  className="w-full p-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-sans focus:outline-indigo-600 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">Head of Sub-Dept (HOD/Section In-charge)</label>
+                                <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">Head of Sub-Dept (HOD/Section In-charge)</label>
                                 <input
                                   type="text"
                                   required
                                   placeholder="E.g. Dr. Jane Smith"
                                   value={subDeptHeadName}
                                   onChange={e => setSubDeptHeadName(e.target.value)}
-                                  className="w-full p-2 border border-slate-200 font-sans focus:outline-indigo-600 text-slate-800"
+                                  className="w-full p-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-sans focus:outline-indigo-600 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">Official Email</label>
+                                <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">Official Email</label>
                                 <input
                                   type="email"
                                   required
                                   placeholder="E.g. cse.hod@college.edu"
                                   value={subDeptEmail}
                                   onChange={e => setSubDeptEmail(e.target.value)}
-                                  className="w-full p-2 border border-slate-200 font-sans focus:outline-indigo-600 text-slate-800"
+                                  className="w-full p-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-sans focus:outline-indigo-600 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">Contact Number</label>
+                                <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">Contact Number</label>
                                 <input
                                   type="text"
                                   required
                                   placeholder="E.g. +91 9876543210"
                                   value={subDeptPhone}
                                   onChange={e => setSubDeptPhone(e.target.value)}
-                                  className="w-full p-2 border border-slate-200 font-sans focus:outline-indigo-600 text-slate-800"
+                                  className="w-full p-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-sans focus:outline-indigo-600 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">Office Location</label>
+                                <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">Office Location</label>
                                 <input
                                   type="text"
                                   placeholder="E.g. Block C, 3rd Floor"
                                   value={subDeptLocation}
                                   onChange={e => setSubDeptLocation(e.target.value)}
-                                  className="w-full p-2 border border-slate-200 font-sans focus:outline-indigo-600 text-slate-800"
+                                  className="w-full p-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-sans focus:outline-indigo-600 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">Status</label>
+                                <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">Status</label>
                                 <select
                                   value={subDeptStatus}
                                   onChange={e => setSubDeptStatus(e.target.value as 'active' | 'inactive')}
-                                  className="w-full p-2 border border-slate-200 font-sans focus:outline-indigo-600 text-slate-800"
+                                  className="w-full p-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-sans focus:outline-indigo-600 text-slate-800 dark:text-slate-100"
                                 >
                                   <option value="active">Active</option>
                                   <option value="inactive">Disabled (Inactive)</option>
                                 </select>
                               </div>
                               <div>
-                                <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">
+                                <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">
                                   Department Portal Login Username {!isEditingSubDept && '*'}
                                 </label>
                                 <input
@@ -3101,12 +3101,12 @@ export default function AdminDashboard({
                                   placeholder={`E.g. ${dept.key}_cse`}
                                   value={subDeptUsername}
                                   onChange={e => setSubDeptUsername(e.target.value.toLowerCase())}
-                                  className="w-full p-2 border border-slate-200 font-mono focus:outline-indigo-600 text-slate-800"
+                                  className="w-full p-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono focus:outline-indigo-600 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                                 />
                               </div>
                                 <div>
                                   <div className="flex justify-between items-center mb-1">
-                                    <label className="text-[9px] uppercase font-bold text-slate-500">
+                                    <label className="text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400">
                                       {isEditingSubDept
                                         ? (isEditingSubDept.hasCredentials ? 'New Password (optional)' : 'Set Login Password')
                                         : 'Portal Password *'}
@@ -3117,7 +3117,7 @@ export default function AdminDashboard({
                                         setSubDeptPassword(generateStrongSubDeptPass());
                                         setSubDeptShowPassword(true);
                                       }}
-                                      className="text-[9px] font-bold text-indigo-700 hover:underline uppercase cursor-pointer"
+                                      className="text-[9px] font-bold text-indigo-700 dark:text-indigo-400 hover:underline uppercase cursor-pointer"
                                     >
                                       Generate
                                     </button>
@@ -3134,12 +3134,12 @@ export default function AdminDashboard({
                                       }
                                       value={subDeptPassword}
                                       onChange={e => setSubDeptPassword(e.target.value)}
-                                      className="w-full p-2 pr-8 border border-slate-200 font-mono focus:outline-indigo-600 text-slate-800"
+                                      className="w-full p-2 pr-8 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono focus:outline-indigo-600 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                                     />
                                   <button
                                     type="button"
                                     onClick={() => setSubDeptShowPassword(!subDeptShowPassword)}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                                   >
                                     {subDeptShowPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                                   </button>
@@ -3147,15 +3147,15 @@ export default function AdminDashboard({
                               </div>
                             </div>
                             <div>
-                              <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">Description / Notes</label>
+                              <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">Description / Notes</label>
                               <textarea
                                 placeholder="Describe the responsibilities or sections of this sub-department..."
                                 value={subDeptDesc}
                                 onChange={e => setSubDeptDesc(e.target.value)}
-                                className="w-full p-2 border border-slate-200 font-sans text-xs focus:outline-indigo-600 h-16 text-slate-800"
+                                className="w-full p-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-sans text-xs focus:outline-indigo-600 h-16 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                               />
                             </div>
-                            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -3172,7 +3172,7 @@ export default function AdminDashboard({
                                   setSubDeptPassword('');
                                   setSubDeptShowPassword(false);
                                 }}
-                                className="py-1 px-3 text-[10px] uppercase font-bold text-slate-500 hover:underline cursor-pointer"
+                                className="py-1 px-3 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 hover:underline cursor-pointer"
                               >
                                 Cancel
                               </button>
@@ -3187,39 +3187,39 @@ export default function AdminDashboard({
                         ) : (
                           <div className="space-y-2">
                             {subDepartments.filter(s => s.departmentKey === dept.key).length === 0 ? (
-                              <p className="text-slate-400 italic text-[11px] py-2 text-center">
+                              <p className="text-slate-500 dark:text-slate-400 italic text-[11px] py-2 text-center">
                                 No sub-departments defined yet. Create one to organize this channel.
                               </p>
                             ) : (
-                              <div className="border border-slate-200 bg-white divide-y divide-slate-150">
+                              <div className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-200 dark:divide-slate-800">
                                 {subDepartments
                                   .filter(s => s.departmentKey === dept.key)
                                   .map((sub: any) => (
-                                    <div key={sub.id} className="p-3 flex justify-between items-start gap-4 hover:bg-slate-50 transition-colors text-[11px]">
+                                    <div key={sub.id} className="p-3 flex justify-between items-start gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-[11px]">
                                       <div className="space-y-0.5">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                          <strong className="text-slate-900 text-xs">{sub.name}</strong>
+                                          <strong className="text-slate-900 dark:text-white text-xs">{sub.name}</strong>
                                           <span className={`px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider ${
                                             sub.status === 'inactive' 
-                                              ? 'bg-amber-100 text-amber-800 border border-amber-200' 
-                                              : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                              ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800' 
+                                              : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
                                           }`}>
                                             {sub.status || 'active'}
                                           </span>
                                           {sub.username ? (
-                                            <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                                            <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                                               Login: {sub.username} {sub.hasCredentials ? '• Password Set' : '• No Password'}
                                             </span>
                                           ) : (
-                                            <span className="px-1.5 py-0.5 text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                            <span className="px-1.5 py-0.5 text-[9px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                                               No Portal Credentials
                                             </span>
                                           )}
                                         </div>
                                         {sub.description && (
-                                          <p className="text-slate-500 italic max-w-lg leading-relaxed">{sub.description}</p>
+                                          <p className="text-slate-500 dark:text-slate-400 italic max-w-lg leading-relaxed">{sub.description}</p>
                                         )}
-                                        <div className="flex flex-wrap gap-x-4 gap-y-0.5 font-mono text-[10px] text-slate-600 pt-1">
+                                        <div className="flex flex-wrap gap-x-4 gap-y-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-300 pt-1">
                                           <span><strong>Head:</strong> {sub.headName}</span>
                                           <span><strong>Location:</strong> {sub.officeLocation || 'N/A'}</span>
                                           <span><strong>Email:</strong> {sub.officialEmail}</span>
@@ -3233,8 +3233,8 @@ export default function AdminDashboard({
                                           onClick={() => handleToggleSubDeptStatus(sub)}
                                           className={`px-2 py-1 border text-[9px] font-bold uppercase tracking-wider hover:opacity-90 transition-opacity cursor-pointer ${
                                             sub.status === 'inactive'
-                                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                                              : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                                              ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
+                                              : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60'
                                           }`}
                                         >
                                           {sub.status === 'inactive' ? 'Enable' : 'Disable'}
@@ -3242,7 +3242,7 @@ export default function AdminDashboard({
                                         <button
                                           type="button"
                                           onClick={() => handleEditSubDeptStart(sub)}
-                                          className="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-bold uppercase tracking-wider hover:bg-blue-100 cursor-pointer"
+                                          className="px-2 py-1 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[9px] font-bold uppercase tracking-wider hover:bg-blue-100 dark:hover:bg-blue-900/60 cursor-pointer"
                                         >
                                           Edit
                                         </button>
@@ -3254,7 +3254,7 @@ export default function AdminDashboard({
                                             setSubDeptResetPass(generateStrongSubDeptPass());
                                             setSubDeptResetShowPass(true);
                                           }}
-                                          className="px-2 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 text-[9px] font-bold uppercase tracking-wider hover:bg-indigo-100 cursor-pointer flex items-center gap-1"
+                                          className="px-2 py-1 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[9px] font-bold uppercase tracking-wider hover:bg-indigo-100 dark:hover:bg-indigo-900/60 cursor-pointer flex items-center gap-1"
                                         >
                                           <Key className="w-3 h-3" />
                                           {sub.hasCredentials ? 'Reset Pass' : 'Set Login'}
@@ -3262,7 +3262,7 @@ export default function AdminDashboard({
                                         <button
                                           type="button"
                                           onClick={() => handleDeleteSubDept(sub.id, sub.name)}
-                                          className="text-rose-600 hover:bg-rose-50 p-1 rounded border border-transparent hover:border-rose-200 cursor-pointer"
+                                          className="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 p-1 rounded border border-transparent hover:border-rose-200 dark:hover:border-rose-800 cursor-pointer"
                                           title="Delete Sub-Department"
                                         >
                                           <Trash2 className="w-4 h-4" />
@@ -3282,9 +3282,9 @@ export default function AdminDashboard({
             </div>
 
             {/* Spawn Form */}
-            <div className="lg:col-span-5 bg-white border-2 border-slate-900 p-6 space-y-4">
-              <div className="flex justify-between items-center border-b pb-2">
-                <h3 className="font-extrabold text-sm uppercase text-blue-900">
+            <div className="lg:col-span-5 bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-700 p-6 space-y-4 rounded-xl">
+              <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
+                <h3 className="font-extrabold text-sm uppercase text-blue-900 dark:text-blue-400">
                   {editingDept ? 'Edit Channel Details' : 'Create Custom Channel'}
                 </h3>
                 {editingDept && (
@@ -3299,7 +3299,7 @@ export default function AdminDashboard({
                       setNewDeptAdditionalEmails('');
                       setNewDeptDesc('');
                     }}
-                    className="text-[10px] uppercase font-bold text-slate-500 hover:text-slate-900 hover:underline cursor-pointer"
+                    className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline cursor-pointer"
                   >
                     Cancel Edit
                   </button>
@@ -3308,7 +3308,7 @@ export default function AdminDashboard({
               
               <form onSubmit={editingDept ? handleEditDepartmentSubmit : handleCreateDepartment} className="space-y-4">
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Department Slug Key (unique)</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Department Slug Key (unique)</label>
                   <input
                     type="text"
                     required
@@ -3316,93 +3316,93 @@ export default function AdminDashboard({
                     placeholder="E.g. library or sports block"
                     value={newDeptKey}
                     onChange={(e) => setNewDeptKey(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none uppercase font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none uppercase font-mono disabled:opacity-60 disabled:cursor-not-allowed"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Official Office Name</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Official Office Name</label>
                   <input
                     type="text"
                     required
                     placeholder="E.g. Library Department"
                     value={newDeptName}
                     onChange={(e) => setNewDeptName(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Official Phone Contact</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Official Phone Contact</label>
                   <input
                     type="text"
                     required
                     placeholder="E.g. +1 (555) 0122"
                     value={newDeptPhone}
                     onChange={(e) => setNewDeptPhone(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Official Email Channel</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Official Email Channel</label>
                   <input
                     type="email"
                     required
                     placeholder="E.g. library@campusconnect.edu"
                     value={newDeptEmail}
                     onChange={(e) => setNewDeptEmail(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Additional Notification Emails (comma-separated, optional)</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Additional Notification Emails (comma-separated, optional)</label>
                   <input
                     type="text"
                     placeholder="E.g. hod@institution.edu, coordinator@institution.edu"
                     value={newDeptAdditionalEmails}
                     onChange={(e) => setNewDeptAdditionalEmails(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Short Functional Description</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Short Functional Description</label>
                   <textarea
                     rows={2}
                     placeholder="E.g. Handles borrowing queries, fine structures, digital archive clearances, and portal lockouts."
                     value={newDeptDesc}
                     onChange={(e) => setNewDeptDesc(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none leading-relaxed"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none leading-relaxed"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Department Head</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Department Head</label>
                   <input
                     type="text"
                     placeholder="E.g. Dr. Jane Smith"
                     value={newDeptHead}
                     onChange={(e) => setNewDeptHead(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Department Login Username</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Department Login Username</label>
                   <input
                     type="text"
                     required
                     placeholder="E.g. library_dept"
                     value={newDeptUsername}
                     onChange={(e) => setNewDeptUsername(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider flex justify-between items-center">
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider flex justify-between items-center">
                     <span>{editingDept ? 'Change Password (leave empty to keep current)' : 'Department Login Password'}</span>
                     <button
                       type="button"
@@ -3410,7 +3410,7 @@ export default function AdminDashboard({
                         const suggested = Array.from({length: 10}, () => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*'.charAt(Math.floor(Math.random() * 70))).join('');
                         setNewDeptPassword(suggested);
                       }}
-                      className="text-[9px] text-blue-800 hover:underline font-bold uppercase cursor-pointer"
+                      className="text-[9px] text-blue-800 dark:text-blue-400 hover:underline font-bold uppercase cursor-pointer"
                     >
                       Generate Password
                     </button>
@@ -3421,16 +3421,16 @@ export default function AdminDashboard({
                     placeholder={editingDept ? "Minimum 4 characters or blank" : "Minimum 4 characters"}
                     value={newDeptPassword}
                     onChange={(e) => setNewDeptPassword(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Channel Status (Login Enabled)</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Channel Status (Login Enabled)</label>
                   <select
                     value={newDeptStatus}
                     onChange={(e) => setNewDeptStatus(e.target.value as 'active' | 'inactive')}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none cursor-pointer text-slate-900"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none cursor-pointer text-slate-900 dark:text-slate-100"
                   >
                     <option value="active">Active (Login enabled)</option>
                     <option value="inactive">Inactive (Login disabled)</option>
@@ -3438,20 +3438,20 @@ export default function AdminDashboard({
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Logo URL or Base64 (optional)</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Logo URL or Base64 (optional)</label>
                   <input
                     type="text"
                     placeholder="E.g. https://url/to/logo.png"
                     value={newDeptLogo}
                     onChange={(e) => setNewDeptLogo(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isDeptSubmitting}
-                  className="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-xs uppercase tracking-wider rounded-none shadow-md disabled:opacity-50 cursor-pointer"
+                  className="w-full py-2.5 bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-none shadow-md disabled:opacity-50 cursor-pointer"
                 >
                   {isDeptSubmitting ? (editingDept ? 'Saving Changes...' : 'Establishing Channel...') : (editingDept ? 'Save Channel Changes' : 'Publish Department')}
                 </button>
@@ -3463,38 +3463,38 @@ export default function AdminDashboard({
 
         {/* ----------------- TAB: MANAGE STAFF ----------------- */}
         {activeTab === 'staff' && (
-          <div className="space-y-8 animate-fade-in text-xs text-slate-800">
+          <div className="space-y-8 animate-fade-in text-xs text-slate-800 dark:text-slate-100">
             
             {/* Real-time Status Counters & Search Bar */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 border border-slate-200 p-4">
-              <div className="bg-white p-3 border border-slate-200 shadow-xs">
-                <span className="block text-[9px] uppercase font-black text-slate-400">Total Registered Staff</span>
-                <span className="text-xl font-extrabold text-slate-900">{staffList.length}</span>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-4 rounded-xl">
+              <div className="bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span className="block text-[9px] uppercase font-black text-slate-500 dark:text-slate-400">Total Registered Staff</span>
+                <span className="text-xl font-extrabold text-slate-900 dark:text-white">{staffList.length}</span>
               </div>
-              <div className="bg-white p-3 border border-slate-200 shadow-xs">
-                <span className="block text-[9px] uppercase font-black text-slate-400">Active Staff</span>
-                <span className="text-xl font-extrabold text-emerald-700">{staffList.filter(s => s.status !== 'inactive').length}</span>
+              <div className="bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span className="block text-[9px] uppercase font-black text-slate-500 dark:text-slate-400">Active Staff</span>
+                <span className="text-xl font-extrabold text-emerald-700 dark:text-emerald-400">{staffList.filter(s => s.status !== 'inactive').length}</span>
               </div>
               
               {/* Search input */}
-              <div className="flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
-                <label className="text-[9px] uppercase font-black text-slate-400 mb-1">Search Staff Directory</label>
+              <div className="flex flex-col justify-center bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <label className="text-[9px] uppercase font-black text-slate-500 dark:text-slate-400 mb-1">Search Staff Directory</label>
                 <input
                   type="text"
                   placeholder="Search by name, ID or email..."
                   value={staffSearchQuery}
                   onChange={(e) => setStaffSearchQuery(e.target.value)}
-                  className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none text-slate-900 font-mono"
+                  className="w-full text-xs py-1 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-mono"
                 />
               </div>
 
               {/* Department filter */}
-              <div className="flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
-                <label className="text-[9px] uppercase font-black text-slate-400 mb-1">Filter by Department</label>
+              <div className="flex flex-col justify-center bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <label className="text-[9px] uppercase font-black text-slate-500 dark:text-slate-400 mb-1">Filter by Department</label>
                 <select
                   value={staffFilterDept}
                   onChange={(e) => setStaffFilterDept(e.target.value)}
-                  className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none cursor-pointer text-slate-850 font-mono"
+                  className="w-full text-xs py-1 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none cursor-pointer text-slate-800 dark:text-slate-100 font-mono"
                 >
                   <option value="">All Departments</option>
                   {departments.map((dept) => (
@@ -3507,10 +3507,10 @@ export default function AdminDashboard({
             <div className="grid lg:grid-cols-12 gap-8 items-start">
               
               {/* Left Side: Staff Registry */}
-              <div className="lg:col-span-8 bg-white border border-slate-200 p-6 space-y-4">
-                <div className="flex justify-between items-center border-b pb-3">
-                  <h3 className="font-extrabold text-sm uppercase text-slate-900 tracking-tight flex items-center gap-2">
-                    <Users className="w-5 h-5 text-blue-900" />
+              <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 rounded-xl">
+                <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
+                  <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                    <Users className="w-5 h-5 text-blue-900 dark:text-blue-400" />
                     Department Staff Registry
                   </h3>
                 </div>
@@ -3518,7 +3518,7 @@ export default function AdminDashboard({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 uppercase tracking-wider font-extrabold text-[10px] text-slate-455">
+                      <tr className="border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider font-extrabold text-[10px] text-slate-500 dark:text-slate-400">
                         <th className="py-2.5">Staff Member</th>
                         <th className="py-2.5">Employee ID</th>
                         <th className="py-2.5">Contact Details</th>
@@ -3527,7 +3527,7 @@ export default function AdminDashboard({
                         <th className="py-2.5 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-150">
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                       {staffList
                         .filter(s => {
                           const matchesDept = !staffFilterDept || s.departmentKey === staffFilterDept;
@@ -3543,24 +3543,24 @@ export default function AdminDashboard({
                           const filteredDept = departments.find(d => d.key === staff.departmentKey);
                           
                           return (
-                            <tr key={staff.id} className="hover:bg-slate-50 transition-colors">
+                            <tr key={staff.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                               <td className="py-3 pr-2">
-                                <div className="font-bold text-slate-900">{staff.name}</div>
-                                <div className="text-[10px] text-slate-500">{staff.designation || 'Staff'}</div>
+                                <div className="font-bold text-slate-900 dark:text-white">{staff.name}</div>
+                                <div className="text-[10px] text-slate-500 dark:text-slate-400">{staff.designation || 'Staff'}</div>
                               </td>
-                              <td className="py-3 font-mono text-[11px] pr-2 text-slate-800">
+                              <td className="py-3 font-mono text-[11px] pr-2 text-slate-800 dark:text-slate-200">
                                 {staff.employeeId || 'N/A'}
                               </td>
-                              <td className="py-3 pr-2 space-y-0.5 text-slate-700">
+                              <td className="py-3 pr-2 space-y-0.5 text-slate-700 dark:text-slate-300">
                                 <div>{staff.email}</div>
-                                {staff.phone && <div className="text-[10px] text-slate-500 font-mono">{staff.phone}</div>}
+                                {staff.phone && <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{staff.phone}</div>}
                               </td>
                               <td className="py-3 pr-2 space-y-1">
-                                <span className="bg-blue-50 text-blue-900 border border-blue-200 font-bold px-1.5 py-0.5 text-[9.5px] uppercase font-mono inline-block">
+                                <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-bold px-1.5 py-0.5 text-[9.5px] uppercase font-mono inline-block">
                                   {filteredDept ? filteredDept.name : staff.departmentKey}
                                 </span>
                                 {staff.subDepartmentName && (
-                                  <div className="text-[10px] font-semibold text-indigo-700">
+                                  <div className="text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
                                     Unit: {staff.subDepartmentName}
                                   </div>
                                 )}
@@ -3568,8 +3568,8 @@ export default function AdminDashboard({
                               <td className="py-3 pr-2">
                                 <span className={`px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase border rounded-xs ${
                                   staff.status === 'inactive' 
-                                    ? 'bg-rose-100 text-rose-800 border-rose-200' 
-                                    : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                                    ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800' 
+                                    : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                                 }`}>
                                   {staff.status || 'active'}
                                 </span>
@@ -3578,13 +3578,13 @@ export default function AdminDashboard({
                                 <div className="flex items-center justify-end gap-1.5">
                                   <button
                                     onClick={() => startEditStaff(staff)}
-                                    className="py-1 px-2 text-blue-850 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[10px] font-bold uppercase cursor-pointer"
+                                    className="py-1 px-2 text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 text-[10px] font-bold uppercase cursor-pointer"
                                   >
                                     Edit
                                   </button>
                                   <button
                                     onClick={() => handleDeleteStaff(staff.id, staff.name)}
-                                    className="py-1 px-2 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[10px] font-bold uppercase cursor-pointer"
+                                    className="py-1 px-2 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 text-[10px] font-bold uppercase cursor-pointer"
                                   >
                                     Delete
                                   </button>
@@ -3606,16 +3606,16 @@ export default function AdminDashboard({
               </div>
 
               {/* Right Side: Create or Edit Staff Form */}
-              <div className="lg:col-span-4 bg-white border border-slate-200 p-6 space-y-4 shadow-sm">
-                <div className="flex justify-between items-center border-b pb-2">
-                  <h3 className="font-extrabold text-sm uppercase text-blue-900">
+              <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm rounded-xl">
+                <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
+                  <h3 className="font-extrabold text-sm uppercase text-blue-900 dark:text-blue-400">
                     {editingStaffId ? 'Edit Staff Profile' : 'Register New Staff'}
                   </h3>
                   {editingStaffId && (
                     <button
                       type="button"
                       onClick={cancelEditStaff}
-                      className="text-[10px] uppercase font-bold text-slate-500 hover:text-slate-900 hover:underline cursor-pointer"
+                      className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline cursor-pointer"
                     >
                       Cancel Edit
                     </button>
@@ -3624,54 +3624,54 @@ export default function AdminDashboard({
                 
                 <form onSubmit={handleSaveStaff} className="space-y-4">
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Full Name</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Full Name</label>
                     <input
                       type="text"
                       required
                       placeholder="E.g. Dr. Robert Vance"
                       value={newStaffName}
                       onChange={(e) => setNewStaffName(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Employee ID (unique)</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Employee ID (unique)</label>
                     <input
                       type="text"
                       required
                       placeholder="E.g. EMP-2026-99"
                       value={newStaffEmployeeId}
                       onChange={(e) => setNewStaffEmployeeId(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Official Email</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Official Email</label>
                     <input
                       type="email"
                       required
                       placeholder="E.g. robert@campusconnect.edu"
                       value={newStaffEmail}
                       onChange={(e) => setNewStaffEmail(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Phone Number</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Phone Number</label>
                     <input
                       type="text"
                       placeholder="E.g. +1 (555) 0199"
                       value={newStaffPhone}
                       onChange={(e) => setNewStaffPhone(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Assigned Department</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Assigned Department</label>
                     <select
                       required
                       value={newStaffDept}
@@ -3679,7 +3679,7 @@ export default function AdminDashboard({
                         setNewStaffDept(e.target.value);
                         setNewStaffSubDeptId('');
                       }}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none cursor-pointer text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none cursor-pointer text-slate-900 dark:text-slate-100"
                     >
                       <option value="" disabled>-- Select Department --</option>
                       {departments.map((dept) => (
@@ -3692,13 +3692,13 @@ export default function AdminDashboard({
 
                   {newStaffDept && subDepartments.filter(s => s.departmentKey === newStaffDept && s.status !== 'inactive').length > 0 && (
                     <div>
-                      <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">
+                      <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">
                         Sub-Department Unit Scope (Optional)
                       </label>
                       <select
                         value={newStaffSubDeptId}
                         onChange={(e) => setNewStaffSubDeptId(e.target.value)}
-                        className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none cursor-pointer text-slate-900"
+                        className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none cursor-pointer text-slate-900 dark:text-slate-100"
                       >
                         <option value="">All Sub-Departments (Main Dept Access)</option>
                         {subDepartments
@@ -3713,23 +3713,23 @@ export default function AdminDashboard({
                   )}
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Designation / Role Description</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Designation / Role Description</label>
                     <input
                       type="text"
                       required
                       placeholder="E.g. Senior Librarian"
                       value={newStaffDesignation}
                       onChange={(e) => setNewStaffDesignation(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Employment Status</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Employment Status</label>
                     <select
                       value={newStaffStatus}
                       onChange={(e) => setNewStaffStatus(e.target.value as 'active' | 'inactive')}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none cursor-pointer text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none cursor-pointer text-slate-900 dark:text-slate-100"
                     >
                       <option value="active">Active (On Duty)</option>
                       <option value="inactive">Inactive (Suspended)</option>
@@ -3739,7 +3739,7 @@ export default function AdminDashboard({
                   <button
                     type="submit"
                     disabled={isStaffSubmitting}
-                    className="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-xs uppercase tracking-wider rounded-none shadow-md disabled:opacity-50 cursor-pointer"
+                    className="w-full py-2.5 bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-none shadow-md disabled:opacity-50 cursor-pointer"
                   >
                     {isStaffSubmitting ? 'Processing...' : (editingStaffId ? 'Update Staff Member' : 'Register Staff Member')}
                   </button>
@@ -3749,22 +3749,22 @@ export default function AdminDashboard({
             </div>
 
             {/* Bottom Row: Full-width live security logs and audit trails */}
-            <div className="bg-white border border-slate-200 p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-2">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 rounded-xl">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-2">
                 <div>
-                  <h3 className="font-extrabold text-sm uppercase text-slate-900 tracking-tight flex items-center gap-1.5 font-mono">
-                    <Activity className="w-4 h-4 text-slate-700" />
+                  <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white tracking-tight flex items-center gap-1.5 font-mono">
+                    <Activity className="w-4 h-4 text-slate-700 dark:text-slate-300" />
                     Administrative Security Audit Logs
                   </h3>
-                  <p className="text-[10px] text-slate-400">Chronological history of account adjustments, credential resets, lockouts, and compliance.</p>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400">Chronological history of account adjustments, credential resets, lockouts, and compliance.</p>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] text-slate-450 uppercase font-extrabold">Filter action:</span>
+                  <span className="text-[9px] text-slate-500 dark:text-slate-400 uppercase font-extrabold">Filter action:</span>
                   <select
                     value={auditFilterAction}
                     onChange={(e) => setAuditFilterAction(e.target.value)}
-                    className="text-[11px] py-1 px-2 border border-slate-200 bg-white shadow-xs rounded-none outline-none cursor-pointer text-slate-750"
+                    className="text-[11px] py-1 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 shadow-xs rounded-none outline-none cursor-pointer text-slate-700 dark:text-slate-200"
                   >
                     <option value="">All Security Events</option>
                     <option value="CREATE_STUDENT">CREATE_STUDENT</option>
@@ -3787,10 +3787,10 @@ export default function AdminDashboard({
                 </div>
               </div>
 
-              <div className="overflow-x-auto max-h-[300px] overflow-y-auto border border-slate-150">
-                <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-50 sticky top-0 border-b border-slate-200">
-                    <tr className="uppercase tracking-wider font-extrabold text-[9px] text-slate-455">
+              <div className="overflow-x-auto max-h-[300px] overflow-y-auto border border-slate-200 dark:border-slate-800">
+                <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
+                  <thead className="bg-slate-50 dark:bg-slate-800 sticky top-0 border-b border-slate-200 dark:border-slate-700">
+                    <tr className="uppercase tracking-wider font-extrabold text-[9px] text-slate-500 dark:text-slate-400">
                       <th className="py-2.5 px-3">Date & Time</th>
                       <th className="py-2.5 px-3">Administrator</th>
                       <th className="py-2.5 px-3">Action type</th>
@@ -3799,31 +3799,31 @@ export default function AdminDashboard({
                       <th className="py-2.5 px-3 font-mono">Terminal IP</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-150 font-sans text-[11px]">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-sans text-[11px]">
                     {auditLogs
                       .filter(log => !auditFilterAction || log.actionType === auditFilterAction)
                       .map((log) => {
-                        let actionBadgeColor = 'bg-slate-100 text-slate-800 border-slate-200';
-                        if (log.actionType === 'CREATE_OFFICER' || log.actionType === 'CREATE_STUDENT' || log.actionType === 'CREATE_STAFF' || log.actionType === 'ENABLE_STUDENT' || log.actionType === 'ENABLE_OFFICER') actionBadgeColor = 'bg-green-100 text-green-800 border-green-200';
-                        else if (log.actionType === 'RESET_PASSWORD' || log.actionType === 'RESET_STUDENT_PASSWORD' || log.actionType === 'UPDATE_STUDENT' || log.actionType === 'UPDATE_STAFF') actionBadgeColor = 'bg-blue-100 text-blue-800 border-blue-200';
-                        else if (log.actionType === 'DISABLE_OFFICER' || log.actionType === 'DISABLE_STUDENT' || log.actionType === 'DELETE_STUDENT' || log.actionType === 'DELETE_STAFF') actionBadgeColor = 'bg-red-100 text-red-800 border-red-200';
-                        else if (log.actionType === 'UNLOCK_OFFICER') actionBadgeColor = 'bg-amber-100 text-amber-800 border-amber-200';
-                        else if (log.actionType === 'FORCE_CHANGE_PASSWORD') actionBadgeColor = 'bg-purple-100 text-purple-800 border-purple-200';
+                        let actionBadgeColor = 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700';
+                        if (log.actionType === 'CREATE_OFFICER' || log.actionType === 'CREATE_STUDENT' || log.actionType === 'CREATE_STAFF' || log.actionType === 'ENABLE_STUDENT' || log.actionType === 'ENABLE_OFFICER') actionBadgeColor = 'bg-green-100 dark:bg-emerald-950/60 text-green-800 dark:text-emerald-300 border-green-200 dark:border-emerald-800';
+                        else if (log.actionType === 'RESET_PASSWORD' || log.actionType === 'RESET_STUDENT_PASSWORD' || log.actionType === 'UPDATE_STUDENT' || log.actionType === 'UPDATE_STAFF') actionBadgeColor = 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+                        else if (log.actionType === 'DISABLE_OFFICER' || log.actionType === 'DISABLE_STUDENT' || log.actionType === 'DELETE_STUDENT' || log.actionType === 'DELETE_STAFF') actionBadgeColor = 'bg-red-100 dark:bg-rose-950/60 text-red-800 dark:text-rose-300 border-red-200 dark:border-rose-800';
+                        else if (log.actionType === 'UNLOCK_OFFICER') actionBadgeColor = 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+                        else if (log.actionType === 'FORCE_CHANGE_PASSWORD') actionBadgeColor = 'bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-800';
 
                         return (
-                          <tr key={log.id} className="hover:bg-slate-50 transition-colors">
-                            <td className="py-2 px-3 whitespace-nowrap text-slate-500 text-[10.5px]">
+                          <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                            <td className="py-2 px-3 whitespace-nowrap text-slate-500 dark:text-slate-400 text-[10.5px]">
                               {new Date(log.timestamp).toLocaleString()}
                             </td>
-                            <td className="py-2 px-3 font-bold text-slate-800">{log.adminName}</td>
+                            <td className="py-2 px-3 font-bold text-slate-800 dark:text-slate-100">{log.adminName}</td>
                             <td className="py-2 px-3">
                               <span className={`px-1.5 py-0.2 text-[8.5px] font-extrabold uppercase tracking-wide border rounded-sm ${actionBadgeColor}`}>
                                 {log.actionType}
                               </span>
                             </td>
-                            <td className="py-2 px-3 uppercase font-bold text-blue-900 font-mono text-[10px]">{log.departmentKey || 'ALL'}</td>
-                            <td className="py-2 px-3 text-slate-600 max-w-[280px] truncate" title={log.details}>{log.details}</td>
-                            <td className="py-2 px-3 font-mono text-[10px] text-slate-400">{log.ipAddress || '127.0.0.1'}</td>
+                            <td className="py-2 px-3 uppercase font-bold text-blue-900 dark:text-blue-400 font-mono text-[10px]">{log.departmentKey || 'ALL'}</td>
+                            <td className="py-2 px-3 text-slate-600 dark:text-slate-300 max-w-[280px] truncate" title={log.details}>{log.details}</td>
+                            <td className="py-2 px-3 font-mono text-[10px] text-slate-500 dark:text-slate-400">{log.ipAddress || '127.0.0.1'}</td>
                           </tr>
                         );
                       })}
@@ -3844,25 +3844,25 @@ export default function AdminDashboard({
 
         {/* ----------------- TAB: ENROLLED STUDENTS ----------------- */}
         {activeTab === 'students' && (
-          <div className="space-y-8 animate-fade-in text-xs text-slate-800">
+          <div className="space-y-8 animate-fade-in text-xs text-slate-800 dark:text-slate-100">
             
             {/* Summary Metrics & Filter Toolbar */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 bg-slate-50 border border-slate-200 p-4">
-              <div className="md:col-span-2 bg-white p-3 border border-slate-200 shadow-xs">
-                <span className="block text-[9px] uppercase font-black text-slate-400">Total Enrolled</span>
-                <span className="text-xl font-extrabold text-slate-900 tabular-nums">{studentList.length}</span>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-4 rounded-xl">
+              <div className="md:col-span-2 bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span className="block text-[9px] uppercase font-black text-slate-500 dark:text-slate-400">Total Enrolled</span>
+                <span className="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">{studentList.length}</span>
               </div>
-              <div className="md:col-span-2 bg-white p-3 border border-slate-200 shadow-xs">
-                <span className="block text-[9px] uppercase font-black text-slate-400">Active Access</span>
-                <span className="text-xl font-extrabold text-emerald-700 tabular-nums">{studentList.filter(s => !s.disabled).length}</span>
+              <div className="md:col-span-2 bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span className="block text-[9px] uppercase font-black text-slate-500 dark:text-slate-400">Active Access</span>
+                <span className="text-xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">{studentList.filter(s => !s.disabled).length}</span>
               </div>
-              <div className="md:col-span-2 bg-white p-3 border border-slate-200 shadow-xs">
-                <span className="block text-[9px] uppercase font-black text-slate-400">Disabled</span>
-                <span className="text-xl font-extrabold text-rose-700 tabular-nums">{studentList.filter(s => Boolean(s.disabled)).length}</span>
+              <div className="md:col-span-2 bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <span className="block text-[9px] uppercase font-black text-slate-500 dark:text-slate-400">Disabled</span>
+                <span className="text-xl font-extrabold text-rose-700 dark:text-rose-400 tabular-nums">{studentList.filter(s => Boolean(s.disabled)).length}</span>
               </div>
 
-              <div className="md:col-span-6 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
-                <label className="text-[9px] uppercase font-black text-slate-400 mb-1 flex items-center gap-1">
+              <div className="md:col-span-6 flex flex-col justify-center bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <label className="text-[9px] uppercase font-black text-slate-500 dark:text-slate-400 mb-1 flex items-center gap-1">
                   <Search className="w-3 h-3" /> Search Student Directory
                 </label>
                 <input
@@ -3870,16 +3870,16 @@ export default function AdminDashboard({
                   placeholder="Search by name, enrollment ID, course, department, email or phone..."
                   value={studentSearchQuery}
                   onChange={(e) => setStudentSearchQuery(e.target.value)}
-                  className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none text-slate-900 font-mono"
+                  className="w-full text-xs py-1 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 font-mono"
                 />
               </div>
 
-              <div className="md:col-span-4 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
-                <label className="text-[9px] uppercase font-black text-slate-400 mb-1">Academic Department</label>
+              <div className="md:col-span-4 flex flex-col justify-center bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <label className="text-[9px] uppercase font-black text-slate-500 dark:text-slate-400 mb-1">Academic Department</label>
                 <select
                   value={studentDeptFilter}
                   onChange={(e) => setStudentDeptFilter(e.target.value)}
-                  className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none cursor-pointer text-slate-850"
+                  className="w-full text-xs py-1 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none cursor-pointer text-slate-800 dark:text-slate-100"
                 >
                   <option value="all">All Departments</option>
                   {Array.from(
@@ -3903,12 +3903,12 @@ export default function AdminDashboard({
                 </select>
               </div>
 
-              <div className="md:col-span-4 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
-                <label className="text-[9px] uppercase font-black text-slate-400 mb-1">Course / Program</label>
+              <div className="md:col-span-4 flex flex-col justify-center bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <label className="text-[9px] uppercase font-black text-slate-500 dark:text-slate-400 mb-1">Course / Program</label>
                 <select
                   value={studentCourseFilter}
                   onChange={(e) => setStudentCourseFilter(e.target.value)}
-                  className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none cursor-pointer text-slate-850"
+                  className="w-full text-xs py-1 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none cursor-pointer text-slate-800 dark:text-slate-100"
                 >
                   <option value="all">All Courses</option>
                   {Array.from(
@@ -3924,12 +3924,12 @@ export default function AdminDashboard({
                 </select>
               </div>
 
-              <div className="md:col-span-4 flex flex-col justify-center bg-white p-3 border border-slate-200 shadow-xs">
-                <label className="text-[9px] uppercase font-black text-slate-400 mb-1">Account Status</label>
+              <div className="md:col-span-4 flex flex-col justify-center bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+                <label className="text-[9px] uppercase font-black text-slate-500 dark:text-slate-400 mb-1">Account Status</label>
                 <select
                   value={studentStatusFilter}
                   onChange={(e) => setStudentStatusFilter(e.target.value as 'all' | 'active' | 'disabled')}
-                  className="w-full text-xs py-1 px-2 border border-slate-250 bg-white outline-none cursor-pointer text-slate-850 font-mono"
+                  className="w-full text-xs py-1 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 outline-none cursor-pointer text-slate-800 dark:text-slate-100 font-mono"
                 >
                   <option value="all">All Students</option>
                   <option value="active">Active Only</option>
@@ -3941,21 +3941,21 @@ export default function AdminDashboard({
             <div className="grid lg:grid-cols-12 gap-8 items-start">
 
               {/* Left Side: Verified Enrolled Student Directory */}
-              <div className="lg:col-span-8 bg-white border border-slate-200 p-6 space-y-4">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b pb-3">
+              <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 rounded-xl">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
                   <div>
-                    <h3 className="font-extrabold text-sm uppercase text-slate-900 tracking-tight flex items-center gap-2">
-                      <UserCheck className="w-5 h-5 text-blue-900" />
+                    <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                      <UserCheck className="w-5 h-5 text-blue-900 dark:text-blue-400" />
                       Verified Institutional Student Directory
                     </h3>
-                    <p className="text-[10px] text-slate-500 mt-0.5">
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
                       Public self-registration is disabled. Only verified institutional student accounts enrolled by an administrator can sign in.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={fetchStudents}
-                    className="py-1.5 px-3 bg-slate-100 hover:bg-slate-200 border border-slate-250 text-[10px] font-bold uppercase text-slate-700 flex items-center gap-1.5 cursor-pointer shrink-0"
+                    className="py-1.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[10px] font-bold uppercase text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <RefreshCw className="w-3 h-3" /> Refresh
                   </button>
@@ -3964,7 +3964,7 @@ export default function AdminDashboard({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 uppercase tracking-wider font-extrabold text-[10px] text-slate-455">
+                      <tr className="border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider font-extrabold text-[10px] text-slate-500 dark:text-slate-400">
                         <th className="py-2.5 pr-2">Enrollment ID</th>
                         <th className="py-2.5 pr-2">Student Name</th>
                         <th className="py-2.5 pr-2">Course & Department</th>
@@ -3973,7 +3973,7 @@ export default function AdminDashboard({
                         <th className="py-2.5 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-150">
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                       {(() => {
                         const q = studentSearchQuery.toLowerCase().trim();
                         const filteredStudents = studentList.filter(stud => {
@@ -4016,37 +4016,37 @@ export default function AdminDashboard({
                           const resolvedDeptName = (stud.departmentName || stud.departmentKey || '').trim();
 
                           return (
-                            <tr key={stud.id} className={`hover:bg-slate-50 transition-colors ${editingStudentId === stud.id ? 'bg-blue-50/40' : ''}`}>
+                            <tr key={stud.id} className={`hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors ${editingStudentId === stud.id ? 'bg-blue-50/40 dark:bg-blue-950/30' : ''}`}>
                               <td className="py-3 pr-2 align-top">
-                                <span className="bg-blue-50 text-blue-900 border border-blue-200 font-mono font-black px-2 py-0.5 text-[11px] uppercase inline-block">
+                                <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-mono font-black px-2 py-0.5 text-[11px] uppercase inline-block">
                                   {stud.enrollmentNumber}
                                 </span>
                               </td>
                               <td className="py-3 pr-2 align-top">
-                                <div className="font-bold text-slate-900">{stud.name}</div>
+                                <div className="font-bold text-slate-900 dark:text-white">{stud.name}</div>
                                 {stud.createdAt && (
-                                  <div className="text-[10px] text-slate-400 font-mono mt-0.5 tabular-nums">
+                                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5 tabular-nums">
                                     Enrolled {new Date(stud.createdAt).toLocaleDateString()}
                                   </div>
                                 )}
                               </td>
                               <td className="py-3 pr-2 align-top">
-                                <div className="font-semibold text-slate-800">
+                                <div className="font-semibold text-slate-800 dark:text-slate-200">
                                   {stud.course || <span className="text-slate-400 font-normal">Not Specified</span>}
                                 </div>
-                                <div className="text-[10.5px] text-slate-500 mt-0.5">
+                                <div className="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">
                                   {resolvedDeptName || <span className="text-slate-400">Unassigned Department</span>}
                                 </div>
                               </td>
                               <td className="py-3 pr-2 align-top space-y-0.5">
-                                <div className="font-mono text-slate-700">{stud.email}</div>
-                                <div className="font-mono text-[10px] text-slate-500 tabular-nums">{stud.contactNumber || 'N/A'}</div>
+                                <div className="font-mono text-slate-700 dark:text-slate-300">{stud.email}</div>
+                                <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">{stud.contactNumber || 'N/A'}</div>
                               </td>
                               <td className="py-3 pr-2 align-top">
                                 <span className={`px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase border rounded-xs inline-block ${
                                   stud.disabled
-                                    ? 'bg-rose-100 text-rose-800 border-rose-200'
-                                    : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                                    ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                                    : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                                 }`}>
                                   {stud.disabled ? 'Disabled' : 'Active'}
                                 </span>
@@ -4056,7 +4056,7 @@ export default function AdminDashboard({
                                   <button
                                     type="button"
                                     onClick={() => startEditStudent(stud)}
-                                    className="py-1 px-2 text-blue-850 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
+                                    className="py-1 px-2 text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
                                     title="Edit student details"
                                   >
                                     <Edit3 className="w-3 h-3" /> Edit
@@ -4069,7 +4069,7 @@ export default function AdminDashboard({
                                       setStudentResetShowPassword(false);
                                       setStudentResetSendEmail(false);
                                     }}
-                                    className="py-1 px-2 text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
+                                    className="py-1 px-2 text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
                                     title="Reset student password"
                                   >
                                     <Key className="w-3 h-3" /> Reset Key
@@ -4079,8 +4079,8 @@ export default function AdminDashboard({
                                     onClick={() => handleToggleDisableStudent(stud)}
                                     className={`py-1 px-2 border text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1 ${
                                       stud.disabled
-                                        ? 'text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'
-                                        : 'text-slate-700 bg-slate-100 hover:bg-slate-200 border-slate-300'
+                                        ? 'text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border-emerald-200 dark:border-emerald-800'
+                                        : 'text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-700'
                                     }`}
                                     title={stud.disabled ? 'Re-enable student login' : 'Temporarily disable student login'}
                                   >
@@ -4089,7 +4089,7 @@ export default function AdminDashboard({
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteStudent(stud.id, stud.name)}
-                                    className="py-1 px-2 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
+                                    className="py-1 px-2 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 text-[10px] font-bold uppercase cursor-pointer inline-flex items-center gap-1"
                                     title="Delete student record permanently"
                                   >
                                     <Trash2 className="w-3 h-3" /> Revoke
@@ -4106,16 +4106,16 @@ export default function AdminDashboard({
               </div>
 
               {/* Right Side: Register or Edit Student Form */}
-              <div className="lg:col-span-4 bg-white border border-slate-200 p-6 space-y-4 shadow-sm">
-                <div className="flex justify-between items-center border-b pb-2">
-                  <h3 className="font-extrabold text-sm uppercase text-blue-900">
+              <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm rounded-xl">
+                <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2">
+                  <h3 className="font-extrabold text-sm uppercase text-blue-900 dark:text-blue-400">
                     {editingStudentId ? 'Edit Student Profile' : 'Register New Student'}
                   </h3>
                   {editingStudentId && (
                     <button
                       type="button"
                       onClick={resetStudentForm}
-                      className="text-[10px] uppercase font-bold text-slate-500 hover:text-slate-900 hover:underline cursor-pointer"
+                      className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline cursor-pointer"
                     >
                       Cancel Edit
                     </button>
@@ -4124,55 +4124,55 @@ export default function AdminDashboard({
 
                 <form onSubmit={handleSaveStudent} className="space-y-4">
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Full Name</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Full Name</label>
                     <input
                       type="text"
                       required
                       placeholder="E.g. Priya Sharma"
                       value={studName}
                       onChange={(e) => setStudName(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Enrollment Number (Unique)</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Enrollment Number (Unique)</label>
                     <input
                       type="text"
                       required
                       placeholder="E.g. STU2026-001"
                       value={studEnrollment}
                       onChange={(e) => setStudEnrollment(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono uppercase text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono uppercase text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Official College Email</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Official College Email</label>
                     <input
                       type="email"
                       required
                       placeholder="E.g. priya.sharma@institution.edu"
                       value={studEmail}
                       onChange={(e) => setStudEmail(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Contact Phone Number</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Contact Phone Number</label>
                     <input
                       type="text"
                       required
                       placeholder="E.g. +91 9876543210"
                       value={studContact}
                       onChange={(e) => setStudContact(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Course / Program</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Course / Program</label>
                     <select
                       required
                       value={studCourse}
@@ -4182,7 +4182,7 @@ export default function AdminDashboard({
                           setStudCustomCourse('');
                         }
                       }}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none cursor-pointer text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none cursor-pointer text-slate-900 dark:text-slate-100"
                     >
                       <option value="">-- Select Course / Program --</option>
                       {STANDARD_STUDENT_COURSES.map(courseOption => (
@@ -4200,33 +4200,33 @@ export default function AdminDashboard({
                         placeholder="E.g. B.Tech CSE (AI & ML)"
                         value={studCustomCourse}
                         onChange={(e) => setStudCustomCourse(e.target.value)}
-                        className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none text-slate-900 mt-2"
+                        className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 mt-2"
                       />
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Academic Department</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Academic Department</label>
                     <input
                       type="text"
                       required
                       placeholder="E.g. Computer Science & Engineering"
                       value={studDepartmentName}
                       onChange={(e) => setStudDepartmentName(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                   </div>
 
                   {!editingStudentId && (
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-455 tracking-wider">Initial Access Password</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 tracking-wider">Initial Access Password</label>
                         <div className="flex items-center gap-2">
                           {studPassword && (
                             <button
                               type="button"
                               onClick={() => handleCopyPassword(studPassword, 'create')}
-                              className="text-[10px] font-bold text-slate-600 hover:text-blue-900 uppercase inline-flex items-center gap-1 cursor-pointer"
+                              className="text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:text-blue-900 dark:hover:text-blue-400 uppercase inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Copy className="w-3 h-3" /> {copiedStudentPass === 'create' ? 'Copied' : 'Copy'}
                             </button>
@@ -4237,7 +4237,7 @@ export default function AdminDashboard({
                               setStudPassword(generateSecureStudentPassword());
                               setStudShowPassword(true);
                             }}
-                            className="text-[10px] font-bold text-blue-800 hover:text-blue-950 uppercase inline-flex items-center gap-1 cursor-pointer"
+                            className="text-[10px] font-bold text-blue-800 dark:text-blue-400 hover:text-blue-950 dark:hover:text-blue-300 uppercase inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Sparkles className="w-3 h-3" /> Generate
                           </button>
@@ -4251,12 +4251,12 @@ export default function AdminDashboard({
                           placeholder="Minimum 6 characters"
                           value={studPassword}
                           onChange={(e) => setStudPassword(e.target.value)}
-                          className="w-full text-xs py-2 pl-3 pr-9 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                          className="w-full text-xs py-2 pl-3 pr-9 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                         />
                         <button
                           type="button"
                           onClick={() => setStudShowPassword(prev => !prev)}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                           title={studShowPassword ? 'Hide password' : 'Show password'}
                         >
                           {studShowPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -4266,11 +4266,11 @@ export default function AdminDashboard({
                   )}
 
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-455 mb-1 tracking-wider">Portal Account Status</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Portal Account Status</label>
                     <select
                       value={studStatus}
                       onChange={(e) => setStudStatus(e.target.value as 'active' | 'disabled')}
-                      className="w-full text-xs py-2 px-3 border border-slate-250 bg-slate-50 outline-none cursor-pointer text-slate-900"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none cursor-pointer text-slate-900 dark:text-slate-100"
                     >
                       <option value="active">Active (Login Permitted)</option>
                       <option value="disabled">Disabled (Access Suspended)</option>
@@ -4278,12 +4278,12 @@ export default function AdminDashboard({
                   </div>
 
                   {!editingStudentId && (
-                    <label className="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer select-none pt-1">
+                    <label className="flex items-start gap-2 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer select-none pt-1">
                       <input
                         type="checkbox"
                         checked={studSendEmail}
                         onChange={(e) => setStudSendEmail(e.target.checked)}
-                        className="mt-0.5 rounded border-slate-300 text-blue-900 cursor-pointer"
+                        className="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-blue-900 cursor-pointer"
                       />
                       <span>Send account enrollment notification email (if SMTP/email is configured)</span>
                     </label>
@@ -4292,7 +4292,7 @@ export default function AdminDashboard({
                   <button
                     type="submit"
                     disabled={isStudentSubmitting}
-                    className="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-xs uppercase tracking-wider rounded-none shadow-md disabled:opacity-50 cursor-pointer"
+                    className="w-full py-2.5 bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-none shadow-md disabled:opacity-50 cursor-pointer"
                   >
                     {isStudentSubmitting
                       ? 'Saving Student...'
@@ -4305,22 +4305,22 @@ export default function AdminDashboard({
 
             {/* Reset Student Password Modal */}
             {resettingStudent && (
-              <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
-                <div className="bg-white border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-2xl">
-                  <div className="flex items-start justify-between border-b pb-3">
+              <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 space-y-4 shadow-2xl rounded-xl text-slate-800 dark:text-slate-100">
+                  <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
                     <div>
-                      <h4 className="font-extrabold text-sm uppercase text-slate-900 flex items-center gap-2">
-                        <Key className="w-4 h-4 text-amber-600" />
+                      <h4 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white flex items-center gap-2">
+                        <Key className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                         Reset Student Access Password
                       </h4>
-                      <p className="text-[11px] text-slate-500 mt-1">
-                        Student: <strong className="text-slate-800">{resettingStudent.name}</strong> ({resettingStudent.enrollmentNumber})
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                        Student: <strong className="text-slate-800 dark:text-slate-200">{resettingStudent.name}</strong> ({resettingStudent.enrollmentNumber})
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setResettingStudent(null)}
-                      className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -4329,13 +4329,13 @@ export default function AdminDashboard({
                   <form onSubmit={handleResetStudentPasswordSubmit} className="space-y-4">
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-455 tracking-wider">New Student Password</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 tracking-wider">New Student Password</label>
                         <div className="flex items-center gap-2">
                           {studentResetPassword && (
                             <button
                               type="button"
                               onClick={() => handleCopyPassword(studentResetPassword, 'reset')}
-                              className="text-[10px] font-bold text-slate-600 hover:text-blue-900 uppercase inline-flex items-center gap-1 cursor-pointer"
+                              className="text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:text-blue-900 dark:hover:text-blue-400 uppercase inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Copy className="w-3 h-3" /> {copiedStudentPass === 'reset' ? 'Copied' : 'Copy'}
                             </button>
@@ -4346,7 +4346,7 @@ export default function AdminDashboard({
                               setStudentResetPassword(generateSecureStudentPassword());
                               setStudentResetShowPassword(true);
                             }}
-                            className="text-[10px] font-bold text-blue-800 hover:text-blue-950 uppercase inline-flex items-center gap-1 cursor-pointer"
+                            className="text-[10px] font-bold text-blue-800 dark:text-blue-400 hover:text-blue-950 dark:hover:text-blue-300 uppercase inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Sparkles className="w-3 h-3" /> Generate
                           </button>
@@ -4360,40 +4360,40 @@ export default function AdminDashboard({
                           placeholder="Minimum 6 characters"
                           value={studentResetPassword}
                           onChange={(e) => setStudentResetPassword(e.target.value)}
-                          className="w-full text-xs py-2 pl-3 pr-9 border border-slate-250 bg-slate-50 outline-none font-mono text-slate-900"
+                          className="w-full text-xs py-2 pl-3 pr-9 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                         />
                         <button
                           type="button"
                           onClick={() => setStudentResetShowPassword(prev => !prev)}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                         >
                           {studentResetShowPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                         </button>
                       </div>
                     </div>
 
-                    <label className="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
+                    <label className="flex items-start gap-2 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={studentResetSendEmail}
                         onChange={(e) => setStudentResetSendEmail(e.target.checked)}
-                        className="mt-0.5 rounded border-slate-300 text-blue-900 cursor-pointer"
+                        className="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-blue-900 cursor-pointer"
                       />
                       <span>Notify student at {resettingStudent.email} that their password was updated</span>
                     </label>
 
-                    <div className="flex justify-end gap-2 pt-2 border-t">
+                    <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
                       <button
                         type="button"
                         onClick={() => setResettingStudent(null)}
-                        className="py-2 px-4 border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold uppercase cursor-pointer"
+                        className="py-2 px-4 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold uppercase cursor-pointer"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={isResettingStudentPassword}
-                        className="py-2 px-4 bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
+                        className="py-2 px-4 bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-bold uppercase cursor-pointer disabled:opacity-50"
                       >
                         {isResettingStudentPassword ? 'Updating...' : 'Apply Password Reset'}
                       </button>
@@ -4408,19 +4408,19 @@ export default function AdminDashboard({
 
         {/* ----------------- TAB: MASTER TICKETS LEDGER ----------------- */}
         {activeTab === 'tickets' && (
-          <div className="grid lg:grid-cols-12 gap-8 items-start animate-fade-in text-xs">
+          <div className="grid lg:grid-cols-12 gap-8 items-start animate-fade-in text-xs text-slate-800 dark:text-slate-100">
             
             {/* Tickets Table feed */}
-            <div className="lg:col-span-7 bg-white border border-slate-200 p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b pb-2">
-                <h3 className="font-extrabold text-sm uppercase text-slate-900">Master Ledger Logbook</h3>
+            <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 rounded-xl">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+                <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white">Master Ledger Logbook</h3>
                 
                 <div className="flex items-center gap-2 w-full sm:w-auto">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">Filter Dept:</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide">Filter Dept:</span>
                   <select
                     value={ledgerDeptFilter}
                     onChange={(e) => { setLedgerDeptFilter(e.target.value); setSelectedTicket(null); }}
-                    className="text-[11px] py-1 px-2 border border-slate-200 bg-white shadow-xs rounded-none text-slate-750 outline-none cursor-pointer"
+                    className="text-[11px] py-1 px-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 shadow-xs rounded-none text-slate-700 dark:text-slate-200 outline-none cursor-pointer"
                   >
                     <option value="">All Departments</option>
                     {departments.map((d) => (
@@ -4431,18 +4431,18 @@ export default function AdminDashboard({
               </div>
 
               {/* Dual Subtabs for separation */}
-              <div className="flex border border-slate-200 p-0.5 bg-slate-50 text-[10.5px] font-sans">
+              <div className="flex border border-slate-200 dark:border-slate-800 p-0.5 bg-slate-50 dark:bg-slate-950 text-[10.5px] font-sans">
                 <button
                   type="button"
                   onClick={() => { setLedgerTab('complaints'); setSelectedTicket(null); }}
-                  className={`flex-1 py-1.5 px-3 font-bold uppercase transition select-none ${ledgerTab === 'complaints' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                  className={`flex-1 py-1.5 px-3 font-bold uppercase transition select-none cursor-pointer ${ledgerTab === 'complaints' ? 'bg-blue-900 dark:bg-blue-700 text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                 >
                   Student Complaints ({allTickets.filter(t => t.requestType === 'complaint' && (!ledgerDeptFilter || t.departmentKey === ledgerDeptFilter)).length})
                 </button>
                 <button
                   type="button"
                   onClick={() => { setLedgerTab('help'); setSelectedTicket(null); }}
-                  className={`flex-1 py-1.5 px-3 font-bold uppercase transition select-none ${ledgerTab === 'help' ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                  className={`flex-1 py-1.5 px-3 font-bold uppercase transition select-none cursor-pointer ${ledgerTab === 'help' ? 'bg-blue-900 dark:bg-blue-700 text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
                 >
                   Help Requests ({allTickets.filter(t => t.requestType === 'help' && (!ledgerDeptFilter || t.departmentKey === ledgerDeptFilter)).length})
                 </button>
@@ -4454,28 +4454,28 @@ export default function AdminDashboard({
                 ) : allTickets.filter(t => t.requestType === ledgerTab && (!ledgerDeptFilter || t.departmentKey === ledgerDeptFilter)).length === 0 ? (
                   <p className="py-8 text-center text-slate-400">No tickets found matching current department/type criteria.</p>
                 ) : (
-                  <div className="divide-y divide-slate-150">
+                  <div className="divide-y divide-slate-200 dark:divide-slate-800">
                     {allTickets
                       .filter(t => t.requestType === ledgerTab && (!ledgerDeptFilter || t.departmentKey === ledgerDeptFilter))
                       .map((t) => (
                         <div 
                           key={t.id}
                           onClick={() => setSelectedTicket(t)}
-                          className={`p-4 hover:bg-slate-50 cursor-pointer transition-all flex justify-between items-center gap-4 ${
-                            selectedTicket?.id === t.id ? 'bg-blue-50/50 border-l-4 border-blue-900 font-semibold' : ''
+                          className={`p-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition-all flex justify-between items-center gap-4 ${
+                            selectedTicket?.id === t.id ? 'bg-blue-50/50 dark:bg-blue-950/30 border-l-4 border-blue-900 dark:border-blue-500 font-semibold' : ''
                           }`}
                         >
-                          <div className="truncate space-y-11 animate-fade-in">
+                          <div className="truncate space-y-1 animate-fade-in">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono font-black text-blue-900 uppercase">{t.id}</span>
+                              <span className="font-mono font-black text-blue-900 dark:text-blue-400 uppercase">{t.id}</span>
                               <span className={`text-[9px] font-extrabold px-1.5 py-0.2 border uppercase rounded-xs ${
-                                t.requestType === 'complaint' ? 'bg-rose-50 border-rose-100 text-rose-800' : 'bg-cyan-50 border-cyan-100 text-cyan-800'
+                                t.requestType === 'complaint' ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300' : 'bg-cyan-50 dark:bg-cyan-950/60 border-cyan-200 dark:border-cyan-800 text-cyan-800 dark:text-cyan-300'
                               }`}>
                                 {t.requestType}
                               </span>
                             </div>
-                            <h4 className="font-bold text-slate-900 text-xs truncate">{t.subject}</h4>
-                            <span className="text-[10px] text-slate-450 block font-mono">
+                            <h4 className="font-bold text-slate-900 dark:text-white text-xs truncate">{t.subject}</h4>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-mono">
                               Dept: {getDepartmentName(t.departmentKey)} ({t.departmentKey.toUpperCase()}) • Student: {t.studentName}
                             </span>
                           </div>
@@ -4495,31 +4495,31 @@ export default function AdminDashboard({
             {/* Ticket details sidebar */}
             <div className="lg:col-span-5">
               {selectedTicket ? (
-                <div className="bg-white border-2 border-slate-950 p-6 shadow-md space-y-5">
-                  <div className="flex justify-between items-start pb-3 border-b border-slate-150">
+                <div className="bg-white dark:bg-slate-900 border-2 border-slate-950 dark:border-slate-700 p-6 shadow-md space-y-5 rounded-xl">
+                  <div className="flex justify-between items-start pb-3 border-b border-slate-200 dark:border-slate-800">
                     <div>
-                      <span className="text-[10px] font-black uppercase text-blue-900 tracking-wider">GRIEVANCE RECORD SHEET</span>
-                      <h4 className="text-sm font-black text-slate-900 mt-1">{selectedTicket.subject}</h4>
-                      <p className="text-[11px] font-mono text-slate-400 mt-0.5">Reference: {selectedTicket.id}</p>
+                      <span className="text-[10px] font-black uppercase text-blue-900 dark:text-blue-400 tracking-wider">GRIEVANCE RECORD SHEET</span>
+                      <h4 className="text-sm font-black text-slate-900 dark:text-white mt-1">{selectedTicket.subject}</h4>
+                      <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">Reference: {selectedTicket.id}</p>
                     </div>
-                    <button onClick={() => setSelectedTicket(null)} className="p-1 text-slate-400 hover:text-slate-600">✕</button>
+                    <button onClick={() => setSelectedTicket(null)} className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">✕</button>
                   </div>
 
                   {/* Student identifiers block */}
-                  <div className="bg-slate-100 p-3 border border-slate-200 space-y-1.5 leading-relaxed">
-                    <span className="text-[9px] uppercase font-black text-slate-455 block">Student Submitter Profile</span>
-                    <div className="grid grid-cols-2 gap-2 text-[11px]">
-                      <div>Name: <strong className="text-slate-800">{selectedTicket.studentName}</strong></div>
-                      <div>ID: <strong className="text-slate-800 uppercase font-mono">{selectedTicket.enrollmentNumber}</strong></div>
-                      <div>Phone: <a href={`tel:${selectedTicket.contactNumber}`} className="text-blue-900 font-bold hover:underline font-mono">{selectedTicket.contactNumber}</a></div>
-                      <div>E-mail: <span className="text-slate-500 font-mono select-all truncate">{selectedTicket.studentId}@campusconnect.edu</span></div>
+                  <div className="bg-slate-100 dark:bg-slate-950/60 p-3 border border-slate-200 dark:border-slate-800 space-y-1.5 leading-relaxed">
+                    <span className="text-[9px] uppercase font-black text-slate-500 dark:text-slate-400 block">Student Submitter Profile</span>
+                    <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                      <div>Name: <strong className="text-slate-800 dark:text-white">{selectedTicket.studentName}</strong></div>
+                      <div>ID: <strong className="text-slate-800 dark:text-white uppercase font-mono">{selectedTicket.enrollmentNumber}</strong></div>
+                      <div>Phone: <a href={`tel:${selectedTicket.contactNumber}`} className="text-blue-900 dark:text-blue-400 font-bold hover:underline font-mono">{selectedTicket.contactNumber}</a></div>
+                      <div>E-mail: <span className="text-slate-500 dark:text-slate-400 font-mono select-all truncate">{selectedTicket.studentId}@campusconnect.edu</span></div>
                     </div>
                   </div>
 
                   {/* Incident descriptor */}
                   <div className="space-y-1">
-                    <span className="text-[10px] uppercase font-black text-slate-450 tracking-wider block">Grievance Payload</span>
-                    <p className="p-3 bg-slate-50 border border-slate-150 text-[11.5px] leading-relaxed select-all text-slate-705">
+                    <span className="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400 tracking-wider block">Grievance Payload</span>
+                    <p className="p-3 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-[11.5px] leading-relaxed select-all text-slate-700 dark:text-slate-200">
                       {selectedTicket.description}
                     </p>
                   </div>
@@ -4527,20 +4527,20 @@ export default function AdminDashboard({
                   {/* Artifact display */}
                   {selectedTicket.attachments?.length ? (
                     <div className="space-y-1.5">
-                      <span className="text-[10px] uppercase font-black text-slate-450 tracking-wider block">Evidence Files</span>
+                      <span className="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400 tracking-wider block">Evidence Files</span>
                       <img 
                         src={selectedTicket.attachments[0]} 
                         alt="Evidence image" 
-                        className="max-h-36 object-contain rounded border border-slate-150 p-1 bg-white cursor-zoom-in transition-transform hover:scale-[1.02]"
+                        className="max-h-36 object-contain rounded border border-slate-200 dark:border-slate-700 p-1 bg-white dark:bg-slate-950 cursor-zoom-in transition-transform hover:scale-[1.02]"
                         onClick={() => setActiveViewerImage(selectedTicket.attachments[0])}
                       />
                     </div>
                   ) : null}
 
                   {/* Current resolution timeline values */}
-                  <div className="bg-blue-50 border border-blue-200 p-3.5 space-y-1">
-                    <span className="text-[9px] uppercase font-black text-blue-900 tracking-wide block">Coordinating Action State</span>
-                    <div className="flex justify-between items-center text-[10px]">
+                  <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 p-3.5 space-y-1">
+                    <span className="text-[9px] uppercase font-black text-blue-900 dark:text-blue-300 tracking-wide block">Coordinating Action State</span>
+                    <div className="flex justify-between items-center text-[10px] text-slate-700 dark:text-slate-200">
                       <span>Present Status:</span>
                       <span className={`uppercase font-bold text-[9px] py-0.4 px-2.5 border ${getStatusStyle(selectedTicket.status)}`}>
                         {selectedTicket.status.replace('_', ' ')}
@@ -4548,14 +4548,14 @@ export default function AdminDashboard({
                     </div>
                     
                     <div className="pt-2">
-                      <span className="text-[9px] text-slate-400 block pb-0.5">Assigned Department Office:</span>
-                      <strong className="text-blue-950 block">{getDepartmentName(selectedTicket.departmentKey)} ({selectedTicket.departmentKey.toUpperCase()})</strong>
+                      <span className="text-[9px] text-slate-500 dark:text-slate-400 block pb-0.5">Assigned Department Office:</span>
+                      <strong className="text-blue-950 dark:text-blue-300 block">{getDepartmentName(selectedTicket.departmentKey)} ({selectedTicket.departmentKey.toUpperCase()})</strong>
                     </div>
 
                     <div className="pt-2">
-                      <span className="text-[9px] text-slate-400 block pb-0.5 font-sans">Coordinating Remarks:</span>
+                      <span className="text-[9px] text-slate-500 dark:text-slate-400 block pb-0.5 font-sans">Coordinating Remarks:</span>
                       {selectedTicket.remarks ? (
-                        <p className="italic text-slate-705">"{selectedTicket.remarks}"</p>
+                        <p className="italic text-slate-700 dark:text-slate-200">"{selectedTicket.remarks}"</p>
                       ) : (
                         <p className="italic text-slate-400">No remarks posted by department yet.</p>
                       )}
@@ -4563,14 +4563,14 @@ export default function AdminDashboard({
                   </div>
 
                   {/* Reassignment Panel (Complaint Reassignment - strictly for admin) */}
-                  <div className="pt-4 border-t border-slate-205 space-y-3">
-                    <span className="text-[10px] uppercase font-black text-slate-900 tracking-wider block">Complaint Reassignment</span>
+                  <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                    <span className="text-[10px] uppercase font-black text-slate-900 dark:text-white tracking-wider block">Complaint Reassignment</span>
                     <div>
-                      <label className="block text-[9px] uppercase font-semibold text-slate-500 mb-1">Target Department</label>
+                      <label className="block text-[9px] uppercase font-semibold text-slate-500 dark:text-slate-400 mb-1">Target Department</label>
                       <select
                         value={reassignDeptKey || selectedTicket.departmentKey}
                         onChange={(e) => setReassignDeptKey(e.target.value)}
-                        className="w-full text-xs py-2 px-2.5 border border-slate-250 bg-slate-50 outline-none font-bold text-slate-850 cursor-pointer"
+                        className="w-full text-xs py-2 px-2.5 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-bold text-slate-800 dark:text-slate-100 cursor-pointer"
                       >
                         {departments.map((dept) => (
                           <option key={dept.key} value={dept.key}>
@@ -4583,7 +4583,7 @@ export default function AdminDashboard({
                       type="button"
                       disabled={reassigning || reassignDeptKey === selectedTicket.departmentKey}
                       onClick={() => handleReassign(selectedTicket.id)}
-                      className="w-full py-2 bg-blue-900 hover:bg-blue-850 disabled:bg-slate-200 disabled:text-slate-450 text-white font-extrabold text-[10px] uppercase tracking-wider transition-colors cursor-pointer"
+                      className="w-full py-2 bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-500 text-white font-extrabold text-[10px] uppercase tracking-wider transition-colors cursor-pointer"
                     >
                       {reassigning ? 'Reassigning...' : 'Execute Reassignment'}
                     </button>
@@ -4591,9 +4591,9 @@ export default function AdminDashboard({
 
                 </div>
               ) : (
-                <div className="hidden lg:block bg-slate-150 border border-dashed text-slate-400 p-12 text-center rounded-none border-slate-300">
-                  <ShieldCheck className="w-10 h-10 text-slate-350 mx-auto" />
-                  <p className="text-sm font-bold mt-2">No active ticket</p>
+                <div className="hidden lg:block bg-slate-100 dark:bg-slate-900/60 border border-dashed text-slate-500 dark:text-slate-400 p-12 text-center rounded-xl border-slate-300 dark:border-slate-700">
+                  <ShieldCheck className="w-10 h-10 text-slate-400 dark:text-slate-500 mx-auto" />
+                  <p className="text-sm font-bold text-slate-700 dark:text-slate-200 mt-2">No active ticket</p>
                   <p className="text-xs">Click any entry on the ledger feed to audit full payload structures, attachments, and remarks.</p>
                 </div>
               )}
@@ -4604,8 +4604,8 @@ export default function AdminDashboard({
 
         {/* ----------------- TAB: SYSTEM SETTINGS ----------------- */}
         {activeTab === 'settings' && (
-          <div className="bg-white border-2 border-slate-100 p-6 max-w-2xl mx-auto space-y-6 animate-fade-in text-xs border-t-4 border-t-slate-800">
-            <h3 className="font-extrabold text-sm uppercase text-slate-950 border-b pb-2 flex items-center gap-2">
+          <div className="bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 p-6 max-w-2xl mx-auto space-y-6 animate-fade-in text-xs border-t-4 border-t-slate-800 dark:border-t-blue-500 rounded-xl text-slate-800 dark:text-slate-100">
+            <h3 className="font-extrabold text-sm uppercase text-slate-950 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-2 flex items-center gap-2">
               <Settings className="w-4.5 h-4.5" />
               University System Settings
             </h3>
@@ -4613,34 +4613,34 @@ export default function AdminDashboard({
             <form onSubmit={handleSaveSettings} className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Institution Name</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Institution Name</label>
                   <input
                     type="text"
                     required
                     value={univName}
                     onChange={(e) => setUnivName(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-bold"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Academic Calendar Year</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Academic Calendar Year</label>
                   <input
                     type="text"
                     required
                     value={sysAcademicYear}
                     onChange={(e) => setSysAcademicYear(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-mono font-bold"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-mono font-bold"
                   />
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Current Term Semester</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Current Term Semester</label>
                   <select
                     value={sysSemester}
                     onChange={(e) => setSysSemester(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none cursor-pointer"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none cursor-pointer"
                   >
                     <option value="Fall Semester">Fall Semester</option>
                     <option value="Spring Semester">Spring Semester</option>
@@ -4649,23 +4649,23 @@ export default function AdminDashboard({
                 </div>
                 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Student Enrollment Policy</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Student Enrollment Policy</label>
                   <select
                     value="no"
                     disabled
                     aria-readonly="true"
-                    className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-100 text-slate-600 outline-none cursor-not-allowed"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 outline-none cursor-not-allowed"
                   >
                     <option value="no">Admin-Only Provisioning (Public Signup Disabled)</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">System Maintenance Flag</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">System Maintenance Flag</label>
                   <select
                     value={sysMaintenanceMode}
                     onChange={(e) => setSysMaintenanceMode(e.target.value)}
-                    className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none cursor-pointer"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none cursor-pointer"
                   >
                     <option value="no">Normal Operations Mode</option>
                     <option value="yes">Maintenance Status Board</option>
@@ -4673,16 +4673,16 @@ export default function AdminDashboard({
                 </div>
               </div>
 
-              <div className="bg-slate-50 p-4 border border-slate-200 text-xs">
-                <span className="font-bold text-[10px] text-blue-900 uppercase block tracking-wider mb-1">Administrative Access Guidelines</span>
-                <p className="text-[11px] text-slate-600 leading-relaxed font-sans">
+              <div className="bg-slate-50 dark:bg-slate-950/60 p-4 border border-slate-200 dark:border-slate-800 text-xs rounded-lg">
+                <span className="font-bold text-[10px] text-blue-900 dark:text-blue-400 uppercase block tracking-wider mb-1">Administrative Access Guidelines</span>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
                   Changing institutional parameters modifies headers, student enrollment gateways, and background audit settings. Please save your configuration changes prior to semester transitions.
                 </p>
               </div>
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-xs uppercase tracking-wider rounded-none shadow-md transition-colors cursor-pointer"
+                className="w-full py-2.5 bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-none shadow-md transition-colors cursor-pointer"
               >
                 Save System Settings
               </button>
@@ -4692,28 +4692,28 @@ export default function AdminDashboard({
 
         {/* ----------------- TAB: ANNOUNCEMENTS MANAGEMENT ----------------- */}
         {activeTab === 'announcements' && (
-          <div className="space-y-6 animate-fade-in text-xs">
+          <div className="space-y-6 animate-fade-in text-xs text-slate-800 dark:text-slate-100">
             {/* Statistics Row */}
             <div className="grid grid-cols-4 gap-4">
-              <div className="bg-white border p-4 shadow-2xs">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Total Notices</span>
-                <span className="text-2xl font-black text-slate-800">{announcements.length}</span>
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-2xs rounded-xl">
+                <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block tracking-wider">Total Notices</span>
+                <span className="text-2xl font-black text-slate-800 dark:text-white">{announcements.length}</span>
               </div>
-              <div className="bg-white border p-4 shadow-2xs border-l-4 border-l-emerald-600">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Active & Published</span>
-                <span className="text-2xl font-black text-emerald-750">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-2xs border-l-4 border-l-emerald-600 rounded-xl">
+                <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block tracking-wider">Active & Published</span>
+                <span className="text-2xl font-black text-emerald-700 dark:text-emerald-400">
                   {announcements.filter(a => a.isPublished && !a.isArchived).length}
                 </span>
               </div>
-              <div className="bg-white border p-4 shadow-2xs border-l-4 border-l-yellow-600">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Pinned Board Alerts</span>
-                <span className="text-2xl font-black text-yellow-600">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-2xs border-l-4 border-l-yellow-600 rounded-xl">
+                <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block tracking-wider">Pinned Board Alerts</span>
+                <span className="text-2xl font-black text-yellow-600 dark:text-amber-400">
                   {announcements.filter(a => a.isPinned && !a.isArchived).length}
                 </span>
               </div>
-              <div className="bg-white border p-4 shadow-2xs border-l-4 border-l-slate-400">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Archived Announcements</span>
-                <span className="text-2xl font-black text-slate-500">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-2xs border-l-4 border-l-slate-400 rounded-xl">
+                <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block tracking-wider">Archived Announcements</span>
+                <span className="text-2xl font-black text-slate-500 dark:text-slate-300">
                   {announcements.filter(a => a.isArchived).length}
                 </span>
               </div>
@@ -4721,18 +4721,18 @@ export default function AdminDashboard({
 
             {/* If in Create or Edit view */}
             {isEditingAnnouncement ? (
-              <form onSubmit={handleSaveAnnouncement} className="bg-white border p-6 space-y-6 border-slate-200">
-                <div className="border-b pb-3 flex justify-between items-center border-slate-200">
+              <form onSubmit={handleSaveAnnouncement} className="bg-white dark:bg-slate-900 border p-6 space-y-6 border-slate-200 dark:border-slate-800 rounded-xl">
+                <div className="border-b pb-3 flex justify-between items-center border-slate-200 dark:border-slate-800">
                   <div>
-                    <h3 className="font-extrabold text-sm uppercase text-slate-900">
+                    <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white">
                       {isEditingAnnouncement.id ? 'Modify Announcement Parameters' : 'Publish Institutional Announcement'}
                     </h3>
-                    <p className="text-[10px] text-slate-500 mt-0.5">Configure target audiences, category types, and broadcast parameters.</p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Configure target audiences, category types, and broadcast parameters.</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setIsEditingAnnouncement(null)}
-                    className="py-1.5 px-3 bg-slate-150 hover:bg-slate-200 text-slate-700 font-bold uppercase tracking-wider cursor-pointer text-[10px]"
+                    className="py-1.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold uppercase tracking-wider cursor-pointer text-[10px] border border-slate-200 dark:border-slate-700"
                   >
                     Back to Registry
                   </button>
@@ -4740,23 +4740,23 @@ export default function AdminDashboard({
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Announcement Title</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Announcement Title</label>
                     <input
                       type="text"
                       required
                       value={annFormTitle}
                       onChange={(e) => setAnnFormTitle(e.target.value)}
                       placeholder="e.g. End Semester Exam Timetable - Fall 2026"
-                      className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-bold"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none font-bold"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Category</label>
+                      <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Category</label>
                       <select
                         value={annFormCat}
                         onChange={(e) => setAnnFormCat(e.target.value)}
-                        className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none cursor-pointer font-bold"
+                        className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none cursor-pointer font-bold"
                       >
                         <option value="Academic">Academic</option>
                         <option value="Administrative">Administrative</option>
@@ -4766,11 +4766,11 @@ export default function AdminDashboard({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Priority Level</label>
+                      <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Priority Level</label>
                       <select
                         value={annFormPri}
                         onChange={(e) => setAnnFormPri(e.target.value)}
-                        className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none cursor-pointer font-bold"
+                        className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none cursor-pointer font-bold"
                       >
                         <option value="Low">Low</option>
                         <option value="Medium">Medium</option>
@@ -4782,42 +4782,42 @@ export default function AdminDashboard({
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Notice Description</label>
+                  <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Notice Description</label>
                   <textarea
                     required
                     rows={4}
                     value={annFormDesc}
                     onChange={(e) => setAnnFormDesc(e.target.value)}
                     placeholder="Enter the complete detailed notice content here..."
-                    className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium leading-relaxed"
+                    className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none font-medium leading-relaxed"
                   />
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Publish Date</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Publish Date</label>
                     <input
                       type="date"
                       required
                       value={annFormPubDate}
                       onChange={(e) => setAnnFormPubDate(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-mono"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Expiry Date (Optional)</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Expiry Date (Optional)</label>
                     <input
                       type="date"
                       value={annFormExpDate}
                       onChange={(e) => setAnnFormExpDate(e.target.value)}
-                      className="w-full text-xs py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-mono"
+                      className="w-full text-xs py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-mono"
                     />
                   </div>
                 </div>
 
                 <AnnouncementAttachmentField
                   inputId="admin-announcement-file-upload"
-                  isDarkMode={false}
+                  isDarkMode={isDarkMode}
                   attachmentUrl={annFormAttach}
                   existingAttachmentName={isEditingAnnouncement?.attachmentName}
                   existingAttachmentSize={isEditingAnnouncement?.attachmentSize}
@@ -4838,9 +4838,9 @@ export default function AdminDashboard({
                 />
 
                 {/* Visibility Controls */}
-                <div className="border p-4 bg-slate-50 space-y-4">
-                  <span className="font-extrabold text-[10px] text-blue-900 uppercase tracking-wider block">Target Visibility Audience</span>
-                  <div className="flex gap-4">
+                <div className="border border-slate-200 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-950/60 space-y-4 rounded-lg">
+                  <span className="font-extrabold text-[10px] text-blue-900 dark:text-blue-400 uppercase tracking-wider block">Target Visibility Audience</span>
+                  <div className="flex gap-4 text-slate-800 dark:text-slate-200">
                     <label className="flex items-center gap-2 font-bold cursor-pointer">
                       <input
                         type="radio"
@@ -4866,11 +4866,11 @@ export default function AdminDashboard({
                   </div>
 
                   {annFormAudience === 'selected_departments' && (
-                    <div className="pt-2 border-t border-slate-200">
-                      <label className="block text-[9px] uppercase font-extrabold text-slate-550 mb-2 tracking-wider">Select Target Departments</label>
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+                      <label className="block text-[9px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-2 tracking-wider">Select Target Departments</label>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {departments.map((dept) => (
-                          <label key={dept.key} className="flex items-center gap-1.5 p-1.5 bg-white border text-[11px] cursor-pointer">
+                          <label key={dept.key} className="flex items-center gap-1.5 p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={annFormDepts.includes(dept.key)}
@@ -4892,9 +4892,9 @@ export default function AdminDashboard({
                 </div>
 
                 {/* Broadcast Channels */}
-                <div className="border p-4 bg-blue-50/50 grid sm:grid-cols-2 gap-4">
+                <div className="border border-blue-200 dark:border-blue-900/60 p-4 bg-blue-50/50 dark:bg-blue-950/30 grid sm:grid-cols-2 gap-4 rounded-lg text-slate-800 dark:text-slate-200">
                   <div>
-                    <span className="font-extrabold text-[10px] text-indigo-900 uppercase tracking-wider block mb-2">Automated Alert Dispatch</span>
+                    <span className="font-extrabold text-[10px] text-indigo-900 dark:text-indigo-300 uppercase tracking-wider block mb-2">Automated Alert Dispatch</span>
                     <div className="space-y-2">
                       <label className="flex items-center gap-2 font-bold cursor-pointer">
                         <input
@@ -4917,7 +4917,7 @@ export default function AdminDashboard({
                     </div>
                   </div>
 
-                  <div className="sm:border-l sm:pl-4 flex flex-col justify-center space-y-2">
+                  <div className="sm:border-l border-blue-200 dark:border-blue-900/60 sm:pl-4 flex flex-col justify-center space-y-2">
                     <label className="flex items-center gap-2 font-bold cursor-pointer">
                       <input
                         type="checkbox"
@@ -4934,7 +4934,7 @@ export default function AdminDashboard({
                         onChange={(e) => setAnnFormPinned(e.target.checked)}
                         className="cursor-pointer"
                       />
-                      <span className="text-amber-800">Pin Notice to Top of Board</span>
+                      <span className="text-amber-800 dark:text-amber-300">Pin Notice to Top of Board</span>
                     </label>
                   </div>
                 </div>
@@ -4943,13 +4943,13 @@ export default function AdminDashboard({
                   <button
                     type="button"
                     onClick={() => setIsEditingAnnouncement(null)}
-                    className="py-2 px-4 bg-slate-150 hover:bg-slate-200 text-slate-700 font-extrabold uppercase tracking-wider cursor-pointer"
+                    className="py-2 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-extrabold uppercase tracking-wider cursor-pointer border border-slate-200 dark:border-slate-700"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="py-2 px-5 bg-blue-900 hover:bg-blue-800 text-white font-extrabold uppercase tracking-wider cursor-pointer shadow-md"
+                    className="py-2 px-5 bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-extrabold uppercase tracking-wider cursor-pointer shadow-md"
                   >
                     {isEditingAnnouncement.id ? 'Save Changes' : 'Broadcast Announcement'}
                   </button>
@@ -4957,14 +4957,14 @@ export default function AdminDashboard({
               </form>
             ) : (
               <div className="space-y-4">
-                <div className="flex justify-between items-center bg-white p-4 border border-slate-200">
+                <div className="flex justify-between items-center bg-white dark:bg-slate-900 p-4 border border-slate-200 dark:border-slate-800 rounded-xl">
                   <div>
-                    <h3 className="font-black text-sm uppercase text-slate-900">Official Noticeboard Registry</h3>
-                    <p className="text-[10px] text-slate-500 mt-0.5">Broadcast and coordinate administrative directives across CampusConnect portals.</p>
+                    <h3 className="font-black text-sm uppercase text-slate-900 dark:text-white">Official Noticeboard Registry</h3>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Broadcast and coordinate administrative directives across CampusConnect portals.</p>
                   </div>
                   <button
                     onClick={handleStartCreateAnnouncement}
-                    className="py-1.5 px-3 bg-blue-900 hover:bg-blue-800 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-sm cursor-pointer"
+                    className="py-1.5 px-3 bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-sm cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     New Announcement
@@ -4972,19 +4972,19 @@ export default function AdminDashboard({
                 </div>
 
                 {isAnnouncementsLoading && announcements.length === 0 ? (
-                  <div className="text-center py-12 bg-white border border-slate-200 text-slate-400 font-medium">
+                  <div className="text-center py-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-400 font-medium rounded-xl">
                     Loading notice logs...
                   </div>
                 ) : announcements.length === 0 ? (
-                  <div className="text-center py-16 bg-white border border-slate-200 text-slate-400 space-y-2">
-                    <Megaphone className="w-8 h-8 text-slate-300 mx-auto" />
+                  <div className="text-center py-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-400 space-y-2 rounded-xl">
+                    <Megaphone className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
                     <p>No announcements or notices broadcasted yet.</p>
                   </div>
                 ) : (
-                  <div className="bg-white border border-slate-200 overflow-x-auto">
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto rounded-xl">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-slate-50 text-[10px] font-black uppercase text-slate-550 border-b">
+                        <tr className="bg-slate-50 dark:bg-slate-800 text-[10px] font-black uppercase text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
                           <th className="p-3">Title & Category</th>
                           <th className="p-3">Audience Scope</th>
                           <th className="p-3 font-mono">Date Published</th>
@@ -4997,21 +4997,21 @@ export default function AdminDashboard({
                         {announcements.map((ann) => {
                           const isExpired = ann.expiryDate && new Date(ann.expiryDate) < new Date();
                           return (
-                            <tr key={ann.id} className="border-b hover:bg-slate-50/50">
+                            <tr key={ann.id} className="border-b border-slate-200 dark:border-slate-800 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                               <td className="p-3 space-y-1">
                                 <div className="flex items-center gap-1.5">
                                   {ann.isPinned && (
-                                    <span className="bg-amber-50 text-amber-700 px-1 border border-amber-200 text-[8px] font-black uppercase flex items-center gap-0.5">
+                                    <span className="bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 px-1 border border-amber-200 dark:border-amber-800 text-[8px] font-black uppercase flex items-center gap-0.5">
                                       <Pin className="w-2.5 h-2.5 fill-amber-500 animate-pulse" /> PINNED
                                     </span>
                                   )}
-                                  <span className="font-extrabold text-slate-900">{ann.title}</span>
+                                  <span className="font-extrabold text-slate-900 dark:text-white">{ann.title}</span>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 bg-slate-100 border text-slate-650">
+                                  <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
                                     {ann.category}
                                   </span>
-                                  <span className="text-[10px] text-slate-400">
+                                  <span className="text-[10px] text-slate-500 dark:text-slate-400">
                                     By {ann.createdBy} ({ann.creatorRole.toUpperCase()})
                                   </span>
                                   {ann.attachmentUrl && (
@@ -5022,7 +5022,7 @@ export default function AdminDashboard({
                                           setError(err?.message || 'Could not download attachment.')
                                         );
                                       }}
-                                      className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 hover:underline cursor-pointer"
+                                      className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
                                       title={ann.attachmentName || 'Download attached file'}
                                     >
                                       <Paperclip className="w-3 h-3" />
@@ -5033,27 +5033,27 @@ export default function AdminDashboard({
                               </td>
                               <td className="p-3">
                                 {ann.departmentId ? (
-                                  <span className="font-bold text-blue-900 uppercase">DEPT: {ann.departmentId}</span>
+                                  <span className="font-bold text-blue-900 dark:text-blue-400 uppercase">DEPT: {ann.departmentId}</span>
                                 ) : ann.targetAudience === 'all' || ann.targetAudience === 'institution' ? (
-                                  <span className="font-bold text-slate-600 uppercase">INSTITUTION-WIDE</span>
+                                  <span className="font-bold text-slate-600 dark:text-slate-300 uppercase">INSTITUTION-WIDE</span>
                                 ) : (
-                                  <span className="font-bold text-indigo-700 uppercase" title={ann.targetDepartments?.join(', ')}>
+                                  <span className="font-bold text-indigo-700 dark:text-indigo-300 uppercase" title={ann.targetDepartments?.join(', ')}>
                                     DEPTS: {ann.targetDepartments?.join(', ')}
                                   </span>
                                 )}
                               </td>
-                              <td className="p-3 font-mono">
+                              <td className="p-3 font-mono text-slate-700 dark:text-slate-300">
                                 {new Date(ann.publishDate).toLocaleDateString()}
                               </td>
                               <td className="p-3">
                                 <span className={`px-1.5 py-0.5 text-[9px] font-black uppercase border ${
                                   ann.priority === 'urgent'
-                                    ? 'bg-rose-50 border-rose-200 text-rose-700 font-bold'
+                                    ? 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold'
                                     : ann.priority === 'high'
-                                      ? 'bg-orange-50 border-orange-200 text-orange-700 font-bold'
+                                      ? 'bg-orange-50 dark:bg-orange-950/60 border-orange-200 dark:border-orange-800 text-orange-700 dark:text-orange-300 font-bold'
                                       : ann.priority === 'medium'
-                                        ? 'bg-blue-50 border-blue-200 text-blue-700 font-bold'
-                                        : 'bg-slate-50 border-slate-200 text-slate-650 font-bold'
+                                        ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold'
+                                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-bold'
                                 }`}>
                                   {ann.priority}
                                 </span>
@@ -5061,15 +5061,15 @@ export default function AdminDashboard({
                               <td className="p-3">
                                 <div className="flex flex-wrap gap-1.5">
                                   {ann.isPublished ? (
-                                    <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-1 text-[9px] font-bold uppercase">LIVE</span>
+                                    <span className="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-1 text-[9px] font-bold uppercase">LIVE</span>
                                   ) : (
-                                    <span className="bg-slate-100 text-slate-500 border px-1 text-[9px] font-bold uppercase">DRAFT</span>
+                                    <span className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-1 text-[9px] font-bold uppercase">DRAFT</span>
                                   )}
                                   {ann.isArchived && (
-                                    <span className="bg-slate-200 text-slate-700 border px-1 text-[9px] font-bold uppercase">ARCHIVED</span>
+                                    <span className="bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 px-1 text-[9px] font-bold uppercase">ARCHIVED</span>
                                   )}
                                   {isExpired && (
-                                    <span className="bg-rose-100 text-rose-700 border px-1 text-[9px] font-bold uppercase">EXPIRED</span>
+                                    <span className="bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 px-1 text-[9px] font-bold uppercase">EXPIRED</span>
                                   )}
                                 </div>
                               </td>
@@ -5077,34 +5077,34 @@ export default function AdminDashboard({
                                 <div className="flex items-center justify-end gap-1.5">
                                   <button
                                     onClick={() => handleToggleAnnouncementState(ann.id, 'isPublished')}
-                                    className={`p-1 border cursor-pointer ${ann.isPublished ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200' : 'bg-slate-50 hover:bg-slate-100'}`}
+                                    className={`p-1 border cursor-pointer ${ann.isPublished ? 'bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700'}`}
                                     title={ann.isPublished ? "Unpublish Announcement" : "Publish Announcement"}
                                   >
-                                    {ann.isPublished ? <Eye className="w-3.5 h-3.5 text-emerald-700" /> : <EyeOff className="w-3.5 h-3.5 text-slate-500" />}
+                                    {ann.isPublished ? <Eye className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" /> : <EyeOff className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />}
                                   </button>
                                   <button
                                     onClick={() => handleToggleAnnouncementState(ann.id, 'isPinned')}
-                                    className={`p-1 border cursor-pointer ${ann.isPinned ? 'bg-amber-50 hover:bg-amber-100 border-amber-200' : 'bg-slate-50 hover:bg-slate-100'}`}
+                                    className={`p-1 border cursor-pointer ${ann.isPinned ? 'bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/60 border-amber-200 dark:border-amber-800' : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700'}`}
                                     title={ann.isPinned ? "Unpin Notice" : "Pin Notice"}
                                   >
-                                    <Pin className={`w-3.5 h-3.5 ${ann.isPinned ? 'text-amber-600 fill-amber-500' : 'text-slate-500'}`} />
+                                    <Pin className={`w-3.5 h-3.5 ${ann.isPinned ? 'text-amber-600 dark:text-amber-400 fill-amber-500' : 'text-slate-500 dark:text-slate-400'}`} />
                                   </button>
                                   <button
                                     onClick={() => handleToggleAnnouncementState(ann.id, 'isArchived')}
-                                    className={`p-1 border cursor-pointer ${ann.isArchived ? 'bg-slate-200 border-slate-300' : 'bg-slate-50 hover:bg-slate-100'}`}
+                                    className={`p-1 border cursor-pointer ${ann.isArchived ? 'bg-slate-200 dark:bg-slate-700 border-slate-300 dark:border-slate-600' : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700'}`}
                                     title={ann.isArchived ? "Unarchive Notice" : "Archive Notice"}
                                   >
-                                    <Archive className={`w-3.5 h-3.5 ${ann.isArchived ? 'text-slate-800' : 'text-slate-500'}`} />
+                                    <Archive className={`w-3.5 h-3.5 ${ann.isArchived ? 'text-slate-800 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`} />
                                   </button>
                                   <button
                                     onClick={() => handleStartEditAnnouncement(ann)}
-                                    className="p-1 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer text-[10px] font-bold uppercase tracking-wider"
+                                    className="p-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer text-[10px] font-bold uppercase tracking-wider"
                                   >
                                     Edit
                                   </button>
                                   <button
                                     onClick={() => handleDeleteAnnouncement(ann.id)}
-                                    className="p-1 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 cursor-pointer"
+                                    className="p-1 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 cursor-pointer"
                                     title="Delete Notice"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -5120,30 +5120,30 @@ export default function AdminDashboard({
                 )}
 
                 {/* Deleted Announcements History Section */}
-                <div className="bg-white border border-slate-200 p-6 space-y-4 shadow-sm">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 shadow-sm rounded-xl">
                   <div>
-                    <h3 className="font-extrabold text-sm uppercase text-slate-900 flex items-center gap-2">
-                      <History className="w-4.5 h-4.5 text-slate-500" />
+                    <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white flex items-center gap-2">
+                      <History className="w-4.5 h-4.5 text-slate-500 dark:text-slate-400" />
                       Deleted Announcements History
                     </h3>
-                    <p className="text-[10px] text-slate-500 mt-0.5">
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
                       View soft-deleted notices. Restoring a notice will immediately make it visible across all dashboards again.
                     </p>
                   </div>
 
                   {isDeletedAnnouncementsLoading && deletedAnnouncements.length === 0 ? (
-                    <div className="text-center py-6 text-slate-400 font-medium bg-slate-50 border border-dashed border-slate-250">
+                    <div className="text-center py-6 text-slate-400 font-medium bg-slate-50 dark:bg-slate-950/60 border border-dashed border-slate-200 dark:border-slate-800">
                       Loading deleted notice history...
                     </div>
                   ) : deletedAnnouncements.length === 0 ? (
-                    <div className="text-center py-8 text-slate-400 border border-dashed border-slate-200 rounded bg-slate-50 font-medium">
+                    <div className="text-center py-8 text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded bg-slate-50 dark:bg-slate-950/60 font-medium">
                       No deleted announcements in history.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto border border-slate-200">
+                    <div className="overflow-x-auto border border-slate-200 dark:border-slate-800">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className="bg-slate-50 text-[10px] font-black uppercase text-slate-550 border-b">
+                          <tr className="bg-slate-50 dark:bg-slate-800 text-[10px] font-black uppercase text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
                             <th className="p-3">Announcement Title</th>
                             <th className="p-3">Department</th>
                             <th className="p-3 font-mono">Created By</th>
@@ -5157,31 +5157,31 @@ export default function AdminDashboard({
                         <tbody>
                           {deletedAnnouncements.map((ann) => {
                             return (
-                              <tr key={ann.id} className="border-b hover:bg-slate-50/50">
-                                <td className="p-3 font-extrabold text-slate-900">{ann.title}</td>
+                              <tr key={ann.id} className="border-b border-slate-200 dark:border-slate-800 hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
+                                <td className="p-3 font-extrabold text-slate-900 dark:text-white">{ann.title}</td>
                                 <td className="p-3 font-medium">
                                   {ann.departmentId ? (
-                                    <span className="font-bold text-blue-900 uppercase">DEPT: {ann.departmentId}</span>
+                                    <span className="font-bold text-blue-900 dark:text-blue-400 uppercase">DEPT: {ann.departmentId}</span>
                                   ) : ann.targetAudience === 'all' || ann.targetAudience === 'institution' ? (
-                                    <span className="font-bold text-slate-600 uppercase">INSTITUTION-WIDE</span>
+                                    <span className="font-bold text-slate-600 dark:text-slate-300 uppercase">INSTITUTION-WIDE</span>
                                   ) : (
-                                    <span className="font-bold text-indigo-700 uppercase">
+                                    <span className="font-bold text-indigo-700 dark:text-indigo-300 uppercase">
                                       DEPTS: {ann.targetDepartments?.join(', ')}
                                     </span>
                                   )}
                                 </td>
-                                <td className="p-3 text-slate-600 font-mono text-[10px]">
+                                <td className="p-3 text-slate-600 dark:text-slate-300 font-mono text-[10px]">
                                   {ann.createdBy} ({ann.creatorRole?.toUpperCase()})
                                 </td>
-                                <td className="p-3 font-mono text-slate-500 text-[10px]">
+                                <td className="p-3 font-mono text-slate-500 dark:text-slate-400 text-[10px]">
                                   {ann.createdAt ? new Date(ann.createdAt).toLocaleDateString() : 'N/A'}
                                 </td>
-                                <td className="p-3 text-slate-600 font-medium font-mono text-[10px]">{ann.deletedBy || 'N/A'}</td>
-                                <td className="p-3 font-mono text-slate-500 text-[10px]">
+                                <td className="p-3 text-slate-600 dark:text-slate-300 font-medium font-mono text-[10px]">{ann.deletedBy || 'N/A'}</td>
+                                <td className="p-3 font-mono text-slate-500 dark:text-slate-400 text-[10px]">
                                   {ann.deletedAt ? new Date(ann.deletedAt).toLocaleDateString() + ' ' + new Date(ann.deletedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : 'N/A'}
                                 </td>
                                 <td className="p-3">
-                                  <span className="px-1.5 py-0.5 text-[9px] font-black uppercase border bg-rose-50 border-rose-200 text-rose-700">
+                                  <span className="px-1.5 py-0.5 text-[9px] font-black uppercase border bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300">
                                     Soft Deleted
                                   </span>
                                 </td>
@@ -5189,14 +5189,14 @@ export default function AdminDashboard({
                                   <div className="flex items-center justify-end gap-1.5">
                                     <button
                                       onClick={() => handleRestoreAnnouncement(ann.id)}
-                                      className="px-2.5 py-1 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-700 font-black uppercase tracking-wider text-[9px] cursor-pointer flex items-center gap-1 shadow-2xs"
+                                      className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-black uppercase tracking-wider text-[9px] cursor-pointer flex items-center gap-1 shadow-2xs"
                                       title="Restore Notice"
                                     >
                                       <RefreshCw className="w-2.5 h-2.5 animate-spin-reverse" /> Restore
                                     </button>
                                     <button
                                       onClick={() => handlePermanentlyDeleteAnnouncement(ann.id)}
-                                      className="px-2.5 py-1 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-black uppercase tracking-wider text-[9px] cursor-pointer flex items-center gap-1 shadow-2xs"
+                                      className="px-2.5 py-1 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-black uppercase tracking-wider text-[9px] cursor-pointer flex items-center gap-1 shadow-2xs"
                                       title="Delete Permanently"
                                     >
                                       <Trash2 className="w-2.5 h-2.5" /> Permanent Delete
@@ -5218,26 +5218,26 @@ export default function AdminDashboard({
 
         {/* ----------------- TAB: INSTITUTION PROFILE ----------------- */}
         {activeTab === 'profile' && (
-          <div className="space-y-6 animate-fade-in text-xs">
+          <div className="space-y-6 animate-fade-in text-xs text-slate-800 dark:text-slate-100">
             {isEditingProfile ? (
-              <form onSubmit={handleSaveProfile} className="bg-white border p-6 space-y-6 border-slate-200">
-                <div className="border-b pb-3 flex justify-between items-center border-slate-200">
+              <form onSubmit={handleSaveProfile} className="bg-white dark:bg-slate-900 border p-6 space-y-6 border-slate-200 dark:border-slate-800 rounded-xl">
+                <div className="border-b pb-3 flex justify-between items-center border-slate-200 dark:border-slate-800">
                   <div>
-                    <h3 className="font-extrabold text-sm uppercase text-slate-900">Edit Institution Details</h3>
-                    <p className="text-[10px] text-slate-500 mt-0.5">Modify profile fields and upload emblem/logo.</p>
+                    <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white">Edit Institution Details</h3>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Modify profile fields and upload emblem/logo.</p>
                   </div>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setIsEditingProfile(false)}
-                      className="py-1.5 px-3 bg-slate-150 hover:bg-slate-200 text-slate-700 font-bold uppercase tracking-wider cursor-pointer text-[10px]"
+                      className="py-1.5 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold uppercase tracking-wider cursor-pointer text-[10px] border border-slate-200 dark:border-slate-700"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isSavingProfile}
-                      className="py-1.5 px-3 bg-blue-900 hover:bg-blue-800 text-white font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer text-[10px]"
+                      className="py-1.5 px-3 bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer text-[10px]"
                     >
                       {isSavingProfile && <RefreshCw className="w-3 h-3 animate-spin" />}
                       {isSavingProfile ? 'Saving...' : 'Save Profile'}
@@ -5248,23 +5248,23 @@ export default function AdminDashboard({
                 <div className="grid md:grid-cols-3 gap-6">
                   {/* Left Column: Logo Drag-and-Drop */}
                   <div className="space-y-4">
-                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 tracking-wider">Institution Emblem/Logo</label>
+                    <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 tracking-wider">Institution Emblem/Logo</label>
                     {profLogo ? (
-                      <div className="relative border border-slate-200 p-4 bg-slate-55 flex flex-col items-center justify-center text-center space-y-3">
+                      <div className="relative border border-slate-200 dark:border-slate-700 p-4 bg-slate-50 dark:bg-slate-950/60 flex flex-col items-center justify-center text-center space-y-3 rounded-lg">
                         <img 
                           src={profLogo} 
                           alt="Logo Preview" 
-                          className="w-32 h-32 object-contain bg-white border border-slate-200 p-2"
+                          className="w-32 h-32 object-contain bg-white border border-slate-200 dark:border-slate-700 p-2"
                           referrerPolicy="no-referrer"
                         />
                         <div className="w-full">
-                          <p className="text-[10px] text-emerald-600 font-bold uppercase">Logo Loaded Successfully</p>
+                          <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold uppercase">Logo Loaded Successfully</p>
                           <p className="text-[9px] text-slate-400 mt-0.5 truncate">Ready to be updated on submit</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setProfLogo('')}
-                          className="w-full py-1.5 bg-rose-50 hover:bg-rose-105 border border-rose-200 text-rose-700 font-bold uppercase tracking-wider transition-colors cursor-pointer text-[9px]"
+                          className="w-full py-1.5 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold uppercase tracking-wider transition-colors cursor-pointer text-[9px]"
                         >
                           Remove Image
                         </button>
@@ -5280,10 +5280,10 @@ export default function AdminDashboard({
                           if (file) handleProfileLogoSelect(file);
                         }}
                         onClick={() => document.getElementById('profile-logo-upload')?.click()}
-                        className={`border-2 border-dashed p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center min-h-[200px] ${
+                        className={`border-2 border-dashed p-6 text-center cursor-pointer transition-all flex flex-col items-center justify-center min-h-[200px] rounded-lg ${
                           draggingProfileLogo 
-                            ? 'border-indigo-500 bg-indigo-50/50' 
-                            : 'border-slate-300 hover:border-slate-450 bg-slate-50 hover:bg-slate-100/70'
+                            ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30' 
+                            : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500 bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100/70 dark:hover:bg-slate-800/50'
                         }`}
                       >
                         <input
@@ -5297,14 +5297,14 @@ export default function AdminDashboard({
                           className="hidden"
                         />
                         <Upload className="w-8 h-8 text-slate-400 mb-2" />
-                        <span className="block text-xs font-bold text-slate-700">Click to upload or drag logo here</span>
-                        <span className="block text-[10px] text-slate-500 mt-1 max-w-[200px] mx-auto leading-normal">
+                        <span className="block text-xs font-bold text-slate-700 dark:text-slate-200">Click to upload or drag logo here</span>
+                        <span className="block text-[10px] text-slate-500 dark:text-slate-400 mt-1 max-w-[200px] mx-auto leading-normal">
                           Supports JPEG, PNG, WEBP formats up to 5MB. Or leave blank to query logo from your website!
                         </span>
                       </div>
                     )}
                     {profileLogoError && (
-                      <p className="text-[10px] text-rose-600 font-bold">{profileLogoError}</p>
+                      <p className="text-[10px] text-rose-600 dark:text-rose-400 font-bold">{profileLogoError}</p>
                     )}
                   </div>
 
@@ -5312,34 +5312,34 @@ export default function AdminDashboard({
                   <div className="md:col-span-2 space-y-4">
                     <div className="grid sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Institution Name *</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Institution Name *</label>
                         <input
                           type="text"
                           required
                           value={profName}
                           onChange={(e) => setProfName(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-bold text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-bold text-xs"
                           placeholder="State University"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Institution Admin Name *</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Institution Admin Name *</label>
                         <input
                           type="text"
                           required
                           value={adminName}
                           onChange={(e) => setAdminName(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-bold text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-bold text-xs"
                           placeholder="Admin Name"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Category / Tier</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Category / Tier</label>
                         <input
                           type="text"
                           value={profCategory}
                           onChange={(e) => setProfCategory(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-xs"
                           placeholder="e.g. Tier-1 College, Autonomous"
                         />
                       </div>
@@ -5347,32 +5347,32 @@ export default function AdminDashboard({
 
                     <div className="grid sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Official Website</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Official Website</label>
                         <input
                           type="text"
                           value={profWebsite}
                           onChange={(e) => setProfWebsite(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-xs"
                           placeholder="https://example.edu"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Official Email</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Official Email</label>
                         <input
                           type="email"
                           value={profOfficialEmail}
                           onChange={(e) => setProfOfficialEmail(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-xs"
                           placeholder="info@example.edu"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Contact Phone Number</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Contact Phone Number</label>
                         <input
                           type="text"
                           value={profContactNumber}
                           onChange={(e) => setProfContactNumber(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-xs"
                           placeholder="+1-123-456-7890"
                         />
                       </div>
@@ -5380,22 +5380,22 @@ export default function AdminDashboard({
 
                     <div className="grid sm:grid-cols-3 gap-4">
                       <div className="sm:col-span-2">
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Physical Street Address</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Physical Street Address</label>
                         <input
                           type="text"
                           value={profAddress}
                           onChange={(e) => setProfAddress(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-xs"
                           placeholder="123 Academic Way"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Postal Code</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Postal Code</label>
                         <input
                           type="text"
                           value={profPostalCode}
                           onChange={(e) => setProfPostalCode(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-xs"
                           placeholder="10001"
                         />
                       </div>
@@ -5403,76 +5403,76 @@ export default function AdminDashboard({
 
                     <div className="grid sm:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">City</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">City</label>
                         <input
                           type="text"
                           value={profCity}
                           onChange={(e) => setProfCity(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">State / Province</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">State / Province</label>
                         <input
                           type="text"
                           value={profState}
                           onChange={(e) => setProfState(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Country</label>
+                        <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Country</label>
                         <input
                           type="text"
                           value={profCountry}
                           onChange={(e) => setProfCountry(e.target.value)}
-                          className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-xs"
+                          className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-xs"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[10px] uppercase font-extrabold text-slate-550 mb-1 tracking-wider">Description / About</label>
+                      <label className="block text-[10px] uppercase font-extrabold text-slate-500 dark:text-slate-400 mb-1 tracking-wider">Description / About</label>
                       <textarea
                         rows={3}
                         value={profDescription}
                         onChange={(e) => setProfDescription(e.target.value)}
-                        className="w-full py-2 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-xs resize-none text-slate-800"
+                        className="w-full py-2 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 outline-none font-medium text-xs resize-none text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                         placeholder="Brief overview describing the history, values, and accomplishments of the institution."
                       />
                     </div>
 
                     {/* Social links */}
-                    <div className="border-t pt-4 space-y-3 border-slate-200">
-                      <span className="text-[10px] uppercase font-black text-slate-400 tracking-wider block">Official Social Media Profiles</span>
+                    <div className="border-t pt-4 space-y-3 border-slate-200 dark:border-slate-800">
+                      <span className="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400 tracking-wider block">Official Social Media Profiles</span>
                       <div className="grid sm:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">Twitter / X URL</label>
+                          <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">Twitter / X URL</label>
                           <input
                             type="url"
                             value={profSocialTwitter}
                             onChange={(e) => setProfSocialTwitter(e.target.value)}
-                            className="w-full py-1.5 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-[11px]"
+                            className="w-full py-1.5 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-[11px]"
                             placeholder="https://twitter.com/institution"
                           />
                         </div>
                         <div>
-                          <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">LinkedIn Page URL</label>
+                          <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">LinkedIn Page URL</label>
                           <input
                             type="url"
                             value={profSocialLinkedin}
                             onChange={(e) => setProfSocialLinkedin(e.target.value)}
-                            className="w-full py-1.5 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-[11px]"
+                            className="w-full py-1.5 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-[11px]"
                             placeholder="https://linkedin.com/school/institution"
                           />
                         </div>
                         <div>
-                          <label className="block text-[9px] uppercase font-bold text-slate-500 mb-1">Facebook Page URL</label>
+                          <label className="block text-[9px] uppercase font-bold text-slate-500 dark:text-slate-400 mb-1">Facebook Page URL</label>
                           <input
                             type="url"
                             value={profSocialFacebook}
                             onChange={(e) => setProfSocialFacebook(e.target.value)}
-                            className="w-full py-1.5 px-3 border border-slate-200 bg-slate-50 outline-none font-medium text-[11px]"
+                            className="w-full py-1.5 px-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-medium text-[11px]"
                             placeholder="https://facebook.com/institution"
                           />
                         </div>
@@ -5484,11 +5484,11 @@ export default function AdminDashboard({
               </form>
             ) : (
               <div className="space-y-6">
-                <div className="bg-white border border-slate-200 p-6 space-y-8">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-8 rounded-xl">
                 {/* View Mode Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-4 gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 dark:border-slate-800 pb-4 gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 border border-slate-200 bg-slate-50 flex items-center justify-center p-2 flex-shrink-0">
+                    <div className="w-16 h-16 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center p-2 flex-shrink-0 rounded-lg">
                       <img 
                         src={instProfile?.logo || '/uploads/default-institution.svg'} 
                         alt="Logo" 
@@ -5498,14 +5498,14 @@ export default function AdminDashboard({
                       />
                     </div>
                     <div>
-                      <h2 className="text-base font-black uppercase text-blue-900 tracking-tight">{instProfile?.name}</h2>
+                      <h2 className="text-base font-black uppercase text-blue-900 dark:text-blue-400 tracking-tight">{instProfile?.name}</h2>
                       <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                        <span className="text-[9px] font-bold uppercase tracking-wider bg-slate-100 border text-slate-700 px-1.5 py-0.2">{instProfile?.type || 'Institution'}</span>
+                        <span className="text-[9px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-1.5 py-0.2">{instProfile?.type || 'Institution'}</span>
                         {instProfile?.category && (
-                          <span className="text-[9px] font-bold uppercase tracking-wider bg-blue-50 border border-blue-200 text-blue-800 px-1.5 py-0.2">{instProfile.category}</span>
+                          <span className="text-[9px] font-bold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 px-1.5 py-0.2">{instProfile.category}</span>
                         )}
                         {(instProfile?.id || user?.institutionId) && (
-                          <span className="text-[9px] font-mono font-bold bg-slate-100 border border-slate-300 text-slate-800 px-1.5 py-0.2">
+                          <span className="text-[9px] font-mono font-bold bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 px-1.5 py-0.2">
                             ID: {instProfile?.id || user?.institutionId}
                           </span>
                         )}
@@ -5515,7 +5515,7 @@ export default function AdminDashboard({
                   
                   <button
                     onClick={() => setIsEditingProfile(true)}
-                    className="py-2 px-4 bg-blue-900 hover:bg-blue-800 text-white font-extrabold text-[10px] uppercase tracking-wider shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+                    className="py-2 px-4 bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-extrabold text-[10px] uppercase tracking-wider shadow-sm transition-colors cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
                   >
                     Edit Profile
                   </button>
@@ -5526,49 +5526,49 @@ export default function AdminDashboard({
                   {/* General details */}
                   <div className="md:col-span-2 space-y-6">
                     <div className="space-y-2">
-                      <span className="text-[10px] uppercase font-black text-slate-400 tracking-wider block">Description / About</span>
-                      <p className="text-xs text-slate-700 leading-relaxed font-sans bg-slate-50 p-4 border border-slate-150 rounded-sm italic">
+                      <span className="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400 tracking-wider block">Description / About</span>
+                      <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-sans bg-slate-50 dark:bg-slate-950/60 p-4 border border-slate-200 dark:border-slate-800 rounded-sm italic">
                         {instProfile?.description || 'No description provided yet. Click "Edit Profile" to add details describing your institution.'}
                       </p>
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-6">
                       <div className="space-y-3">
-                        <span className="text-[10px] uppercase font-black text-slate-400 tracking-wider block">Official Contact</span>
+                        <span className="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400 tracking-wider block">Official Contact</span>
                         <div className="space-y-2 font-medium">
-                          <div className="flex items-center gap-2 text-slate-750">
+                          <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                             <Mail className="w-4 h-4 text-slate-400" />
-                            <span>Email: <strong className="text-slate-900 font-bold">{instProfile?.officialEmail || 'Not configured'}</strong></span>
+                            <span>Email: <strong className="text-slate-900 dark:text-white font-bold">{instProfile?.officialEmail || 'Not configured'}</strong></span>
                           </div>
-                          <div className="flex items-center gap-2 text-slate-750">
+                          <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                             <Phone className="w-4 h-4 text-slate-400" />
-                            <span>Phone: <strong className="text-slate-900 font-bold">{instProfile?.contactNumber || 'Not configured'}</strong></span>
+                            <span>Phone: <strong className="text-slate-900 dark:text-white font-bold">{instProfile?.contactNumber || 'Not configured'}</strong></span>
                           </div>
-                          <div className="flex items-center gap-2 text-slate-750">
+                          <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                             <Globe className="w-4 h-4 text-slate-400" />
                             <span>Website: {instProfile?.website ? (
-                              <a href={instProfile.website.startsWith('http') ? instProfile.website : `https://${instProfile.website}`} target="_blank" rel="noopener noreferrer" className="text-blue-900 font-black hover:underline inline-flex items-center gap-1">
+                              <a href={instProfile.website.startsWith('http') ? instProfile.website : `https://${instProfile.website}`} target="_blank" rel="noopener noreferrer" className="text-blue-900 dark:text-blue-400 font-black hover:underline inline-flex items-center gap-1">
                                 {instProfile.website.replace(/^https?:\/\//i, '')}
                                 <ArrowUpRight className="w-3 h-3" />
                               </a>
                             ) : (
-                              <strong className="text-slate-500 font-bold">Not configured</strong>
+                              <strong className="text-slate-500 dark:text-slate-400 font-bold">Not configured</strong>
                             )}</span>
                           </div>
                         </div>
                       </div>
 
                       <div className="space-y-3">
-                        <span className="text-[10px] uppercase font-black text-slate-400 tracking-wider block">Physical Location</span>
+                        <span className="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400 tracking-wider block">Physical Location</span>
                         <div className="space-y-2 font-medium">
-                          <div className="text-slate-750">
-                            <span className="text-slate-500">Street:</span> <strong className="text-slate-900 font-bold">{instProfile?.address || 'Not configured'}</strong>
+                          <div className="text-slate-700 dark:text-slate-300">
+                            <span className="text-slate-500 dark:text-slate-400">Street:</span> <strong className="text-slate-900 dark:text-white font-bold">{instProfile?.address || 'Not configured'}</strong>
                           </div>
-                          <div className="text-slate-750">
-                            <span className="text-slate-500">City/State:</span> <strong className="text-slate-900 font-bold">{[instProfile?.city, instProfile?.state].filter(Boolean).join(', ') || 'Not configured'}</strong>
+                          <div className="text-slate-700 dark:text-slate-300">
+                            <span className="text-slate-500 dark:text-slate-400">City/State:</span> <strong className="text-slate-900 dark:text-white font-bold">{[instProfile?.city, instProfile?.state].filter(Boolean).join(', ') || 'Not configured'}</strong>
                           </div>
-                          <div className="text-slate-750">
-                            <span className="text-slate-500">Country/Postal:</span> <strong className="text-slate-900 font-bold">{[instProfile?.country, instProfile?.postalCode].filter(Boolean).join(' - ') || 'Not configured'}</strong>
+                          <div className="text-slate-700 dark:text-slate-300">
+                            <span className="text-slate-500 dark:text-slate-400">Country/Postal:</span> <strong className="text-slate-900 dark:text-white font-bold">{[instProfile?.country, instProfile?.postalCode].filter(Boolean).join(' - ') || 'Not configured'}</strong>
                           </div>
                         </div>
                       </div>
@@ -5576,25 +5576,25 @@ export default function AdminDashboard({
                   </div>
 
                   {/* Sidebar stats & social */}
-                  <div className="bg-slate-50 p-5 border border-slate-200 space-y-6">
+                  <div className="bg-slate-50 dark:bg-slate-950/60 p-5 border border-slate-200 dark:border-slate-800 space-y-6 rounded-lg">
                     <div className="space-y-2">
-                      <span className="text-[10px] uppercase font-black text-slate-400 tracking-wider block">Administrative Info</span>
-                      <div className="space-y-1.5 text-[11px] font-mono font-medium text-slate-600">
-                        <div>Institution ID: <strong className="text-slate-900 font-bold">{instProfile?.id}</strong></div>
-                        <div>Admin Name: <strong className="text-slate-900 font-bold">{user?.name || 'Super Admin'}</strong></div>
-                        <div>Admin Email: <strong className="text-slate-900 font-bold">{user?.email || 'N/A'}</strong></div>
-                        <div>Registered on: <strong className="text-slate-900 font-bold">{instProfile?.createdAt ? new Date(instProfile.createdAt).toLocaleDateString() : 'N/A'}</strong></div>
+                      <span className="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400 tracking-wider block">Administrative Info</span>
+                      <div className="space-y-1.5 text-[11px] font-mono font-medium text-slate-600 dark:text-slate-300">
+                        <div>Institution ID: <strong className="text-slate-900 dark:text-white font-bold">{instProfile?.id}</strong></div>
+                        <div>Admin Name: <strong className="text-slate-900 dark:text-white font-bold">{user?.name || 'Super Admin'}</strong></div>
+                        <div>Admin Email: <strong className="text-slate-900 dark:text-white font-bold">{user?.email || 'N/A'}</strong></div>
+                        <div>Registered on: <strong className="text-slate-900 dark:text-white font-bold">{instProfile?.createdAt ? new Date(instProfile.createdAt).toLocaleDateString() : 'N/A'}</strong></div>
                         {instProfile?.updatedAt && (
-                          <div>Last Modified: <strong className="text-slate-900 font-bold">{new Date(instProfile.updatedAt).toLocaleDateString()}</strong></div>
+                          <div>Last Modified: <strong className="text-slate-900 dark:text-white font-bold">{new Date(instProfile.updatedAt).toLocaleDateString()}</strong></div>
                         )}
                       </div>
                     </div>
 
                     <div className="space-y-3">
-                      <span className="text-[10px] uppercase font-black text-slate-400 tracking-wider block">Official Handles</span>
+                      <span className="text-[10px] uppercase font-black text-slate-500 dark:text-slate-400 tracking-wider block">Official Handles</span>
                       <div className="space-y-2 text-[11px]">
                         {instProfile?.socialTwitter ? (
-                          <a href={instProfile.socialTwitter} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-blue-900 font-bold hover:underline">
+                          <a href={instProfile.socialTwitter} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-blue-900 dark:text-blue-400 font-bold hover:underline">
                             <span>𝕏 Twitter Profile</span>
                           </a>
                         ) : (
@@ -5602,7 +5602,7 @@ export default function AdminDashboard({
                         )}
 
                         {instProfile?.socialLinkedin ? (
-                          <a href={instProfile.socialLinkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-blue-900 font-bold hover:underline">
+                          <a href={instProfile.socialLinkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-blue-900 dark:text-blue-400 font-bold hover:underline">
                             <span>💼 LinkedIn Institution Page</span>
                           </a>
                         ) : (
@@ -5610,7 +5610,7 @@ export default function AdminDashboard({
                         )}
 
                         {instProfile?.socialFacebook ? (
-                          <a href={instProfile.socialFacebook} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-blue-900 font-bold hover:underline">
+                          <a href={instProfile.socialFacebook} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-blue-900 dark:text-blue-400 font-bold hover:underline">
                             <span>📘 Facebook Page</span>
                           </a>
                         ) : (
@@ -5623,14 +5623,14 @@ export default function AdminDashboard({
               </div>
 
               {/* Danger Zone */}
-                <div className="bg-rose-50/10 border border-rose-200 p-6 space-y-4">
+                <div className="bg-rose-50/40 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 p-6 space-y-4 rounded-xl">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div className="space-y-1">
-                      <h4 className="font-extrabold text-xs uppercase tracking-wider text-rose-850 flex items-center gap-1.5">
-                        <ShieldAlert className="w-4 h-4 text-rose-600 animate-pulse" />
+                      <h4 className="font-extrabold text-xs uppercase tracking-wider text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
+                        <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400 animate-pulse" />
                         Danger Zone: Permanent Removal
                       </h4>
-                      <p className="text-[10px] text-slate-500 max-w-xl leading-normal font-medium">
+                      <p className="text-[10px] text-slate-600 dark:text-slate-300 max-w-xl leading-normal font-medium">
                         Warning: This action is permanent. Deleting your institution will remove all associated departments, staff accounts, students, complaints, announcements, and institution data. This action cannot be undone.
                       </p>
                     </div>
@@ -5657,22 +5657,22 @@ export default function AdminDashboard({
         {/* Delete Institution Confirmation Modal */}
         {showDeleteModal && (
           <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
-            <div className="bg-white border-2 border-rose-900 w-full max-w-md p-6 relative shadow-2xl animate-fade-in text-xs text-slate-800">
+            <div className="bg-white dark:bg-slate-900 border-2 border-rose-900 dark:border-rose-700 w-full max-w-md p-6 relative shadow-2xl animate-fade-in text-xs text-slate-800 dark:text-slate-100 rounded-xl">
               <div className="space-y-4">
-                <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-                  <ShieldAlert className="w-6 h-6 text-rose-600 flex-shrink-0 animate-bounce" />
+                <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                  <ShieldAlert className="w-6 h-6 text-rose-600 dark:text-rose-400 flex-shrink-0 animate-bounce" />
                   <div>
-                    <h3 className="font-extrabold text-sm uppercase text-slate-900">Confirm Permanent Removal</h3>
-                    <p className="text-[10px] text-rose-700 mt-0.5 font-bold">This action is absolutely irreversible.</p>
+                    <h3 className="font-extrabold text-sm uppercase text-slate-900 dark:text-white">Confirm Permanent Removal</h3>
+                    <p className="text-[10px] text-rose-700 dark:text-rose-400 mt-0.5 font-bold">This action is absolutely irreversible.</p>
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <p className="text-slate-650 leading-relaxed bg-rose-50/50 border border-rose-150 p-4 font-medium">
+                  <p className="text-slate-700 dark:text-slate-200 leading-relaxed bg-rose-50/50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 p-4 font-medium">
                     Warning: This action is permanent. Deleting your institution will remove all associated departments, staff accounts, students, complaints, announcements, and institution data. This action cannot be undone.
                   </p>
-                  <p className="text-slate-700 font-bold">
-                    To confirm, please type <span className="bg-slate-100 px-1.5 py-0.5 font-mono border border-slate-300 text-rose-800 font-bold">{instProfile?.name}</span> or <span className="bg-slate-100 px-1.5 py-0.5 font-mono border border-slate-300 text-rose-800 font-bold">DELETE</span> below:
+                  <p className="text-slate-700 dark:text-slate-200 font-bold">
+                    To confirm, please type <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono border border-slate-300 dark:border-slate-700 text-rose-800 dark:text-rose-300 font-bold">{instProfile?.name}</span> or <span className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono border border-slate-300 dark:border-slate-700 text-rose-800 dark:text-rose-300 font-bold">DELETE</span> below:
                   </p>
                   <input
                     type="text"
@@ -5682,19 +5682,19 @@ export default function AdminDashboard({
                       setDeleteError('');
                     }}
                     placeholder="Type to confirm"
-                    className="w-full py-2 px-3 border border-slate-300 bg-slate-50 outline-none font-bold text-xs"
+                    className="w-full py-2 px-3 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 outline-none font-bold text-xs"
                   />
                   {deleteError && (
-                    <p className="text-[10px] text-rose-600 font-bold">{deleteError}</p>
+                    <p className="text-[10px] text-rose-600 dark:text-rose-400 font-bold">{deleteError}</p>
                   )}
                 </div>
 
-                <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
+                <div className="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
                   <button
                     type="button"
                     disabled={isDeleting}
                     onClick={() => setShowDeleteModal(false)}
-                    className="py-2 px-4 bg-slate-150 hover:bg-slate-200 text-slate-700 font-bold uppercase tracking-wider cursor-pointer text-[10px] disabled:opacity-50"
+                    className="py-2 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold uppercase tracking-wider cursor-pointer text-[10px] disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -5715,40 +5715,40 @@ export default function AdminDashboard({
 
         {/* Ticket Details Immersive Overlay Modal */}
         {isDetailModalOpen && selectedTicket && (
-          <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-white border-2 border-slate-900 w-full max-w-4xl max-h-[90vh] flex flex-col relative shadow-2xl animate-fade-in text-xs text-slate-800">
+          <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-700 w-full max-w-4xl max-h-[90vh] flex flex-col relative shadow-2xl animate-fade-in text-xs text-slate-800 dark:text-slate-100 rounded-xl overflow-hidden">
               
               {/* Modal Header */}
-              <div className="p-5 border-b border-slate-200 flex justify-between items-start gap-4 bg-slate-50 flex-shrink-0">
+              <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-start gap-4 bg-slate-50 dark:bg-slate-950/60 flex-shrink-0">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-black uppercase text-blue-900 tracking-wider">CAMPUSCONNECT DOSSIER OVERVIEW</span>
-                    <span className="text-[10px] font-mono text-slate-400 font-bold bg-white px-2 border">ID: {selectedTicket.id}</span>
+                    <span className="text-[10px] font-black uppercase text-blue-900 dark:text-blue-400 tracking-wider">CAMPUSCONNECT DOSSIER OVERVIEW</span>
+                    <span className="text-[10px] font-mono text-slate-500 dark:text-slate-300 font-bold bg-white dark:bg-slate-800 px-2 border border-slate-200 dark:border-slate-700">ID: {selectedTicket.id}</span>
                     <span className={`px-2 py-0.2 text-[9px] uppercase font-bold border ${
-                      selectedTicket.requestType === 'complaint' ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-sky-50 text-sky-800 border-sky-200'
+                      selectedTicket.requestType === 'complaint' ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800' : 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800'
                     }`}>
                       {selectedTicket.requestType}
                     </span>
                     <span className={`px-2 py-0.2 text-[9px] uppercase font-bold border ${
-                      selectedTicket.priority === 'urgent' ? 'bg-rose-600 text-white border-rose-700 animate-pulse' : 'bg-slate-100 text-slate-650'
+                      selectedTicket.priority === 'urgent' ? 'bg-rose-600 text-white border-rose-700 animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                     }`}>
                       {selectedTicket.priority || 'medium'} urgency
                     </span>
                   </div>
-                  <h2 className="text-base font-black text-slate-900 tracking-tight leading-snug">{selectedTicket.subject}</h2>
+                  <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight leading-snug">{selectedTicket.subject}</h2>
                 </div>
 
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <button
                     onClick={() => handlePrintTicket(selectedTicket)}
-                    className="px-2.5 py-1.5 border border-slate-300 hover:bg-slate-100 font-mono text-[10px] font-bold flex items-center gap-1"
+                    className="px-2.5 py-1.5 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                     title="Print Document"
                   >
                     <Landmark className="w-3.5 h-3.5" /> PRINT
                   </button>
                   <button
                     onClick={() => handleExportTicket(selectedTicket)}
-                    className="px-2.5 py-1.5 border border-slate-300 hover:bg-slate-100 font-mono text-[10px] font-bold flex items-center gap-1"
+                    className="px-2.5 py-1.5 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                     title="Export Payload JSON"
                   >
                     <ArrowUpRight className="w-3.5 h-3.5" /> EXPORT
@@ -5758,7 +5758,7 @@ export default function AdminDashboard({
                       setIsDetailModalOpen(false);
                       setSelectedTicket(null);
                     }} 
-                    className="p-1.5 bg-slate-900 hover:bg-rose-600 text-white hover:text-white transition-colors"
+                    className="p-1.5 bg-slate-900 dark:bg-slate-700 hover:bg-rose-600 text-white hover:text-white transition-colors cursor-pointer"
                     title="Close"
                   >
                     ✕
@@ -5776,47 +5776,47 @@ export default function AdminDashboard({
                   <div className="space-y-4">
                     
                     {/* Student Profile Info */}
-                    <div className="bg-slate-50 border border-slate-200 p-4 space-y-2">
-                      <h4 className="font-bold text-[10px] uppercase text-slate-400 tracking-wider">Student Submitter Profile</h4>
+                    <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4 space-y-2 rounded-lg">
+                      <h4 className="font-bold text-[10px] uppercase text-slate-500 dark:text-slate-400 tracking-wider">Student Submitter Profile</h4>
                       <div className="grid grid-cols-2 gap-y-1.5 gap-x-4">
                         <div>
                           <span className="text-slate-400 block text-[9px] uppercase">Full Name</span>
-                          <strong className="text-slate-800 text-[11px]">{selectedTicket.studentName}</strong>
+                          <strong className="text-slate-800 dark:text-white text-[11px]">{selectedTicket.studentName}</strong>
                         </div>
                         <div>
                           <span className="text-slate-400 block text-[9px] uppercase">Enrollment Number</span>
-                          <strong className="text-slate-800 font-mono text-[11px]">{selectedTicket.enrollmentNumber || 'N/A'}</strong>
+                          <strong className="text-slate-800 dark:text-white font-mono text-[11px]">{selectedTicket.enrollmentNumber || 'N/A'}</strong>
                         </div>
                         <div>
                           <span className="text-slate-400 block text-[9px] uppercase">Contact Number</span>
-                          <strong className="text-slate-800 font-mono text-[11px]">{selectedTicket.contactNumber || 'N/A'}</strong>
+                          <strong className="text-slate-800 dark:text-white font-mono text-[11px]">{selectedTicket.contactNumber || 'N/A'}</strong>
                         </div>
                         <div>
                           <span className="text-slate-400 block text-[9px] uppercase">Student email</span>
-                          <strong className="text-slate-800 font-mono text-[11px] truncate block">{selectedTicket.studentId}@campusconnect.edu</strong>
+                          <strong className="text-slate-800 dark:text-white font-mono text-[11px] truncate block">{selectedTicket.studentId}@campusconnect.edu</strong>
                         </div>
                       </div>
                     </div>
 
                     {/* Department Allocation Info */}
-                    <div className="bg-slate-50 border border-slate-200 p-4 space-y-2">
-                      <h4 className="font-bold text-[10px] uppercase text-slate-400 tracking-wider">Department Allocation & SLA</h4>
+                    <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 p-4 space-y-2 rounded-lg">
+                      <h4 className="font-bold text-[10px] uppercase text-slate-500 dark:text-slate-400 tracking-wider">Department Allocation & SLA</h4>
                       <div className="grid grid-cols-2 gap-y-1.5 gap-x-4">
                         <div>
                           <span className="text-slate-400 block text-[9px] uppercase">Assigned Block</span>
-                          <strong className="text-blue-900 text-[11px]">{getDepartmentName(selectedTicket.departmentKey)}</strong>
+                          <strong className="text-blue-900 dark:text-blue-400 text-[11px]">{getDepartmentName(selectedTicket.departmentKey)}</strong>
                         </div>
                         <div>
                           <span className="text-slate-400 block text-[9px] uppercase">Channel Slug</span>
-                          <strong className="text-slate-800 uppercase font-mono text-[11px]">{selectedTicket.departmentKey}</strong>
+                          <strong className="text-slate-800 dark:text-white uppercase font-mono text-[11px]">{selectedTicket.departmentKey}</strong>
                         </div>
                         <div>
                           <span className="text-slate-400 block text-[9px] uppercase">Coordinating Officer</span>
-                          <strong className="text-slate-800 text-[11px]">{selectedTicket.officerName || 'UNASSIGNED QUEUE'}</strong>
+                          <strong className="text-slate-800 dark:text-white text-[11px]">{selectedTicket.officerName || 'UNASSIGNED QUEUE'}</strong>
                         </div>
                         <div>
                           <span className="text-slate-400 block text-[9px] uppercase">Expected Resolution SLA</span>
-                          <strong className="text-slate-850 font-mono text-[11px]">
+                          <strong className="text-slate-800 dark:text-slate-200 font-mono text-[11px]">
                             {selectedTicket.expectedResolutionTime || new Date(new Date(selectedTicket.createdAt).getTime() + 48 * 3600000).toLocaleString()}
                           </strong>
                         </div>
@@ -5829,12 +5829,12 @@ export default function AdminDashboard({
                   <div className="space-y-4">
                     
                     {/* Status Management Update Form */}
-                    <div className="border border-slate-200 bg-blue-50/30 p-4 space-y-3">
-                      <h4 className="font-bold text-[10px] uppercase text-slate-600 tracking-wider">Administrative Status Override</h4>
+                    <div className="border border-slate-200 dark:border-slate-800 bg-blue-50/30 dark:bg-blue-950/20 p-4 space-y-3 rounded-lg">
+                      <h4 className="font-bold text-[10px] uppercase text-slate-600 dark:text-slate-300 tracking-wider">Administrative Status Override</h4>
                       
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[9px] uppercase text-slate-400 mb-1">State transition</label>
+                          <label className="block text-[9px] uppercase text-slate-500 dark:text-slate-400 mb-1">State transition</label>
                           <select
                             value={selectedTicket.status}
                             onChange={(e) => {
@@ -5842,7 +5842,7 @@ export default function AdminDashboard({
                               setUpdatingStatusTicketId(selectedTicket.id);
                               handleUpdateStatus(selectedTicket.id, newStatus, newRemarksText);
                             }}
-                            className="w-full bg-white border border-slate-300 py-1 px-2 text-[10px] font-bold"
+                            className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 py-1 px-2 text-[10px] font-bold"
                           >
                             <option value="pending">Pending Review</option>
                             <option value="assigned">Assigned</option>
@@ -5853,11 +5853,11 @@ export default function AdminDashboard({
                         </div>
 
                         <div>
-                          <label className="block text-[9px] uppercase text-slate-400 mb-1">Urgency escalation</label>
+                          <label className="block text-[9px] uppercase text-slate-500 dark:text-slate-400 mb-1">Urgency escalation</label>
                           <select
                             value={selectedTicket.priority || 'medium'}
                             onChange={(e) => handleUpdatePriority(selectedTicket.id, e.target.value)}
-                            className="w-full bg-white border border-slate-300 py-1 px-2 text-[10px] font-bold"
+                            className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 py-1 px-2 text-[10px] font-bold"
                           >
                             <option value="low">Low Urgency</option>
                             <option value="medium">Medium Urgency</option>
@@ -5868,14 +5868,14 @@ export default function AdminDashboard({
                       </div>
 
                       <div className="space-y-1">
-                        <label className="block text-[9px] uppercase text-slate-400">Coordinating Remarks (Sent to student notification log)</label>
+                        <label className="block text-[9px] uppercase text-slate-500 dark:text-slate-400">Coordinating Remarks (Sent to student notification log)</label>
                         <div className="flex gap-2">
                           <input
                             type="text"
                             placeholder="Add action description or remarks update..."
                             value={newRemarksText}
                             onChange={(e) => setNewRemarksText(e.target.value)}
-                            className="w-full bg-white border border-slate-300 px-2.5 py-1 text-xs"
+                            className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1 text-xs"
                           />
                           <button
                             type="button"
@@ -5883,7 +5883,7 @@ export default function AdminDashboard({
                               handleUpdateStatus(selectedTicket.id, selectedTicket.status, newRemarksText);
                               setNewRemarksText('');
                             }}
-                            className="px-3 py-1 bg-slate-900 text-white hover:bg-slate-800 font-extrabold uppercase text-[9px]"
+                            className="px-3 py-1 bg-slate-900 dark:bg-blue-600 text-white hover:bg-slate-800 dark:hover:bg-blue-500 font-extrabold uppercase text-[9px] cursor-pointer"
                           >
                             Save
                           </button>
@@ -5892,12 +5892,12 @@ export default function AdminDashboard({
                     </div>
 
                     {/* Department Allocation / Officer assignment dropdowns */}
-                    <div className="border border-slate-200 bg-slate-50 p-4 space-y-3">
-                      <h4 className="font-bold text-[10px] uppercase text-slate-600 tracking-wider">SLA Queue Delegation</h4>
+                    <div className="border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-4 space-y-3 rounded-lg">
+                      <h4 className="font-bold text-[10px] uppercase text-slate-600 dark:text-slate-300 tracking-wider">SLA Queue Delegation</h4>
                       
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[9px] uppercase text-slate-400 mb-1">Delegate Department</label>
+                          <label className="block text-[9px] uppercase text-slate-500 dark:text-slate-400 mb-1">Delegate Department</label>
                           <select
                             value={reassignDeptKey || selectedTicket.departmentKey}
                             onChange={(e) => {
@@ -5908,7 +5908,7 @@ export default function AdminDashboard({
                                 handleReassign(selectedTicket.id);
                               }, 100);
                             }}
-                            className="w-full bg-white border border-slate-300 py-1 px-2 text-[10px] font-bold"
+                            className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 py-1 px-2 text-[10px] font-bold"
                           >
                             {departments.map((dept) => (
                               <option key={dept.key} value={dept.key}>
@@ -5919,11 +5919,11 @@ export default function AdminDashboard({
                         </div>
 
                         <div>
-                          <label className="block text-[9px] uppercase text-slate-400 mb-1">Delegate Officer Staff</label>
+                          <label className="block text-[9px] uppercase text-slate-500 dark:text-slate-400 mb-1">Delegate Officer Staff</label>
                           <select
                             value={selectedTicket.officerId || ''}
                             onChange={(e) => handleAssignOfficer(selectedTicket.id, e.target.value)}
-                            className="w-full bg-white border border-slate-300 py-1 px-2 text-[10px] font-bold"
+                            className="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 py-1 px-2 text-[10px] font-bold"
                           >
                             <option value="">Unassigned</option>
                             {staffList
@@ -5941,20 +5941,20 @@ export default function AdminDashboard({
                 </div>
 
                 {/* Subject & Description Details */}
-                <div className="space-y-2 border-t pt-4">
-                  <h4 className="font-bold text-[10px] uppercase text-slate-400 tracking-wider">Dossier Subject & Core Description</h4>
-                  <div className="p-4 bg-slate-50 border border-slate-200 select-all leading-relaxed whitespace-pre-wrap text-slate-700 text-xs">
+                <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-4">
+                  <h4 className="font-bold text-[10px] uppercase text-slate-500 dark:text-slate-400 tracking-wider">Dossier Subject & Core Description</h4>
+                  <div className="p-4 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 select-all leading-relaxed whitespace-pre-wrap text-slate-700 dark:text-slate-200 text-xs rounded-lg">
                     {selectedTicket.description}
                   </div>
                 </div>
 
                 {/* Evidence Attachments */}
                 {selectedTicket.attachments && selectedTicket.attachments.length > 0 && (
-                  <div className="space-y-2 border-t pt-4">
-                    <h4 className="font-bold text-[10px] uppercase text-slate-400 tracking-wider">Evidence Artifact Files</h4>
+                  <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-4">
+                    <h4 className="font-bold text-[10px] uppercase text-slate-500 dark:text-slate-400 tracking-wider">Evidence Artifact Files</h4>
                     <div className="flex flex-wrap gap-2 pt-1">
                       {selectedTicket.attachments.map((url: string, i: number) => (
-                        <div key={i} className="relative group border border-slate-200 bg-white p-1">
+                        <div key={i} className="relative group border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-1">
                           <img
                             src={url}
                             alt="Incident Artifact"
@@ -5972,9 +5972,9 @@ export default function AdminDashboard({
                 )}
 
                 {/* Private Administrative Internal Notes Section */}
-                <div className="space-y-2 border-t pt-4">
+                <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-4">
                   <div className="flex justify-between items-center">
-                    <h4 className="font-bold text-[10px] uppercase text-rose-800 tracking-wider">Private Executive Internal Notes (Confidential)</h4>
+                    <h4 className="font-bold text-[10px] uppercase text-rose-800 dark:text-rose-400 tracking-wider">Private Executive Internal Notes (Confidential)</h4>
                     <span className="text-[9px] font-mono text-slate-400">Strictly visible to Super Admins</span>
                   </div>
                   <div className="space-y-2">
@@ -5982,13 +5982,13 @@ export default function AdminDashboard({
                       placeholder="Write administrative reviews, investigation coordinates, or disciplinary logs. This content is completely private and is NEVER dispatched to the student..."
                       value={internalNotesText}
                       onChange={(e) => setInternalNotesText(e.target.value)}
-                      className="w-full min-h-[70px] bg-amber-50/20 border border-amber-200/60 p-3 outline-none text-xs leading-relaxed"
+                      className="w-full min-h-[70px] bg-amber-50/20 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/60 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-3 outline-none text-xs leading-relaxed"
                     />
                     <div className="flex justify-end">
                       <button
                         type="button"
                         onClick={() => handleUpdateInternalNotes(selectedTicket.id, internalNotesText)}
-                        className="px-4 py-1.5 bg-slate-900 text-white hover:bg-slate-800 font-extrabold uppercase text-[9px] tracking-wider"
+                        className="px-4 py-1.5 bg-slate-900 dark:bg-blue-600 text-white hover:bg-slate-800 dark:hover:bg-blue-500 font-extrabold uppercase text-[9px] tracking-wider cursor-pointer"
                       >
                         Commit Confidential Note
                       </button>
@@ -5998,11 +5998,11 @@ export default function AdminDashboard({
 
                 {/* Student Satisfaction Feedback */}
                 {selectedTicket.feedback && (
-                  <div className="p-4 bg-emerald-50 border border-emerald-200 space-y-2 border-t pt-4">
-                    <div className="flex items-center gap-1.5 text-emerald-800 font-black">
+                  <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-2 border-t pt-4 rounded-lg">
+                    <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 font-black">
                       <Check className="w-4 h-4" /> STUDENT SATISFACTION VERIFIED
                     </div>
-                    <div className="text-[11px] leading-normal text-emerald-900">
+                    <div className="text-[11px] leading-normal text-emerald-900 dark:text-emerald-200">
                       <div>
                         <strong>Rating index:</strong> <span className="text-amber-500 font-black text-xs">{'★'.repeat(selectedTicket.feedback.rating)}{'☆'.repeat(5 - selectedTicket.feedback.rating)}</span> ({selectedTicket.feedback.rating}/5 Stars)
                       </div>
@@ -6014,21 +6014,21 @@ export default function AdminDashboard({
                 )}
 
                 {/* Complete Detailed Step Timeline */}
-                <div className="space-y-3 border-t pt-4">
-                  <h4 className="font-bold text-[10px] uppercase text-slate-400 tracking-wider">Audit Investigation Timeline History</h4>
+                <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4">
+                  <h4 className="font-bold text-[10px] uppercase text-slate-500 dark:text-slate-400 tracking-wider">Audit Investigation Timeline History</h4>
                   
-                  <div className="relative pl-6 border-l border-slate-200 space-y-4 pt-2">
+                  <div className="relative pl-6 border-l border-slate-200 dark:border-slate-700 space-y-4 pt-2">
                     {(selectedTicket.timeline || []).map((ev: any, idx: number) => (
                       <div key={idx} className="relative text-[11px]">
-                        <span className="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-slate-900 border-2 border-white" />
-                        <div className="font-bold text-slate-850 flex items-center gap-2">
+                        <span className="absolute -left-[30px] top-1.5 w-2.5 h-2.5 rounded-full bg-slate-900 dark:bg-blue-500 border-2 border-white dark:border-slate-900" />
+                        <div className="font-bold text-slate-800 dark:text-white flex items-center gap-2">
                           <span>{ev.title}</span>
-                          <span className="font-mono text-[9px] text-slate-400 font-bold font-semibold bg-slate-100 px-1.5">BY: {ev.actor || 'System'}</span>
+                          <span className="font-mono text-[9px] text-slate-500 dark:text-slate-300 font-semibold bg-slate-100 dark:bg-slate-800 px-1.5">BY: {ev.actor || 'System'}</span>
                         </div>
-                        <div className="text-[10px] text-slate-450 font-mono mt-0.5">{new Date(ev.timestamp).toLocaleString()}</div>
-                        <p className="text-slate-650 italic mt-1 font-medium">"{ev.subtitle || 'No subtitle provided.'}"</p>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">{new Date(ev.timestamp).toLocaleString()}</div>
+                        <p className="text-slate-600 dark:text-slate-300 italic mt-1 font-medium">"{ev.subtitle || 'No subtitle provided.'}"</p>
                         {ev.remarks && (
-                          <div className="mt-1 bg-slate-50 p-2 border border-slate-150 text-[10.5px] leading-relaxed text-slate-700 italic">
+                          <div className="mt-1 bg-slate-50 dark:bg-slate-950/60 p-2 border border-slate-200 dark:border-slate-800 text-[10.5px] leading-relaxed text-slate-700 dark:text-slate-300 italic">
                             Remarks: "{ev.remarks}"
                           </div>
                         )}
@@ -6040,14 +6040,14 @@ export default function AdminDashboard({
               </div>
 
               {/* Modal Footer */}
-              <div className="p-4 border-t border-slate-200 bg-slate-50 flex justify-between items-center flex-shrink-0">
-                <span className="text-[9px] font-mono text-slate-400 font-bold">Document compiled by CampusConnect Audit Engine.</span>
+              <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex justify-between items-center flex-shrink-0">
+                <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400 font-bold">Document compiled by CampusConnect Audit Engine.</span>
                 <button
                   onClick={() => {
                     setIsDetailModalOpen(false);
                     setSelectedTicket(null);
                   }}
-                  className="px-5 py-2 bg-slate-900 hover:bg-slate-850 text-white font-extrabold uppercase tracking-wider text-[10px]"
+                  className="px-5 py-2 bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white font-extrabold uppercase tracking-wider text-[10px] cursor-pointer"
                 >
                   Close Dossier File
                 </button>
@@ -6061,25 +6061,25 @@ export default function AdminDashboard({
 
       {/* Reset Sub-Department Password Modal */}
       {resettingSubDept && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleResetSubDeptPassword}
-            className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl p-6 space-y-4 text-slate-900"
+            className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl p-6 space-y-4 text-slate-900 dark:text-slate-100"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-sm font-bold flex items-center gap-2">
-                  <Key className="w-4 h-4 text-indigo-600" />
+                <h3 className="text-sm font-bold flex items-center gap-2 text-slate-900 dark:text-white">
+                  <Key className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                   Reset Sub-Department Portal Password
                 </h3>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {resettingSubDept.name} ({resettingSubDept.username || 'No username set'})
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setResettingSubDept(null)}
-                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -6087,7 +6087,7 @@ export default function AdminDashboard({
 
             {!resettingSubDept.username && (
               <div className="space-y-1.5 text-xs">
-                <label className="block text-[10px] uppercase font-bold text-slate-500">
+                <label className="block text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">
                   Department Portal Login Username *
                 </label>
                 <input
@@ -6096,9 +6096,9 @@ export default function AdminDashboard({
                   value={subDeptResetUsername}
                   onChange={(e) => setSubDeptResetUsername(e.target.value.toLowerCase())}
                   placeholder="E.g. academic_cse_aiml"
-                  className="w-full p-2 border border-slate-200 font-mono text-slate-900"
+                  className="w-full p-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                 />
-                <p className="text-[10px] text-slate-400">
+                <p className="text-[10px] text-slate-500 dark:text-slate-400">
                   This unit had no login username yet. Assign one below along with its portal password.
                 </p>
               </div>
@@ -6106,14 +6106,14 @@ export default function AdminDashboard({
 
             <div className="text-xs">
               <div className="flex justify-between items-center mb-1">
-                <label className="text-[10px] uppercase font-bold text-slate-500">New Portal Password</label>
+                <label className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">New Portal Password</label>
                 <button
                   type="button"
                   onClick={() => {
                     setSubDeptResetPass(generateStrongSubDeptPass());
                     setSubDeptResetShowPass(true);
                   }}
-                  className="text-[10px] font-bold text-indigo-600 hover:underline uppercase cursor-pointer"
+                  className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline uppercase cursor-pointer"
                 >
                   Generate
                 </button>
@@ -6125,12 +6125,12 @@ export default function AdminDashboard({
                   minLength={6}
                   value={subDeptResetPass}
                   onChange={(e) => setSubDeptResetPass(e.target.value)}
-                  className="w-full p-2 pr-8 border border-slate-200 font-mono text-slate-900"
+                  className="w-full p-2 pr-8 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-slate-900 dark:text-slate-100"
                 />
                 <button
                   type="button"
                   onClick={() => setSubDeptResetShowPass(!subDeptResetShowPass)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                 >
                   {subDeptResetShowPass ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
@@ -6141,7 +6141,7 @@ export default function AdminDashboard({
               <button
                 type="button"
                 onClick={() => setResettingSubDept(null)}
-                className="py-1.5 px-4 border border-slate-200 text-xs font-semibold text-slate-600 rounded-lg cursor-pointer"
+                className="py-1.5 px-4 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-200 rounded-lg cursor-pointer"
               >
                 Cancel
               </button>
@@ -6159,48 +6159,48 @@ export default function AdminDashboard({
 
       {/* One-Time Sub-Department Credential Receipt Modal */}
       {subDeptCredentialReceipt && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl p-6 space-y-4 text-slate-900">
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl p-6 space-y-4 text-slate-900 dark:text-slate-100">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="text-[10px] uppercase font-bold text-emerald-600 tracking-wider">
+                <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 tracking-wider">
                   {subDeptCredentialReceipt.action}
                 </span>
-                <h3 className="text-base font-bold mt-0.5">Sub-Department Portal Credentials</h3>
-                <p className="text-xs text-slate-500 mt-1">
+                <h3 className="text-base font-bold mt-0.5 text-slate-900 dark:text-white">Sub-Department Portal Credentials</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   Share this one-time credential card with the sub-department head.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSubDeptCredentialReceipt(null)}
-                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs">
+            <div className="p-4 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-500">Portal</span>
-                <strong>Department Portal</strong>
+                <span className="text-slate-500 dark:text-slate-400">Portal</span>
+                <strong className="text-slate-900 dark:text-white">Department Portal</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Institution ID</span>
-                <code className="font-mono font-bold">{user?.institutionId || 'default'}</code>
+                <span className="text-slate-500 dark:text-slate-400">Institution ID</span>
+                <code className="font-mono font-bold text-slate-900 dark:text-white">{user?.institutionId || 'default'}</code>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Sub-Department</span>
-                <strong>{subDeptCredentialReceipt.unitName}</strong>
+                <span className="text-slate-500 dark:text-slate-400">Sub-Department</span>
+                <strong className="text-slate-900 dark:text-white">{subDeptCredentialReceipt.unitName}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Head</span>
-                <strong>{subDeptCredentialReceipt.headName}</strong>
+                <span className="text-slate-500 dark:text-slate-400">Head</span>
+                <strong className="text-slate-900 dark:text-white">{subDeptCredentialReceipt.headName}</strong>
               </div>
-              <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
-                <span className="text-slate-500">Username</span>
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                <span className="text-slate-500 dark:text-slate-400">Username</span>
                 <div className="flex items-center gap-1.5">
-                  <code className="font-mono font-bold text-indigo-700">{subDeptCredentialReceipt.username}</code>
+                  <code className="font-mono font-bold text-indigo-700 dark:text-indigo-300">{subDeptCredentialReceipt.username}</code>
                   <button
                     type="button"
                     onClick={() => {
@@ -6208,16 +6208,16 @@ export default function AdminDashboard({
                       setCopiedSubDeptField('u');
                       setTimeout(() => setCopiedSubDeptField(null), 1500);
                     }}
-                    className="text-slate-400 hover:text-indigo-600 cursor-pointer"
+                    className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer"
                   >
-                    {copiedSubDeptField === 'u' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedSubDeptField === 'u' ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-slate-500">Password</span>
+                <span className="text-slate-500 dark:text-slate-400">Password</span>
                 <div className="flex items-center gap-1.5">
-                  <code className="font-mono font-bold text-emerald-700">{subDeptCredentialReceipt.password}</code>
+                  <code className="font-mono font-bold text-emerald-700 dark:text-emerald-300">{subDeptCredentialReceipt.password}</code>
                   <button
                     type="button"
                     onClick={() => {
@@ -6225,9 +6225,9 @@ export default function AdminDashboard({
                       setCopiedSubDeptField('p');
                       setTimeout(() => setCopiedSubDeptField(null), 1500);
                     }}
-                    className="text-slate-400 hover:text-emerald-600 cursor-pointer"
+                    className="text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer"
                   >
-                    {copiedSubDeptField === 'p' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedSubDeptField === 'p' ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </div>

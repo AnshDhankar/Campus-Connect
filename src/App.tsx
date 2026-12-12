@@ -48,6 +48,12 @@ export default function App() {
   // Theme state
   const [isDarkMode, setIsDarkMode] = useState<boolean>(false); // University Light Portal by default
 
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', isDarkMode);
+    }
+  }, [isDarkMode]);
+
   // Auth Dialog state
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [sessionError, setSessionError] = useState('');
@@ -272,7 +278,7 @@ export default function App() {
   return (
     <div className={`min-h-screen font-sans antialiased transition-colors duration-200 ${
       isDarkMode 
-        ? 'bg-charcoal-950 text-slate-100' 
+        ? 'dark bg-charcoal-950 text-slate-100' 
         : 'bg-paper-100 text-navy-950'
     }`}>
       
@@ -387,10 +393,10 @@ export default function App() {
                     {/* Context Tag indicator */}
                     <span className={`hidden sm:inline-flex py-0.5 px-2 font-mono text-[10px] font-semibold uppercase tracking-wider rounded-md border shrink-0 ${
                       user.role === 'superadmin' 
-                        ? 'bg-rose-950/40 text-rose-300 border-rose-850'
+                        ? 'bg-rose-950/40 text-rose-300 border-rose-800'
                         : user.role === 'staff' 
-                          ? 'bg-sky-950/40 text-sky-300 border-sky-850' 
-                          : 'bg-gold-950/40 text-gold-300 border-gold-850'
+                          ? 'bg-sky-950/40 text-sky-300 border-sky-800' 
+                          : 'bg-gold-950/40 text-gold-300 border-gold-800'
                     }`}>
                       {user.role === 'superadmin'
                         ? 'Admin'
@@ -458,7 +464,7 @@ export default function App() {
             onClick={toggleTheme}
             id="theme-toggle-floating"
             className={`fixed bottom-6 right-6 z-50 p-3 h-12 w-12 flex items-center justify-center rounded-full shadow-2xl transition-all cursor-crosshair border focus:outline-none ${
-              isDarkMode ? 'bg-charcoal-900 border-charcoal-850 text-white' : 'bg-white border-paper-300 text-navy-950'
+              isDarkMode ? 'bg-charcoal-900 border-charcoal-700 text-white' : 'bg-white border-paper-300 text-navy-950'
             }`}
           >
             {isDarkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-gold-600" />}
@@ -469,8 +475,8 @@ export default function App() {
         <main>
           <Suspense fallback={
             <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
-              <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs text-slate-500 font-medium">Loading workspace...</p>
+              <div className="w-8 h-8 border-4 border-indigo-600 dark:border-indigo-400 border-t-transparent rounded-full animate-spin" />
+              <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">Loading workspace...</p>
             </div>
           }>
             {location.pathname === '/reset-password' ? (
@@ -568,10 +574,10 @@ export default function App() {
             <div className="flex flex-col items-center justify-center h-screen space-y-4">
               <ShieldAlert className="w-12 h-12 text-rose-500 animate-bounce" />
               <h3 className="font-bold text-lg text-red-400">Restricted Workspace Context</h3>
-              <p className="text-slate-400 text-xs text-center">Your profile role is unrecognized. Try logging out and signing in again.</p>
+              <p className="text-slate-600 dark:text-slate-300 text-xs text-center">Your profile role is unrecognized. Try logging out and signing in again.</p>
               <button
                 onClick={handleLogout}
-                className="py-1.5 px-4 bg-navy-950 hover:bg-slate-800 hover:text-white rounded-lg cursor-pointer"
+                className="py-1.5 px-4 bg-navy-950 dark:bg-gold-500 dark:text-navy-950 text-white hover:bg-slate-800 dark:hover:bg-gold-400 rounded-lg cursor-pointer font-semibold text-xs"
               >
                 Sign Out
               </button>
@@ -596,18 +602,18 @@ export default function App() {
       {/* Keep me signed in prompt */}
       {pendingAuth && (
         <div className="fixed inset-0 bg-navy-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className={`p-6 max-w-sm w-full border border-paper-300 shadow-2xl rounded-xl space-y-4 ${isDarkMode ? 'bg-charcoal-900 text-white border-charcoal-800' : 'bg-white text-navy-950'}`}>
+          <div className={`p-6 max-w-sm w-full border shadow-2xl rounded-xl space-y-4 ${isDarkMode ? 'bg-charcoal-900 text-white border-charcoal-700' : 'bg-white text-navy-950 border-paper-300'}`}>
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-navy-50 text-navy-950 rounded-full flex-shrink-0">
-                <ShieldCheck className="w-6 h-6 text-gold-600" />
+              <div className={`p-2 rounded-full flex-shrink-0 ${isDarkMode ? 'bg-charcoal-800 text-gold-400' : 'bg-navy-50 text-navy-950'}`}>
+                <ShieldCheck className={`w-6 h-6 ${isDarkMode ? 'text-gold-400' : 'text-gold-600'}`} />
               </div>
               <div>
                 <h3 className="font-serif font-extrabold text-sm tracking-wide">Remember Session</h3>
-                <p className="text-xs text-slate-400">Keep me signed in on this device?</p>
+                <p className={`text-xs ${isDarkMode ? 'text-slate-300' : 'text-slate-500'}`}>Keep me signed in on this device?</p>
               </div>
             </div>
             
-            <p className="text-xs text-slate-500 leading-relaxed font-sans">
+            <p className={`text-xs leading-relaxed font-sans ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
               If you select <strong>Yes</strong>, your session will be saved securely for 30 days so you won't need to sign in again. Select <strong>No</strong> for shared devices.
             </p>
 
@@ -626,7 +632,9 @@ export default function App() {
                   setPendingAuth(null);
                   setUserRoleGreeting(u);
                 }}
-                className="flex-1 py-2 bg-navy-950 hover:bg-navy-900 text-white font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors text-center rounded"
+                className={`flex-1 py-2 font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors text-center rounded ${
+                  isDarkMode ? 'bg-gold-500 hover:bg-gold-400 text-charcoal-950' : 'bg-navy-950 hover:bg-navy-900 text-white'
+                }`}
               >
                 Yes
               </button>
@@ -644,7 +652,11 @@ export default function App() {
                   setPendingAuth(null);
                   setUserRoleGreeting(u);
                 }}
-                className="flex-1 py-2 bg-paper-200 hover:bg-paper-300 text-navy-950 font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors text-center border border-paper-300 rounded"
+                className={`flex-1 py-2 font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors text-center border rounded ${
+                  isDarkMode
+                    ? 'bg-charcoal-800 hover:bg-charcoal-700 text-slate-200 border-charcoal-700'
+                    : 'bg-paper-200 hover:bg-paper-300 text-navy-950 border-paper-300'
+                }`}
               >
                 No
               </button>

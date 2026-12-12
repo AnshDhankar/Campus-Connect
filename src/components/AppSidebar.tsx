@@ -467,7 +467,7 @@ export default function AppSidebar({
           aria-label="Dashboard navigation"
         >
           {(!collapsed || isDrawer) && (
-            <div className="px-2 pb-2 text-[10px] font-bold uppercase tracking-wider font-mono text-slate-400">
+            <div className={`px-2 pb-2 text-[10px] font-bold uppercase tracking-wider font-mono ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
               Workspace Navigation
             </div>
           )}
@@ -487,7 +487,7 @@ export default function AppSidebar({
                       ? 'bg-charcoal-800 text-gold-400 shadow-xs border-l-2 border-gold-400 font-bold' 
                       : 'bg-navy-950 text-white shadow-xs border-l-2 border-gold-400 font-bold'
                     : isDarkMode 
-                      ? 'text-slate-400 hover:text-slate-100 hover:bg-charcoal-800/60' 
+                      ? 'text-slate-300 hover:text-white hover:bg-charcoal-800/60' 
                       : 'text-slate-600 hover:text-navy-950 hover:bg-paper-100'
                 }`}
                 title={collapsed && !isDrawer ? item.label : undefined}
@@ -495,7 +495,7 @@ export default function AppSidebar({
                 aria-current={isActive ? 'page' : undefined}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className={`${isActive ? (isDarkMode ? 'text-gold-400' : 'text-gold-300') : 'text-slate-400'}`}>
+                  <span className={`${isActive ? (isDarkMode ? 'text-gold-400' : 'text-gold-300') : (isDarkMode ? 'text-slate-400' : 'text-slate-500')}`}>
                     {item.icon}
                   </span>
                   {(!collapsed || isDrawer) && (

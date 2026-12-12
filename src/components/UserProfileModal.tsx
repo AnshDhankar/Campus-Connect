@@ -130,14 +130,14 @@ export default function UserProfileModal({
               <div className="flex items-center gap-2 flex-wrap">
                 <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
                   isAdmin 
-                    ? 'bg-rose-950/40 text-rose-300 border-rose-800' 
+                    ? isDarkMode ? 'bg-rose-950/40 text-rose-300 border-rose-800' : 'bg-rose-50 text-rose-800 border-rose-200'
                     : isStaff 
-                      ? 'bg-sky-950/40 text-sky-300 border-sky-800' 
-                      : 'bg-gold-950/40 text-gold-300 border-gold-800'
+                      ? isDarkMode ? 'bg-sky-950/40 text-sky-300 border-sky-800' : 'bg-sky-50 text-sky-800 border-sky-200'
+                      : isDarkMode ? 'bg-gold-950/40 text-gold-300 border-gold-800' : 'bg-amber-50 text-amber-900 border-amber-200'
                 }`}>
                   {isAdmin ? 'System Administrator' : isStaff ? 'Staff Coordinator' : 'Verified Student'}
                 </span>
-                <span className="text-[11px] font-mono text-slate-400 flex items-center gap-1">
+                <span className={`text-[11px] font-mono flex items-center gap-1 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                   Active Session
                 </span>
@@ -148,7 +148,7 @@ export default function UserProfileModal({
               }`}>
                 {user.name || 'CampusConnect User'}
               </h2>
-              <p className="text-xs text-slate-400 font-mono truncate">
+              <p className={`text-xs font-mono truncate ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                 {user.email || `${user.id || 'account'}@campusconnect.edu`}
               </p>
             </div>
@@ -205,7 +205,7 @@ export default function UserProfileModal({
             {isEditing ? (
               <form onSubmit={handleSaveName} className="space-y-3 p-3 rounded-xl border border-gold-500/30 bg-gold-500/5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                  <label className={`block text-[11px] font-semibold mb-1 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                     Display Name
                   </label>
                   <input
@@ -228,7 +228,9 @@ export default function UserProfileModal({
                       setIsEditing(false);
                       setEditName(user.name || '');
                     }}
-                    className="px-3 py-1 text-xs rounded-lg border border-slate-600 text-slate-400 hover:text-white cursor-pointer"
+                    className={`px-3 py-1 text-xs rounded-lg border cursor-pointer ${
+                      isDarkMode ? 'border-slate-600 text-slate-300 hover:text-white' : 'border-paper-300 text-slate-700 hover:bg-paper-100'
+                    }`}
                   >
                     Cancel
                   </button>
@@ -245,7 +247,7 @@ export default function UserProfileModal({
                 isDarkMode ? 'bg-charcoal-950/60 border-charcoal-800 divide-charcoal-800' : 'bg-paper-50 border-paper-200 divide-paper-200'
               }`}>
                 <div className="py-2 flex items-center justify-between">
-                  <span className="text-slate-400 flex items-center gap-1.5">
+                  <span className={`flex items-center gap-1.5 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                     <User className="w-3.5 h-3.5" />
                     Full Legal Name
                   </span>
@@ -253,25 +255,25 @@ export default function UserProfileModal({
                 </div>
 
                 <div className="py-2 flex items-center justify-between">
-                  <span className="text-slate-400 flex items-center gap-1.5">
+                  <span className={`flex items-center gap-1.5 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                     <Mail className="w-3.5 h-3.5" />
                     Authorized Email
                   </span>
-                  <span className="font-mono text-slate-300 select-all">{user.email || 'N/A'}</span>
+                  <span className={`font-mono select-all ${isDarkMode ? 'text-slate-200' : 'text-slate-800'}`}>{user.email || 'N/A'}</span>
                 </div>
 
                 {isStudent && (
                   <>
                     <div className="py-2 flex items-center justify-between">
-                      <span className="text-slate-400 flex items-center gap-1.5">
+                      <span className={`flex items-center gap-1.5 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                         <Hash className="w-3.5 h-3.5" />
                         Enrollment Number
                       </span>
-                      <strong className="font-mono font-bold text-gold-400">{user.enrollmentNumber || 'N/A'}</strong>
+                      <strong className={`font-mono font-bold ${isDarkMode ? 'text-gold-400' : 'text-gold-700'}`}>{user.enrollmentNumber || 'N/A'}</strong>
                     </div>
 
                     <div className="py-2 flex items-center justify-between gap-3">
-                      <span className="text-slate-400 flex items-center gap-1.5 shrink-0">
+                      <span className={`flex items-center gap-1.5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                         <GraduationCap className="w-3.5 h-3.5" />
                         Course / Program
                       </span>
@@ -279,7 +281,7 @@ export default function UserProfileModal({
                     </div>
 
                     <div className="py-2 flex items-center justify-between gap-3">
-                      <span className="text-slate-400 flex items-center gap-1.5 shrink-0">
+                      <span className={`flex items-center gap-1.5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                         <Building2 className="w-3.5 h-3.5" />
                         Department
                       </span>
@@ -289,7 +291,7 @@ export default function UserProfileModal({
                     </div>
 
                     <div className="py-2 flex items-center justify-between">
-                      <span className="text-slate-400 flex items-center gap-1.5">
+                      <span className={`flex items-center gap-1.5 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                         <Phone className="w-3.5 h-3.5" />
                         Registered Phone
                       </span>
@@ -301,17 +303,17 @@ export default function UserProfileModal({
                 {isStaff && (
                   <>
                     <div className="py-2 flex items-center justify-between">
-                      <span className="text-slate-400 flex items-center gap-1.5">
+                      <span className={`flex items-center gap-1.5 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                         <Building2 className="w-3.5 h-3.5" />
                         Assigned Department
                       </span>
-                      <strong className="font-semibold text-sky-400">
+                      <strong className={`font-semibold ${isDarkMode ? 'text-sky-400' : 'text-sky-700'}`}>
                         {staffDept?.name || user.departmentKey?.toUpperCase() || 'General Department'}
                       </strong>
                     </div>
 
                     <div className="py-2 flex items-center justify-between">
-                      <span className="text-slate-400 flex items-center gap-1.5">
+                      <span className={`flex items-center gap-1.5 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                         <Hash className="w-3.5 h-3.5" />
                         Department Desk Code
                       </span>
@@ -320,27 +322,27 @@ export default function UserProfileModal({
 
                     {user.subDepartmentName && (
                       <div className="py-2 flex items-center justify-between gap-3">
-                        <span className="text-slate-400 flex items-center gap-1.5 shrink-0">
+                        <span className={`flex items-center gap-1.5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                           <Building2 className="w-3.5 h-3.5" />
                           Sub-Department Unit
                         </span>
-                        <strong className="font-semibold text-indigo-400 text-right">{user.subDepartmentName}</strong>
+                        <strong className={`font-semibold text-right ${isDarkMode ? 'text-indigo-400' : 'text-indigo-700'}`}>{user.subDepartmentName}</strong>
                       </div>
                     )}
 
                     <div className="py-2 flex items-center justify-between gap-3">
-                      <span className="text-slate-400 flex items-center gap-1.5 shrink-0">
+                      <span className={`flex items-center gap-1.5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                         <ShieldCheck className="w-3.5 h-3.5" />
                         Access Scope
                       </span>
-                      <span className="font-mono text-[11px] font-semibold text-emerald-500 text-right">
+                      <span className={`font-mono text-[11px] font-semibold text-right ${isDarkMode ? 'text-emerald-400' : 'text-emerald-700'}`}>
                         {user.subDepartmentId ? 'Isolated Sub-Dept Queue' : 'Full Main Dept + Units'}
                       </span>
                     </div>
 
                     {user.employeeId && (
                       <div className="py-2 flex items-center justify-between">
-                        <span className="text-slate-400 flex items-center gap-1.5">
+                        <span className={`flex items-center gap-1.5 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                           <ShieldCheck className="w-3.5 h-3.5" />
                           Employee ID
                         </span>
@@ -352,7 +354,7 @@ export default function UserProfileModal({
 
                 {(institution || user.institutionId) && (
                   <div className="py-2.5 flex items-center justify-between gap-3">
-                    <span className="text-slate-400 flex items-center gap-1.5 shrink-0">
+                    <span className={`flex items-center gap-1.5 shrink-0 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                       <Building2 className="w-3.5 h-3.5" />
                       Institution
                     </span>
@@ -387,7 +389,7 @@ export default function UserProfileModal({
               <div className="flex items-center justify-between text-xs">
                 <div>
                   <p className="font-semibold">Security Password</p>
-                  <p className="text-[11px] text-slate-400">Manage or update your campus login credentials</p>
+                  <p className={`text-[11px] ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>Manage or update your campus login credentials</p>
                 </div>
                 <button
                   type="button"
@@ -402,7 +404,9 @@ export default function UserProfileModal({
                 </button>
               </div>
 
-              <div className="pt-2 border-t border-slate-700/40 text-[11px] text-slate-400 leading-relaxed font-sans">
+              <div className={`pt-2 border-t text-[11px] leading-relaxed font-sans ${
+                isDarkMode ? 'border-slate-700/40 text-slate-300' : 'border-paper-200 text-slate-600'
+              }`}>
                 {isStudent ? (
                   <span>
                     Enrollment credentials and registered contact numbers are certified by the institutional registrar. To request an update to your official records, please file a request to the Academic Records desk.
@@ -431,7 +435,11 @@ export default function UserProfileModal({
               onClose();
               onLogout();
             }}
-            className="py-2 px-3.5 rounded-lg text-xs font-bold uppercase tracking-wider text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 border border-rose-900/60 transition-colors flex items-center gap-1.5 cursor-pointer"
+            className={`py-2 px-3.5 rounded-lg text-xs font-bold uppercase tracking-wider border transition-colors flex items-center gap-1.5 cursor-pointer ${
+              isDarkMode
+                ? 'text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 border-rose-900/60'
+                : 'text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200'
+            }`}
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>

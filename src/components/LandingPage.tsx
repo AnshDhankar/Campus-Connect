@@ -435,13 +435,13 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                 {deleteSuccessMsg && (
                   <div className={`mb-6 p-4 rounded-lg flex items-start gap-3 animate-fade-in text-xs font-medium border ${
                     isDarkMode 
-                      ? 'bg-emerald-950/40 border-emerald-850 text-emerald-400' 
+                      ? 'bg-emerald-950/40 border-emerald-800 text-emerald-300' 
                       : 'bg-emerald-50 border-emerald-200 text-emerald-800 shadow-sm'
                   }`}>
                     <CheckCircle2 className={`w-4 h-4 mt-0.5 flex-shrink-0 ${isDarkMode ? 'text-emerald-400' : 'text-emerald-600'}`} />
                     <div>
                       <p className={`font-extrabold uppercase tracking-wider text-[10px] mb-0.5 ${isDarkMode ? 'text-white' : 'text-emerald-900'}`}>Removal Successful</p>
-                      <p className={`font-sans leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-emerald-800/80'}`}>{deleteSuccessMsg}</p>
+                      <p className={`font-sans leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-emerald-800/80'}`}>{deleteSuccessMsg}</p>
                     </div>
                   </div>
                 )}
@@ -451,13 +451,13 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                   <div className="space-y-6 animate-fade-in relative z-20">
                     <div className="space-y-1">
                       <h3 className={`text-base font-bold uppercase tracking-tight ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>Select Your Institution</h3>
-                      <p className={`text-xs font-sans ${isDarkMode ? 'text-slate-500' : 'text-navy-700/60'}`}>Search and choose your university or college portal to proceed to your secure gateway.</p>
+                      <p className={`text-xs font-sans ${isDarkMode ? 'text-slate-300' : 'text-navy-700/70'}`}>Search and choose your university or college portal to proceed to your secure gateway.</p>
                     </div>
 
                     {/* Autocomplete Search input & dropdown overlay */}
                     <div className="relative" ref={dropdownRef}>
                       <div className="relative">
-                        <Building className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isDarkMode ? 'text-gold-450' : 'text-navy-700'}`} />
+                        <Building className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 ${isDarkMode ? 'text-gold-400' : 'text-navy-700'}`} />
                         <input
                           type="text"
                           value={searchQuery}
@@ -478,7 +478,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                           placeholder="Search and select your institution..."
                           className={`w-full pl-10 pr-10 py-2.5 border rounded-lg text-xs font-semibold transition-all focus:outline-none focus:ring-1 ${
                             isDarkMode
-                              ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
+                              ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-400 focus:border-gold-500 focus:ring-gold-500'
                               : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
                           }`}
                         />
@@ -491,7 +491,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                               setIsDropdownOpen(true);
                             }}
                             className={`absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full cursor-pointer transition-colors ${
-                              isDarkMode ? 'text-slate-500 hover:text-white hover:bg-charcoal-800' : 'text-slate-400 hover:text-navy-950 hover:bg-paper-200'
+                              isDarkMode ? 'text-slate-400 hover:text-white hover:bg-charcoal-800' : 'text-slate-400 hover:text-navy-950 hover:bg-paper-200'
                             }`}
                           >
                             <X className="w-3.5 h-3.5" />
@@ -508,7 +508,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                         }`}>
                           <div className="max-h-[220px] overflow-y-auto custom-scrollbar">
                             {institutions.filter(inst => inst.name.toLowerCase().includes(searchQuery.toLowerCase())).length === 0 ? (
-                              <div className={`p-5 text-center text-xs font-sans ${isDarkMode ? 'text-slate-500' : 'text-navy-700/60'}`}>
+                              <div className={`p-5 text-center text-xs font-sans ${isDarkMode ? 'text-slate-400' : 'text-navy-700/70'}`}>
                                 No institutions match your search.
                               </div>
                             ) : (
@@ -528,7 +528,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                                       className={`w-full p-2.5 flex items-center justify-between text-left transition-all cursor-pointer ${
                                         isSelected
                                           ? (isDarkMode ? 'bg-charcoal-900 border-l-2 border-gold-500 text-white' : 'bg-navy-50 border-l-2 border-navy-900 text-navy-950')
-                                          : `border-l-2 border-transparent ${isDarkMode ? 'text-slate-300 hover:bg-charcoal-900/40' : 'text-navy-800 hover:bg-paper-100/50'}`
+                                          : `border-l-2 border-transparent ${isDarkMode ? 'text-slate-200 hover:bg-charcoal-900/60' : 'text-navy-800 hover:bg-paper-100/50'}`
                                       }`}
                                     >
                                       <div className="flex items-center gap-3 min-w-0">
@@ -540,14 +540,14 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                                         />
                                         <div className="min-w-0">
                                           <h4 className={`text-xs font-bold leading-tight truncate ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>{inst.name}</h4>
-                                          <p className={`text-[10px] font-medium mt-0.5 truncate uppercase tracking-wider ${isDarkMode ? 'text-slate-500' : 'text-navy-700/60'}`}>
-                                            {inst.type} <span className="text-slate-700">•</span> {inst.city}, {inst.country}
+                                          <p className={`text-[10px] font-medium mt-0.5 truncate uppercase tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-navy-700/70'}`}>
+                                            {inst.type} <span className={isDarkMode ? 'text-slate-500' : 'text-slate-400'}>•</span> {inst.city}, {inst.country}
                                           </p>
                                         </div>
                                       </div>
                                       <div className="flex items-center gap-2 flex-shrink-0">
                                         {inst.website && (
-                                          <span className={`hidden sm:inline text-[9px] font-mono max-w-[120px] truncate ${isDarkMode ? 'text-slate-600' : 'text-navy-500/50'}`}>
+                                          <span className={`hidden sm:inline text-[9px] font-mono max-w-[120px] truncate ${isDarkMode ? 'text-slate-400' : 'text-navy-600/70'}`}>
                                             {inst.website.replace(/^https?:\/\//, '')}
                                           </span>
                                         )}
@@ -579,7 +579,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                       }}
                       className={`w-full py-3 font-bold text-xs uppercase tracking-wider rounded-lg shadow-md cursor-pointer transition-all flex items-center justify-center gap-2 mt-2 disabled:opacity-40 ${
                         isDarkMode
-                          ? 'bg-gold-500 hover:bg-gold-655 text-charcoal-950'
+                          ? 'bg-gold-500 hover:bg-gold-400 text-charcoal-950'
                           : 'bg-navy-950 hover:bg-navy-900 text-white'
                       }`}
                     >
@@ -593,7 +593,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                     {(activeTab === 'login' || activeTab === 'forgot') && selectedInst && (
                       <div className={`mb-4 p-3 border rounded-xl flex items-center justify-between gap-3 animate-fade-in ${
                         isDarkMode
-                          ? 'bg-charcoal-950/80 border-charcoal-850'
+                          ? 'bg-charcoal-950/80 border-charcoal-800'
                           : 'bg-navy-50/70 border border-navy-100'
                       }`}>
                         <div className="flex items-center gap-3 min-w-0">
@@ -634,18 +634,18 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                   <div className="space-y-6">
                     <div className="space-y-1">
                       <h3 className={`text-base font-bold uppercase tracking-tight ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>Access Secure Gateway</h3>
-                      <p className={`text-xs ${isDarkMode ? 'text-slate-500' : 'text-navy-700/60'}`}>Choose your operational role and enter your authorization credentials.</p>
+                      <p className={`text-xs ${isDarkMode ? 'text-slate-300' : 'text-navy-700/70'}`}>Choose your operational role and enter your authorization credentials.</p>
                     </div>
 
                     {/* Role selector pills */}
-                    <div className={`grid grid-cols-3 gap-2 p-1 border rounded-lg ${isDarkMode ? 'bg-charcoal-950 border-charcoal-850' : 'bg-paper-100 border-paper-200'}`}>
+                    <div className={`grid grid-cols-3 gap-2 p-1 border rounded-lg ${isDarkMode ? 'bg-charcoal-950 border-charcoal-800' : 'bg-paper-100 border-paper-200'}`}>
                       <button
                         type="button"
                         onClick={() => handleAutoFill('student')}
                         className={`py-2 text-xs font-bold rounded transition-all cursor-pointer flex flex-col items-center gap-1 ${
                           loginRole === 'student' 
                             ? (isDarkMode ? 'bg-charcoal-800 text-white shadow-sm border border-charcoal-700' : 'bg-navy-950 text-white shadow-sm') 
-                            : (isDarkMode ? 'text-slate-400 hover:text-slate-200' : 'text-navy-650 hover:text-navy-950')
+                            : (isDarkMode ? 'text-slate-300 hover:text-white' : 'text-navy-700 hover:text-navy-950')
                         }`}
                       >
                         <User className="w-3.5 h-3.5" />
@@ -657,7 +657,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                         className={`py-2 text-xs font-bold rounded transition-all cursor-pointer flex flex-col items-center gap-1 ${
                           loginRole === 'department' 
                             ? (isDarkMode ? 'bg-charcoal-800 text-white shadow-sm border border-charcoal-700' : 'bg-navy-950 text-white shadow-sm') 
-                            : (isDarkMode ? 'text-slate-400 hover:text-slate-200' : 'text-navy-650 hover:text-navy-950')
+                            : (isDarkMode ? 'text-slate-300 hover:text-white' : 'text-navy-700 hover:text-navy-950')
                         }`}
                       >
                         <Landmark className="w-3.5 h-3.5" />
@@ -669,7 +669,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                         className={`py-2 text-xs font-bold rounded transition-all cursor-pointer flex flex-col items-center gap-1 ${
                           loginRole === 'admin' 
                             ? (isDarkMode ? 'bg-charcoal-800 text-white shadow-sm border border-charcoal-700' : 'bg-navy-950 text-white shadow-sm') 
-                            : (isDarkMode ? 'text-slate-400 hover:text-slate-200' : 'text-navy-650 hover:text-navy-950')
+                            : (isDarkMode ? 'text-slate-300 hover:text-white' : 'text-navy-700 hover:text-navy-950')
                         }`}
                       >
                         <Users className="w-3.5 h-3.5" />
@@ -682,7 +682,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                       {loginError && (
                         <div className={`p-3 border text-xs font-semibold rounded-lg ${
                           isDarkMode 
-                            ? 'bg-rose-500/10 border-rose-500/20 text-rose-450' 
+                            ? 'bg-rose-500/10 border-rose-500/30 text-rose-300' 
                             : 'bg-rose-50 border-rose-200 text-rose-800 shadow-sm'
                         }`}>
                           {loginError}
@@ -691,11 +691,11 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
 
                       {loginRole === 'admin' && (
                         <div className="space-y-1.5">
-                          <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>
+                          <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-navy-800/80'}`}>
                             Institution ID <span className="text-rose-500">*</span>
                           </label>
                           <div className="relative">
-                            <Building className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                            <Building className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <input
                               id="landing-admin-institution-id"
                               type="text"
@@ -705,7 +705,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                               placeholder="Enter your unique Institution ID (e.g., inst-...)"
                               className={`w-full pl-10 pr-4 py-2.5 border rounded-lg text-xs font-mono font-medium transition-all focus:outline-none focus:ring-1 ${
                                 isDarkMode
-                                  ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
+                                  ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-400 focus:border-gold-500 focus:ring-gold-500'
                                   : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
                               }`}
                             />
@@ -714,11 +714,11 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                       )}
 
                       <div className="space-y-1.5">
-                        <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>
+                        <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-navy-800/80'}`}>
                           {loginRole === 'student' ? 'Enrollment ID or Email Address' : loginRole === 'admin' ? 'Admin Email or Username' : 'Department Email or Username'}
                         </label>
                         <div className="relative">
-                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                          <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                           <input
                             type="text"
                             value={username}
@@ -726,7 +726,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                             placeholder={loginRole === 'student' ? 'e.g., STU1001' : loginRole === 'admin' ? 'e.g., admin@institution.edu' : 'e.g., academic@campusconnect.edu'}
                             className={`w-full pl-10 pr-4 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
                               isDarkMode
-                                ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
+                                ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-400 focus:border-gold-500 focus:ring-gold-500'
                                 : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
                             }`}
                           />
@@ -734,9 +734,9 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-400' : 'text-navy-800/80'}`}>Secret Security Password</label>
+                        <label className={`block text-[10px] font-bold uppercase tracking-wider ${isDarkMode ? 'text-slate-300' : 'text-navy-800/80'}`}>Secret Security Password</label>
                         <div className="relative">
-                          <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                          <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                           <input
                             type={showPassword ? "text" : "password"}
                             value={password}
@@ -744,14 +744,16 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                             placeholder="Enter password..."
                             className={`w-full pl-10 pr-10 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
                               isDarkMode
-                                ? 'bg-charcoal-950 border-charcoal-850 text-white focus:border-gold-500 focus:ring-gold-500'
+                                ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-400 focus:border-gold-500 focus:ring-gold-500'
                                 : 'bg-paper-50 border-paper-300 text-navy-950 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
                             }`}
                           />
                           <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-300 cursor-pointer"
+                            className={`absolute right-3 top-1/2 -translate-y-1/2 p-1 cursor-pointer ${
+                              isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-navy-900'
+                            }`}
                           >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
@@ -790,8 +792,8 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
 
                     {/* Institutional enrollment notice for students */}
                     {loginRole === 'student' && (
-                      <div className={`pt-4 border-t text-center ${isDarkMode ? 'border-charcoal-850' : 'border-paper-200'}`}>
-                        <p className={`text-[11px] leading-relaxed ${isDarkMode ? 'text-slate-400' : 'text-navy-700/75'}`}>
+                      <div className={`pt-4 border-t text-center ${isDarkMode ? 'border-charcoal-800' : 'border-paper-200'}`}>
+                        <p className={`text-[11px] leading-relaxed ${isDarkMode ? 'text-slate-300' : 'text-navy-700/75'}`}>
                           Student accounts are provisioned exclusively by your Institution Administrator. Contact your campus admin for login credentials.
                         </p>
                       </div>
@@ -805,13 +807,13 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                     <div className="text-center space-y-2">
                       <div className={`mx-auto w-12 h-12 rounded-full flex items-center justify-center border ${
                         isDarkMode 
-                          ? 'bg-charcoal-900 border-charcoal-850 text-gold-450' 
+                          ? 'bg-charcoal-900 border-charcoal-700 text-gold-400' 
                           : 'bg-navy-50 border-navy-100 text-navy-900'
                       }`}>
                         <Lock className="w-5 h-5 animate-pulse" />
                       </div>
                       <h3 className={`text-base font-bold uppercase tracking-tight ${isDarkMode ? 'text-white' : 'text-navy-950'}`}>Recover Credentials</h3>
-                      <p className={`text-xs leading-relaxed max-w-sm mx-auto ${isDarkMode ? 'text-slate-500' : 'text-navy-700/60'}`}>
+                      <p className={`text-xs leading-relaxed max-w-sm mx-auto ${isDarkMode ? 'text-slate-300' : 'text-navy-700/70'}`}>
                         {forgotStep === 'email' && 'Enter your registered email address to receive a secure, time-limited OTP code.'}
                         {forgotStep === 'otp' && 'Enter the 6-digit verification code sent to your registered email.'}
                         {forgotStep === 'password' && 'Enter and confirm your new secure password.'}
@@ -821,7 +823,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                     {forgotError && (
                       <div className={`p-3.5 border rounded-lg text-xs font-semibold flex items-start gap-2 max-w-sm mx-auto ${
                         isDarkMode 
-                          ? 'bg-rose-500/10 border-rose-500/20 text-rose-450' 
+                          ? 'bg-rose-500/10 border-rose-500/30 text-rose-300' 
                           : 'bg-rose-50 border-rose-200 text-rose-800 shadow-sm'
                       }`}>
                         <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
@@ -833,14 +835,14 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                       <div className="space-y-5 max-w-sm mx-auto text-center">
                         <div className={`mx-auto w-12 h-12 rounded-full border flex items-center justify-center ${
                           isDarkMode 
-                            ? 'bg-emerald-950/40 border-emerald-850 text-emerald-400' 
+                            ? 'bg-emerald-950/40 border-emerald-800 text-emerald-400' 
                             : 'bg-emerald-50 border-emerald-200 text-emerald-700'
                         } animate-bounce`}>
                           <CheckCircle2 className="w-6 h-6" />
                         </div>
                         
                         <div className="space-y-2">
-                          <h4 className={`text-sm font-bold uppercase tracking-wider ${isDarkMode ? 'text-emerald-400' : 'text-emerald-850'}`}>Reset Successful</h4>
+                          <h4 className={`text-sm font-bold uppercase tracking-wider ${isDarkMode ? 'text-emerald-400' : 'text-emerald-800'}`}>Reset Successful</h4>
                           <p className={`text-xs ${isDarkMode ? 'text-slate-300' : 'text-navy-800/80'}`}>
                             {forgotMessage}
                           </p>
@@ -854,7 +856,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                           }}
                           className={`w-full py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg shadow-md cursor-pointer transition-all border-0 ${
                             isDarkMode
-                              ? 'bg-gold-500 hover:bg-gold-600 text-charcoal-950'
+                              ? 'bg-gold-500 hover:bg-gold-400 text-charcoal-950'
                               : 'bg-navy-950 hover:bg-navy-900 text-white'
                           }`}
                         >
@@ -866,12 +868,12 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                         {forgotStep === 'email' && (
                           <form onSubmit={handleForgotSubmit} className="space-y-4 max-w-sm mx-auto">
                             <div>
-                              <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>
+                              <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-slate-300' : 'text-navy-800/85'}`}>
                                 Selected Educational Institution
                               </label>
                               <div className={`p-2.5 rounded-lg border text-xs flex items-center gap-2.5 ${
                                 isDarkMode 
-                                  ? 'border-charcoal-850 bg-charcoal-950/40 text-white' 
+                                  ? 'border-charcoal-700 bg-charcoal-950/60 text-white' 
                                   : 'border-paper-300 bg-paper-100/50 text-navy-950 shadow-inner'
                               }`}>
                                 <InstitutionLogo
@@ -885,11 +887,11 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                             </div>
 
                             <div>
-                              <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>
+                              <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-slate-300' : 'text-navy-800/85'}`}>
                                 Your Registered Email Address
                               </label>
                               <div className="relative">
-                                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                 <input
                                   type="email"
                                   required
@@ -898,7 +900,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                                   placeholder="e.g. student@institution.edu"
                                   className={`w-full pl-10 pr-4 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
                                     isDarkMode
-                                      ? 'bg-charcoal-950 border-charcoal-850 text-white placeholder-charcoal-600 focus:border-gold-500 focus:ring-gold-500'
+                                      ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-400 focus:border-gold-500 focus:ring-gold-500'
                                       : 'bg-paper-50 border-paper-300 text-navy-950 placeholder-slate-400 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
                                   }`}
                                 />
@@ -910,7 +912,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                               disabled={forgotLoading}
                               className={`w-full py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg shadow-md cursor-pointer transition-all flex items-center justify-center gap-2 border-0 ${
                                 isDarkMode
-                                  ? 'bg-gold-500 hover:bg-gold-600 text-charcoal-950 disabled:opacity-40'
+                                  ? 'bg-gold-500 hover:bg-gold-400 text-charcoal-950 disabled:opacity-40'
                                   : 'bg-navy-950 hover:bg-navy-900 text-white disabled:opacity-40'
                               }`}
                             >
@@ -932,7 +934,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                             </div>
 
                             <div>
-                              <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 text-center ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>
+                              <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 text-center ${isDarkMode ? 'text-slate-300' : 'text-navy-800/85'}`}>
                                 Enter 6-Digit Code
                               </label>
                               <input
@@ -944,7 +946,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                                 placeholder="6-digit code"
                                 className={`w-full text-center py-2.5 tracking-[0.5em] font-extrabold text-sm rounded-lg border transition-all focus:outline-none focus:ring-1 ${
                                   isDarkMode
-                                    ? 'border-charcoal-850 bg-charcoal-950/60 text-gold-450 focus:border-gold-500 focus:ring-gold-500'
+                                    ? 'border-charcoal-700 bg-charcoal-950/80 text-gold-400 focus:border-gold-500 focus:ring-gold-500'
                                     : 'border-paper-300 bg-paper-50 text-navy-950 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
                                 }`}
                               />
@@ -955,7 +957,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                               disabled={forgotLoading}
                               className={`w-full py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg shadow-md cursor-pointer transition-all flex items-center justify-center gap-2 border-0 ${
                                 isDarkMode
-                                  ? 'bg-gold-500 hover:bg-gold-600 text-charcoal-950 disabled:opacity-40'
+                                  ? 'bg-gold-500 hover:bg-gold-400 text-charcoal-950 disabled:opacity-40'
                                   : 'bg-navy-950 hover:bg-navy-900 text-white disabled:opacity-40'
                               }`}
                             >
@@ -968,7 +970,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
 
                             <div className="text-center pt-1.5">
                               {otpCountdown > 0 ? (
-                                <p className={`text-[10px] font-mono ${isDarkMode ? 'text-slate-500' : 'text-navy-700/60'}`}>
+                                <p className={`text-[10px] font-mono ${isDarkMode ? 'text-slate-400' : 'text-navy-700/70'}`}>
                                   Resend available in <span className="font-semibold">{otpCountdown}s</span>
                                 </p>
                               ) : (
@@ -976,7 +978,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                                   type="button"
                                   onClick={handleForgotSubmit}
                                   className={`text-[11px] font-bold underline cursor-pointer bg-transparent border-0 p-0 ${
-                                    isDarkMode ? 'text-gold-450 hover:text-gold-300' : 'text-navy-800 hover:text-navy-950'
+                                    isDarkMode ? 'text-gold-400 hover:text-gold-300' : 'text-navy-800 hover:text-navy-950'
                                   }`}
                                 >
                                   Resend Verification Code
@@ -986,9 +988,9 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
 
                             {isTestingMode && (
                               <div className={`p-3.5 border rounded-xl text-left space-y-1.5 shadow-sm ${
-                                isDarkMode ? 'bg-charcoal-950 border-charcoal-850 text-slate-300' : 'bg-amber-50 border-amber-200 text-amber-900'
+                                isDarkMode ? 'bg-charcoal-950 border-charcoal-800 text-slate-300' : 'bg-amber-50 border-amber-200 text-amber-900'
                               }`}>
-                                <div className={`flex items-center justify-between border-b pb-1.5 ${isDarkMode ? 'border-charcoal-900' : 'border-amber-200'}`}>
+                                <div className={`flex items-center justify-between border-b pb-1.5 ${isDarkMode ? 'border-charcoal-800' : 'border-amber-200'}`}>
                                   <span className={`text-[10px] font-black uppercase tracking-wider flex items-center gap-1 ${isDarkMode ? 'text-gold-400' : 'text-amber-900'}`}>
                                     <Sparkles className="w-3 h-3" />
                                     Resend Testing Mode Redirect
@@ -1011,7 +1013,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                             </div>
 
                             <div>
-                              <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>
+                              <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-slate-300' : 'text-navy-800/85'}`}>
                                 New Secure Password
                               </label>
                               <input
@@ -1022,14 +1024,14 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                                 placeholder="••••••••"
                                 className={`w-full px-4 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
                                   isDarkMode
-                                    ? 'bg-charcoal-950 border-charcoal-850 text-white focus:border-gold-500 focus:ring-gold-500'
+                                    ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-400 focus:border-gold-500 focus:ring-gold-500'
                                     : 'bg-paper-50 border-paper-300 text-navy-950 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
                                 }`}
                               />
                             </div>
 
                             <div>
-                              <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-slate-400' : 'text-navy-800/85'}`}>
+                              <label className={`block text-[10px] font-bold uppercase tracking-widest mb-1.5 ${isDarkMode ? 'text-slate-300' : 'text-navy-800/85'}`}>
                                 Confirm New Password
                               </label>
                               <input
@@ -1040,7 +1042,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                                 placeholder="••••••••"
                                 className={`w-full px-4 py-2.5 border rounded-lg text-xs font-medium transition-all focus:outline-none focus:ring-1 ${
                                   isDarkMode
-                                    ? 'bg-charcoal-950 border-charcoal-850 text-white focus:border-gold-500 focus:ring-gold-500'
+                                    ? 'bg-charcoal-950 border-charcoal-700 text-white placeholder-slate-400 focus:border-gold-500 focus:ring-gold-500'
                                     : 'bg-paper-50 border-paper-300 text-navy-950 focus:border-navy-900 focus:ring-navy-900 shadow-sm'
                                 }`}
                               />
@@ -1051,7 +1053,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                               disabled={forgotLoading}
                               className={`w-full py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg shadow-md cursor-pointer transition-all flex items-center justify-center gap-2 border-0 ${
                                 isDarkMode
-                                  ? 'bg-gold-500 hover:bg-gold-600 text-charcoal-950 disabled:opacity-40'
+                                  ? 'bg-gold-500 hover:bg-gold-400 text-charcoal-950 disabled:opacity-40'
                                   : 'bg-navy-950 hover:bg-navy-900 text-white disabled:opacity-40'
                               }`}
                             >
@@ -1078,7 +1080,7 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
                           setConfirmPassword('');
                         }}
                         className={`text-xs font-bold hover:underline cursor-pointer bg-transparent border-0 p-0 ${
-                          isDarkMode ? 'text-gold-450 hover:text-gold-300' : 'text-navy-800 hover:text-navy-950'
+                          isDarkMode ? 'text-gold-400 hover:text-gold-300' : 'text-navy-800 hover:text-navy-950'
                         }`}
                       >
                         ← Back to Secure Portal Login
@@ -1100,15 +1102,15 @@ export default function LandingPage({ onSuccess, departments, isDarkMode, onOpen
       {/* Footer */}
       <footer className={`px-6 py-6 border-t font-sans font-medium text-xs ${
         isDarkMode 
-          ? 'border-charcoal-900 bg-charcoal-950/25 text-slate-550' 
-          : 'border-paper-250 bg-paper-50 text-navy-800/70 shadow-sm'
+          ? 'border-charcoal-800 bg-charcoal-950/60 text-slate-400' 
+          : 'border-paper-300 bg-paper-50 text-navy-800/75 shadow-sm'
       }`}>
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <span>&copy; {new Date().getFullYear()} CampusConnect Academic Platform. All rights reserved.</span>
           <div className="flex items-center gap-4 text-[11px] uppercase tracking-wider">
-            <span className="hover:text-gold-450 transition-colors cursor-default">Isolated Tenant Workspace</span>
-            <span className="text-slate-400">&middot;</span>
-            <span className="hover:text-gold-450 transition-colors cursor-default">Role-Based Access Control</span>
+            <span className="hover:text-gold-400 transition-colors cursor-default">Isolated Tenant Workspace</span>
+            <span className="text-slate-500">&middot;</span>
+            <span className="hover:text-gold-400 transition-colors cursor-default">Role-Based Access Control</span>
           </div>
         </div>
       </footer>

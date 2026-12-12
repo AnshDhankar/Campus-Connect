@@ -44,11 +44,11 @@ export function InstitutionBanner({ institutionId, token, isDarkMode = false }: 
 
   if (loading) {
     return (
-      <div className={`p-4 border border-slate-200 animate-pulse flex items-center gap-4 ${isDarkMode ? 'bg-slate-900 border-slate-850' : 'bg-white border-slate-200'}`}>
-        <div className="w-12 h-12 bg-slate-200 rounded-md"></div>
+      <div className={`p-4 border animate-pulse flex items-center gap-4 ${isDarkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+        <div className={`w-12 h-12 rounded-md ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`}></div>
         <div className="space-y-2 flex-1">
-          <div className="h-4 bg-slate-200 w-1/3 rounded-sm"></div>
-          <div className="h-3 bg-slate-200 w-1/4 rounded-sm"></div>
+          <div className={`h-4 w-1/3 rounded-sm ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`}></div>
+          <div className={`h-3 w-1/4 rounded-sm ${isDarkMode ? 'bg-slate-800' : 'bg-slate-200'}`}></div>
         </div>
       </div>
     );
@@ -62,7 +62,7 @@ export function InstitutionBanner({ institutionId, token, isDarkMode = false }: 
     <div className={`relative rounded-xl border shadow-xs overflow-hidden transition-colors ${
       isDarkMode 
         ? 'bg-charcoal-900 border-charcoal-800 text-slate-100' 
-        : 'bg-white border-slate-250 text-navy-950'
+        : 'bg-white border-slate-200 text-navy-950'
     }`}>
       {/* Restrained top accent line */}
       <div className={`h-1 w-full ${isDarkMode ? 'bg-gold-500/80' : 'bg-navy-900'}`} />

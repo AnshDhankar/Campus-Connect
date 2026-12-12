@@ -254,7 +254,9 @@ export default function ResetPassword({ isDarkMode }: ResetPasswordProps) {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-300 cursor-pointer"
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 p-1 cursor-pointer ${
+                    isDarkMode ? 'text-slate-400 hover:text-white' : 'text-slate-500 hover:text-slate-800'
+                  }`}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -285,9 +287,9 @@ export default function ResetPassword({ isDarkMode }: ResetPasswordProps) {
 
             {/* SECURITY REQUIREMENTS LIST */}
             <div className={`p-4 rounded-xl border space-y-2 text-xs font-sans ${
-              isDarkMode ? 'bg-slate-950/30 border-slate-800' : 'bg-slate-50 border-slate-200'
+              isDarkMode ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50 border-slate-200'
             }`}>
-              <p className="font-bold uppercase tracking-wide text-[10px] text-slate-500 mb-1">
+              <p className={`font-bold uppercase tracking-wide text-[10px] mb-1 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
                 Password Security Checklist
               </p>
               
@@ -298,7 +300,7 @@ export default function ResetPassword({ isDarkMode }: ResetPasswordProps) {
                   ) : (
                     <X className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   )}
-                  <span className={requirements.length ? 'text-emerald-500' : 'text-slate-500'}>
+                  <span className={requirements.length ? 'text-emerald-500 font-medium' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}>
                     At least 6 characters
                   </span>
                 </div>
@@ -309,7 +311,7 @@ export default function ResetPassword({ isDarkMode }: ResetPasswordProps) {
                   ) : (
                     <X className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   )}
-                  <span className={requirements.uppercase ? 'text-emerald-500' : 'text-slate-500'}>
+                  <span className={requirements.uppercase ? 'text-emerald-500 font-medium' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}>
                     One uppercase letter (A-Z)
                   </span>
                 </div>
@@ -320,7 +322,7 @@ export default function ResetPassword({ isDarkMode }: ResetPasswordProps) {
                   ) : (
                     <X className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   )}
-                  <span className={requirements.lowercase ? 'text-emerald-500' : 'text-slate-500'}>
+                  <span className={requirements.lowercase ? 'text-emerald-500 font-medium' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}>
                     One lowercase letter (a-z)
                   </span>
                 </div>
@@ -331,7 +333,7 @@ export default function ResetPassword({ isDarkMode }: ResetPasswordProps) {
                   ) : (
                     <X className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   )}
-                  <span className={requirements.number ? 'text-emerald-500' : 'text-slate-500'}>
+                  <span className={requirements.number ? 'text-emerald-500 font-medium' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}>
                     One numerical digit (0-9)
                   </span>
                 </div>
@@ -342,18 +344,18 @@ export default function ResetPassword({ isDarkMode }: ResetPasswordProps) {
                   ) : (
                     <X className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   )}
-                  <span className={requirements.special ? 'text-emerald-500' : 'text-slate-500'}>
+                  <span className={requirements.special ? 'text-emerald-500 font-medium' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}>
                     One special symbol (!, @, #, $, etc.)
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 pt-1 border-t border-dashed border-slate-800 mt-1">
+                <div className={`flex items-center gap-2 pt-1 border-t border-dashed mt-1 ${isDarkMode ? 'border-slate-800' : 'border-slate-200'}`}>
                   {isMatch ? (
                     <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   ) : (
                     <X className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   )}
-                  <span className={isMatch ? 'text-emerald-500' : 'text-slate-500'}>
+                  <span className={isMatch ? 'text-emerald-500 font-medium' : (isDarkMode ? 'text-slate-300' : 'text-slate-600')}>
                     Passwords match
                   </span>
                 </div>
